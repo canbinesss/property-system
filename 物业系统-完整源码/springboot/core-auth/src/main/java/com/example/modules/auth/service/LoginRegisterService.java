@@ -22,6 +22,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.example.common.RedisConstants;
+import com.example.common.LoginAttemptGuard;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -56,12 +57,17 @@ public class LoginRegisterService {
     @org.springframework.beans.factory.annotation.Qualifier("dataProcessExecutor")
     private Executor dataProcessExecutor;
 
+    @Autowired
+    private LoginAttemptGuard loginAttemptGuard;
+
 //    private static final long TOKEN_EXPIRE_SECONDS = 60 * 60 * 8; // 8小时
 
     // 普通用户登录（支持用户名或手机号）
     public User login(User loginUser) {
         String username = loginUser.getUsername();
         String password = loginUser.getPassword();
+        String identity = "user:" + username;
+        loginAttemptGuard.assertAllowed(identity);
 
         User dbUser = loginRegisterMapper.selectByUsername(username);
         if (dbUser == null) {
@@ -79,8 +85,10 @@ public class LoginRegisterService {
                     new UsernamePasswordAuthenticationToken(dbUser.getUsername(), password)
             );
         } catch (BadCredentialsException e) {
+            loginAttemptGuard.failure(identity);
             throw new CustomException("500", "密码错误");
         } catch (Exception e) {
+            loginAttemptGuard.failure(identity);
             throw new CustomException("500", "密码错误");
         }
 
@@ -91,6 +99,7 @@ public class LoginRegisterService {
 
         String redisKey = "login:user:" + dbUser.getUserId();
         redisTemplate.opsForValue().set(redisKey, dbUser, TOKEN_EXPIRE_SECONDS, TimeUnit.SECONDS);
+        loginAttemptGuard.success(identity);
 
         return dbUser;
     }
@@ -538,9 +547,15 @@ public class LoginRegisterService {
     public Admin adminLogin(Admin loginAdmin) {
         String username = loginAdmin.getUsername();
         String password = loginAdmin.getPassword();
+        String identity = "admin:" + username;
+        loginAttemptGuard.assertAllowed(identity);
         Admin dbAdmin = loginRegisterMapper.selectAdminByUsername(username);
-        if (dbAdmin == null) throw new CustomException("500", "管理员不存在");
+        if (dbAdmin == null) {
+            loginAttemptGuard.failure(identity);
+            throw new CustomException("500", "管理员不存在");
+        }
         if (!passwordEncoder.matches(password, dbAdmin.getPassword())) {
+            loginAttemptGuard.failure(identity);
             throw new CustomException("500", "密码错误");
         }
         try {
@@ -558,6 +573,7 @@ public class LoginRegisterService {
                 System.err.println("管理员登录缓存写入失败，继续使用 JWT 登录: " + cacheException.getMessage());
             }
 
+            loginAttemptGuard.success(identity);
             return dbAdmin;
 
         } catch (CustomException e) {
@@ -573,16 +589,20 @@ public class LoginRegisterService {
     public Employee employeeLogin(Employee loginEmployee) {
         String username = loginEmployee.getUsername();
         String password = loginEmployee.getPassword();
+        String identity = "employee:" + username;
+        loginAttemptGuard.assertAllowed(identity);
 
         try {
             Employee dbEmployee = loginRegisterMapper.selectEmployeeByUsername(username);
             if (dbEmployee == null) {
+                loginAttemptGuard.failure(identity);
                 throw new CustomException("500", "员工不存在");
             }
             if (dbEmployee.getPassword() == null) {
                 throw new CustomException("500", "密码未设置");
             }
             if (!passwordEncoder.matches(password, dbEmployee.getPassword())) {
+                loginAttemptGuard.failure(identity);
                 throw new CustomException("500", "密码错误");
             }
 
@@ -597,6 +617,7 @@ public class LoginRegisterService {
             String redisKey = "login:employee:" + dbEmployee.getEmployeeId();
             redisTemplate.opsForValue().set(redisKey, dbEmployee, TOKEN_EXPIRE_SECONDS, TimeUnit.SECONDS);
 
+            loginAttemptGuard.success(identity);
             return dbEmployee;
 
         } catch (Exception e) {
