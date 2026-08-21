@@ -151,6 +151,7 @@ import {
 } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import defaultAvatar from "@/assets/default-avatar.png";
+import { buildAuthUrl } from "@/api/url.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -190,7 +191,7 @@ const getImageUrl = (url) => {
        return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
     // If relative, assume it's from backend
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return buildAuthUrl(url, token);
   } catch {
     return defaultAvatar;
   }

@@ -106,7 +106,7 @@
         <el-form-item label="头像" prop="avatarUrl">
           <el-upload
             class="avatar-uploader"
-            action="http://localhost:8080/files/upload"
+            :action="buildApiUrl('/files/upload')"
             :data="{ folder: 'avatar' }"
             :show-file-list="false"
             :on-success="handleAvatarSuccess"
@@ -155,15 +155,16 @@ import { ref, onMounted, reactive } from "vue";
 import request from "@/api/request.js";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Refresh, UserFilled, Iphone, Message, Plus } from "@element-plus/icons-vue";
+import { buildApiUrl } from "@/api/url.js";
 
-const defaultAvatar = "http://localhost:8080/files/download/img.jpg";
+const defaultAvatar = buildApiUrl('/files/download/img.jpg');
 
 // 头像上传相关函数
 const getImageUrl = (url) => {
   if (url && url.startsWith('http')) {
     return url;
   }
-  return url ? `http://localhost:8080/files/${url}` : defaultAvatar;
+  return url ? buildApiUrl(`/files/${url}`) : defaultAvatar;
 };
 
 const handleAvatarSuccess = (response) => {

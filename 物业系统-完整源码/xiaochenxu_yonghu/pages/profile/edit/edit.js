@@ -11,7 +11,10 @@ Page({
     const user = wx.getStorageSync('user')
     if (user) {
       this.setData({
-        user: user,
+        user: {
+          ...user,
+          avatarUrl: user.avatarUrl || app.withAuthUrl(`${app.globalData.baseUrl}/files/download/img.jpg`)
+        },
         nickname: user.nickname,
         phone: user.phone
       })

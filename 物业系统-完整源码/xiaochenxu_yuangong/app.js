@@ -1,7 +1,9 @@
+const { API_BASE_URL } = require('./config/env')
+
 App({
   globalData: {
     // 本地 Docker 后端；真机调试时请替换为可访问的 HTTPS API 域名
-    baseUrl: 'http://localhost:8080',
+    baseUrl: API_BASE_URL,
     token: '',
     employee: null
   },

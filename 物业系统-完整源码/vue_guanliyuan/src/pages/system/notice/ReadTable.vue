@@ -56,6 +56,7 @@ import request from "@/api/request.js";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import defaultAvatar from "@/assets/default-avatar.png";
+import { buildAuthUrl } from "@/api/url.js";
 
 const props = defineProps({
   embedded: {
@@ -91,7 +92,7 @@ const getImageUrl = (url) => {
     if (url.startsWith('http')) {
       return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return buildAuthUrl(url, token);
   } catch {
     return defaultAvatar;
   }

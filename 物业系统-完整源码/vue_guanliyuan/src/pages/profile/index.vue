@@ -7,7 +7,7 @@
           <div class="avatar-wrapper">
             <el-upload
               class="avatar-uploader"
-              action="http://localhost:8080/files/upload"
+              :action="buildApiUrl('/files/upload')"
               :data="{ folder: 'avatar' }"
               :show-file-list="false"
               :on-success="handleAvatarSuccess"
@@ -186,6 +186,7 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { Camera } from "@element-plus/icons-vue";
 import defaultAvatar from "@/assets/default-avatar.png";
+import { buildApiUrl, buildAuthUrl } from "@/api/url.js";
 const router = useRouter();
 
 const user = reactive({
@@ -237,7 +238,7 @@ const getImageUrl = (url) => {
     if (url.startsWith('http')) {
        return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return buildAuthUrl(url, token);
   } catch {
     return defaultAvatar;
   }

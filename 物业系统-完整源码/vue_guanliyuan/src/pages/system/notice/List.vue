@@ -139,7 +139,7 @@
         <el-form-item label="上传图片">
           <el-upload
             class="upload-demo"
-            action="http://localhost:8080/files/upload"
+            :action="buildApiUrl('/files/upload')"
             :data="{ folder: 'notice' }"
             name="file"
             list-type="picture-card"
@@ -173,6 +173,7 @@
 import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import request from "@/api/request";
+import { buildApiUrl } from "@/api/url.js";
 
 const notices = ref([]);
 const total = ref(0);
@@ -376,7 +377,7 @@ const getFileName = (url, attachment) => {
   
   if (!url) return '未知文件';
   
-  // URL格式: http://localhost:8080/files/download/时间戳_文件�?
+  // File URLs are resolved through the shared API URL helper.
   // 提取最后一部分
   const parts = url.split('/');
   const lastPart = parts[parts.length - 1];
@@ -492,4 +493,3 @@ onMounted(fetchNoticeList);
   color: #409eff;
 }
 </style>
-

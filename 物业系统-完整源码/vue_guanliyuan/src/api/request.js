@@ -1,11 +1,12 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import router from "@/router/index.js";
+import { API_BASE_URL } from "@/api/url.js";
 
 
 // 创建 Axios 实例
 const request = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
+  baseURL: API_BASE_URL,
   timeout: 30000,
 });
 

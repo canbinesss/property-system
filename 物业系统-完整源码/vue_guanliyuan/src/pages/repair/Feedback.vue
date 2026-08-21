@@ -166,8 +166,9 @@ import { ref, reactive, onMounted } from 'vue'
 import request from '@/api/request'
 import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
+import { buildAuthUrl } from '@/api/url'
 
-const defaultAvatar = "http://localhost:8080/files/download/img.jpg"
+const defaultAvatar = buildAuthUrl('/files/download/img.jpg')
 
 const loading = ref(false)
 const tableData = ref([])

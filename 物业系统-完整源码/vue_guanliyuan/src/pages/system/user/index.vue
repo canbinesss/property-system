@@ -122,7 +122,7 @@
           <el-avatar :size="80" :src="detailForm.avatarUrl || defaultAvatar" class="profile-avatar" />
           <el-upload
             class="avatar-edit-trigger"
-            action="http://localhost:8080/files/upload"
+                  :action="buildApiUrl('/files/upload')"
             :data="{ folder: 'avatar' }"
             :show-file-list="false"
             :on-success="handleAvatarSuccess"
@@ -238,6 +238,7 @@ import { ElMessageBox, ElMessage } from "element-plus";
 import { Search, Camera, Lock, Key, User, Iphone } from "@element-plus/icons-vue";
 import request from "@/api/request";
 import defaultAvatar from "@/assets/default-avatar.png";
+import { buildApiUrl, buildAuthUrl } from "@/api/url.js";
 
 const users = ref([]);
 const total = ref(0);
@@ -260,7 +261,7 @@ const getImageUrl = (url) => {
     if (url.startsWith('http')) {
        return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return buildAuthUrl(url, token);
   } catch {
     return defaultAvatar;
   }

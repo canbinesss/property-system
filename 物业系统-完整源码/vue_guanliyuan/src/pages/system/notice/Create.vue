@@ -135,6 +135,7 @@ import "@wangeditor/editor/dist/css/style.css";
 import request from "@/api/request.js";
 import { ElMessage } from "element-plus";
 import { Document, UploadFilled, EditPen, Promotion } from "@element-plus/icons-vue";
+import { buildApiUrl } from "@/api/url.js";
 
 
 const loading = ref(false);
@@ -142,7 +143,7 @@ const formRef = ref(null);
 const fileList = ref([]);
 const attachments = ref([]);
 
-const uploadUrl = "http://localhost:8080/files/upload";
+const uploadUrl = buildApiUrl('/files/upload');
 
 const getUploadHeaders = () => {
   const user = JSON.parse(localStorage.getItem("code_user") || "{}");
