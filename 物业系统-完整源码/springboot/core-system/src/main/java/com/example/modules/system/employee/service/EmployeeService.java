@@ -93,14 +93,7 @@ public class EmployeeService {
         if (employee == null || employee.getPassword() == null) {
             return false;
         }
-        String stored = employee.getPassword();
-        if (stored.startsWith("$2")) {
-            return passwordEncoder.matches(oldPassword, stored);
-        }
-        if (passwordEncoder.matches(oldPassword, stored)) {
-            return true;
-        }
-        return stored.equals(oldPassword);
+        return passwordEncoder.matches(oldPassword, employee.getPassword());
     }
 
     public void updatePassword(Long employeeId, String newPassword) {

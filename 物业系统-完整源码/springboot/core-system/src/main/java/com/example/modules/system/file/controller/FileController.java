@@ -19,6 +19,7 @@ import java.io.RandomAccessFile;
 import java.net.URLEncoder;
 import java.util.UUID;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/files")
@@ -59,6 +60,10 @@ public class FileController {
         String contentType = file.getContentType();
         if (contentType == null || !allowedContentTypes.contains(contentType.toLowerCase(java.util.Locale.ROOT))) {
             throw new CustomException("400", "仅支持 JPG、PNG、GIF、WebP 图片或常见视频格式");
+        }
+        String detectedType = detectContentType(file);
+        if (detectedType == null || !contentTypeMatches(contentType, detectedType)) {
+            throw new CustomException("400", "文件内容与声明类型不一致");
         }
         String originalFilename = file.getOriginalFilename();
         String cleanedName = originalFilename == null ? "" : originalFilename.replace("\\", "/");
@@ -116,6 +121,30 @@ public class FileController {
 
     private boolean isAnonymous(Authentication authentication) {
         return authentication == null || authentication instanceof AnonymousAuthenticationToken;
+    }
+
+    private boolean contentTypeMatches(String declared, String detected) {
+        String value = declared.toLowerCase(Locale.ROOT);
+        return value.equals(detected)
+                || (value.equals("image/jpeg") && detected.equals("image/jpg"))
+                || (value.equals("video/quicktime") && detected.equals("video/mp4"));
+    }
+
+    /** Detect a small magic-byte signature; never trust the multipart Content-Type alone. */
+    private String detectContentType(MultipartFile file) {
+        try (InputStream input = file.getInputStream()) {
+            byte[] header = input.readNBytes(32);
+            if (header.length >= 3 && (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff) return "image/jpeg";
+            if (header.length >= 8 && (header[0] & 0xff) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G') return "image/png";
+            if (header.length >= 6 && header[0] == 'G' && header[1] == 'I' && header[2] == 'F') return "image/gif";
+            if (header.length >= 12 && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F' && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') return "image/webp";
+            if (header.length >= 12 && header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p') return "video/mp4";
+            if (header.length >= 4 && header[0] == 0x1a && header[1] == 0x45 && header[2] == 0xdf && header[3] == 0xa3) return "video/webm";
+            if (header.length >= 12 && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F' && header[8] == 'A' && header[9] == 'V' && header[10] == 'I') return "video/x-msvideo";
+            return null;
+        } catch (IOException e) {
+            return null;
+        }
     }
 
 

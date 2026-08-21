@@ -82,7 +82,7 @@ Page({
     wx.showLoading({ title: '登录中...' })
     app.request({
       url: '/LoginRegister/userLogin',
-      method: 'GET',
+      method: 'POST',
       data: {
         username: this.data.username,
         password: this.data.password

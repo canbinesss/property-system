@@ -582,14 +582,7 @@ public class LoginRegisterService {
             if (dbEmployee.getPassword() == null) {
                 throw new CustomException("500", "密码未设置");
             }
-            String stored = dbEmployee.getPassword();
-            boolean matched;
-            if (stored.startsWith("$2")) {
-                matched = passwordEncoder.matches(password, stored);
-            } else {
-                matched = stored.equals(password) || passwordEncoder.matches(password, stored);
-            }
-            if (!matched) {
+            if (!passwordEncoder.matches(password, dbEmployee.getPassword())) {
                 throw new CustomException("500", "密码错误");
             }
 

@@ -96,18 +96,6 @@ public class UserAdminController {
         return Result.success(db);
     }
 
-    // GET方式登录：微信小程序wx.request的cookie机制不可靠，
-    // 云代理302重定向会把POST转GET导致请求体丢失。
-    // GET请求参数在URL里，302重定向不丢数据。
-    @GetMapping("/userLogin")
-    public Result loginGet(@RequestParam String username, @RequestParam String password) {
-        User loginUser = new User();
-        loginUser.setUsername(username);
-        loginUser.setPassword(password);
-        User db = loginRegisterService.login(loginUser);
-        return Result.success(db);
-    }
-
     // 发送短信验证码（演示模式返回验证码）
     @PostMapping("/sendSmsCode")
     public Result sendSmsCode(@RequestBody Map<String, String> body) {
