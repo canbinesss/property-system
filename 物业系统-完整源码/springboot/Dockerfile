@@ -15,6 +15,9 @@ RUN mvn -B -Dmaven.test.skip=true -Dmaven.wagon.http.retryHandler.count=10 -Dmav
 
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build /build/core-api/target/*.jar /app/app.jar
 RUN mkdir -p /app/files
 EXPOSE 8080
