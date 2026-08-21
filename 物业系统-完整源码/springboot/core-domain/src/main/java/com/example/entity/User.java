@@ -18,12 +18,16 @@ public class User {
     private String idCard;      // 身份证号（实名认证用）
     private String vehicleInfo; // 绑定车辆信息（如"沪A·12345"）
     private Integer status;     // 账号状态：0-未激活，1-正常，2-禁言，3-封禁
+    private Integer tokenVersion;
     @Column(name = "register_time")
     private String registerTime;// 注册时间（格式：yyyy-MM-dd HH:mm:ss）
     private String lastLoginTime;// 最后登录时间（格式：yyyy-MM-dd HH:mm:ss）
     private Integer points;     // 积分（社区商城用）
     private String remark;      // 备注（管理员添加）
     private String token;
+    private String refreshToken;
+    @jakarta.persistence.Transient
+    private String deviceSessionId;
     private Integer buildingNo;
     private Integer unitNo;
     private Integer roomNo;
@@ -39,6 +43,9 @@ public class User {
     private String captchaId;      // 验证码ID
     @jakarta.persistence.Transient
     private String captchaCode;    // 用户输入的验证码
+
+    public String getDeviceSessionId() { return deviceSessionId; }
+    public void setDeviceSessionId(String deviceSessionId) { this.deviceSessionId = deviceSessionId; }
     
     // 无参构造函数
 

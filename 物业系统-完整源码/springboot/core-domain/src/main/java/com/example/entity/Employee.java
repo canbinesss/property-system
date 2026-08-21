@@ -22,8 +22,12 @@ public class Employee {
     private Integer departmentId;
     private String phone;
     private Integer status;
+    private Integer tokenVersion;
     private String lastLoginTime;
     private String token;
+    private String refreshToken;
+    @jakarta.persistence.Transient
+    private String deviceSessionId;
     private String avatar;
     private String avatarUrl;
     @jakarta.persistence.Transient
@@ -52,6 +56,12 @@ public class Employee {
     public void setToken(String token) {
         this.token = token;
     }
+    public String getRefreshToken() { return refreshToken; }
+    public void setRefreshToken(String refreshToken) { this.refreshToken = refreshToken; }
+    public String getDeviceSessionId() { return deviceSessionId; }
+    public void setDeviceSessionId(String deviceSessionId) { this.deviceSessionId = deviceSessionId; }
+    public Integer getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(Integer tokenVersion) { this.tokenVersion = tokenVersion; }
 
     public String getUsername() {
         return username;

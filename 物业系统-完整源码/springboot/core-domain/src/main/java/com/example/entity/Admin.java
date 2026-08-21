@@ -11,6 +11,7 @@ public class Admin {
     private String password;
     private String role;
     private Integer status;
+    private Integer tokenVersion;
     private String createTime;
     private String lastLoginTime;
     private String phone;
@@ -19,6 +20,9 @@ public class Admin {
     private String avatar;
     private String avatarUrl;
     private String token;
+    private String refreshToken;
+    @jakarta.persistence.Transient
+    private String deviceSessionId;
     @jakarta.persistence.Transient
     private String codeId; // 展示用ID：002+数字
     @jakarta.persistence.Transient
@@ -54,6 +58,12 @@ public class Admin {
     public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
+    public String getRefreshToken() { return refreshToken; }
+    public void setRefreshToken(String refreshToken) { this.refreshToken = refreshToken; }
+    public String getDeviceSessionId() { return deviceSessionId; }
+    public void setDeviceSessionId(String deviceSessionId) { this.deviceSessionId = deviceSessionId; }
+    public Integer getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(Integer tokenVersion) { this.tokenVersion = tokenVersion; }
     public String getCaptchaId() { return captchaId; }
     public void setCaptchaId(String captchaId) { this.captchaId = captchaId; }
     public String getCaptchaCode() { return captchaCode; }

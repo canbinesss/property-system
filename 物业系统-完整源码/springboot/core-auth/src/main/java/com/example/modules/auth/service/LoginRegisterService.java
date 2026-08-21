@@ -3,6 +3,7 @@ package com.example.modules.auth.service;
 import com.example.entity.Admin;
 import com.example.entity.Employee;
 import com.example.entity.User;
+import com.example.entity.SessionTokens;
 import com.example.exception.CustomException;
 import com.example.modules.auth.mapper.LoginRegisterMapper;
 import com.example.utils.TokenUtils;
@@ -48,6 +49,9 @@ public class LoginRegisterService {
     private CustomUserDetailsService userDetailsService;
 
     @Autowired
+    private TokenSessionService tokenSessionService;
+
+    @Autowired
     @org.springframework.beans.factory.annotation.Qualifier("dataProcessExecutor")
     private Executor dataProcessExecutor;
 
@@ -79,8 +83,9 @@ public class LoginRegisterService {
             throw new CustomException("500", "密码错误");
         }
 
-        String token = TokenUtils.createToken(dbUser.getUsername(), String.valueOf(dbUser.getUserId()),"ROLE_USER");
-        dbUser.setToken(token);
+        SessionTokens tokens = tokenSessionService.issue(dbUser.getUserId(), dbUser.getUsername(), "ROLE_USER", dbUser.getTokenVersion() == null ? 0 : dbUser.getTokenVersion(), loginUser.getDeviceSessionId());
+        dbUser.setToken(tokens.getAccessToken());
+        dbUser.setRefreshToken(tokens.getRefreshToken());
         dbUser.setCodeId(formatCode("001", dbUser.getUserId()));
 
         String redisKey = "login:user:" + dbUser.getUserId();
@@ -118,8 +123,9 @@ public class LoginRegisterService {
         // 验证成功后删除验证码
         redisTemplate.delete("sms:code:" + phone);
 
-        String token = TokenUtils.createToken(dbUser.getUsername(), String.valueOf(dbUser.getUserId()), "ROLE_USER");
-        dbUser.setToken(token);
+        SessionTokens tokens = tokenSessionService.issue(dbUser.getUserId(), dbUser.getUsername(), "ROLE_USER", dbUser.getTokenVersion() == null ? 0 : dbUser.getTokenVersion(), null);
+        dbUser.setToken(tokens.getAccessToken());
+        dbUser.setRefreshToken(tokens.getRefreshToken());
         dbUser.setCodeId(formatCode("001", dbUser.getUserId()));
 
         String redisKey = "login:user:" + dbUser.getUserId();
@@ -148,7 +154,26 @@ public class LoginRegisterService {
 
     // 登出
     public void logout(String role, Long id) {
-        String key = role.equals("ROLE_ADMIN") ? "login:admin:" + id : "login:user:" + id;
+        tokenSessionService.revokeAll(id, role);
+        String key = role.equals("ROLE_ADMIN") ? "login:admin:" + id : role.equals("ROLE_EMPLOYEE") ? "login:employee:" + id : "login:user:" + id;
+        redisTemplate.delete(key);
+    }
+
+    public boolean isSessionActive(String sessionId, Long id, String role, int tokenVersion) {
+        return tokenSessionService.active(sessionId, id, role, tokenVersion);
+    }
+
+    public SessionTokens refresh(String refreshToken) {
+        return tokenSessionService.rotate(refreshToken);
+    }
+
+    public void logoutSession(String sessionId) {
+        tokenSessionService.revokeCurrent(sessionId);
+    }
+
+    public void logoutAll(Long id, String role) {
+        tokenSessionService.revokeAll(id, role);
+        String key = role.equals("ROLE_ADMIN") ? "login:admin:" + id : role.equals("ROLE_EMPLOYEE") ? "login:employee:" + id : "login:user:" + id;
         redisTemplate.delete(key);
     }
 
@@ -163,8 +188,9 @@ public class LoginRegisterService {
         validateUserLoginStatus(dbUser);
         
         // 生成 Token 并返回
-        String token = TokenUtils.createToken(dbUser.getUsername(), String.valueOf(dbUser.getUserId()),"ROLE_USER");
-        dbUser.setToken(token);
+        SessionTokens tokens = tokenSessionService.issue(dbUser.getUserId(), dbUser.getUsername(), "ROLE_USER", dbUser.getTokenVersion() == null ? 0 : dbUser.getTokenVersion(), null);
+        dbUser.setToken(tokens.getAccessToken());
+        dbUser.setRefreshToken(tokens.getRefreshToken());
         
         // 存入 Redis
         String redisKey = "login:user:" + dbUser.getUserId();
@@ -410,6 +436,9 @@ public class LoginRegisterService {
         System.out.println(user.getPassword());
         System.out.println("===========+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
         loginRegisterMapper.UpdatePassword(user);
+        if (user.getUserId() != null) {
+            tokenSessionService.revokeAll(user.getUserId(), "ROLE_USER");
+        }
         // 清除相关缓存
         if (user.getUserId() != null) {
             redisTemplate.delete("user:data:" + user.getUserId());
@@ -426,6 +455,9 @@ public class LoginRegisterService {
         String encodedPassword = passwordEncoder.encode(admin.getPassword());
         admin.setPassword(encodedPassword);
         loginRegisterMapper.updateAdminPassword(admin);
+        if (admin.getAdminId() != null) {
+            tokenSessionService.revokeAll(admin.getAdminId(), "ROLE_ADMIN");
+        }
         // 清除相关缓存
         if (admin.getAdminId() != null) {
             redisTemplate.delete("login:admin:" + admin.getAdminId());
@@ -512,9 +544,9 @@ public class LoginRegisterService {
         }
         try {
 
-            String token = TokenUtils.createToken(dbAdmin.getUsername(), String.valueOf(dbAdmin.getAdminId()),"ROLE_ADMIN");
-
-            dbAdmin.setToken(token);
+            SessionTokens tokens = tokenSessionService.issue(dbAdmin.getAdminId(), dbAdmin.getUsername(), "ROLE_ADMIN", dbAdmin.getTokenVersion() == null ? 0 : dbAdmin.getTokenVersion(), loginAdmin.getDeviceSessionId());
+            dbAdmin.setToken(tokens.getAccessToken());
+            dbAdmin.setRefreshToken(tokens.getRefreshToken());
             dbAdmin.setCodeId(formatCode("002", dbAdmin.getAdminId()));
 
             // Redis 仅用于缓存登录信息；缓存不可用时不应把已通过的密码认证报成“密码错误”。
@@ -561,8 +593,9 @@ public class LoginRegisterService {
             }
 
             // 生成 Token (角色可设为 ROLE_EMPLOYEE)
-            String token = TokenUtils.createToken(dbEmployee.getUsername(), String.valueOf(dbEmployee.getEmployeeId()), "ROLE_EMPLOYEE");
-            dbEmployee.setToken(token);
+            SessionTokens tokens = tokenSessionService.issue(dbEmployee.getEmployeeId(), dbEmployee.getUsername(), "ROLE_EMPLOYEE", dbEmployee.getTokenVersion() == null ? 0 : dbEmployee.getTokenVersion(), loginEmployee.getDeviceSessionId());
+            dbEmployee.setToken(tokens.getAccessToken());
+            dbEmployee.setRefreshToken(tokens.getRefreshToken());
             // 展示用编码
             dbEmployee.setCodeId(formatCode("003", dbEmployee.getEmployeeId()));
 

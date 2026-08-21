@@ -4,12 +4,13 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 
 import java.util.Date;
+import java.util.UUID;
 
 public class TokenUtils {
 
     private static final String SECRET_ENV = "JWT_SECRET";
     private static final String SECRET_PROP = "jwt.secret";
-    private static final long EXPIRE_TIME = 1000 * 60 * 60 * 24; // 24 小时
+    private static final long EXPIRE_TIME = 1000L * 60 * 30;
 
     /**
      * 生成 Token（旧版，只存用户名和角色）
@@ -29,10 +30,17 @@ public class TokenUtils {
      * @param role 用户角色
      */
     public static String createToken(String username, String id, String role) {
+        return createToken(username, id, role, 0, UUID.randomUUID().toString());
+    }
+
+    public static String createToken(String username, String id, String role, int tokenVersion, String sessionId) {
         return JWT.create()
                 .withAudience(id)         // 把用户/管理员 ID 存进去
                 .withClaim("username", username)
                 .withClaim("role", role)
+                .withClaim("tokenVersion", tokenVersion)
+                .withClaim("sessionId", sessionId)
+                .withJWTId(UUID.randomUUID().toString())
                 .withExpiresAt(new Date(System.currentTimeMillis() + EXPIRE_TIME))
                 .sign(Algorithm.HMAC256(resolveSecret()));
     }

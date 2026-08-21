@@ -43,7 +43,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 || uri.startsWith("/LoginRegister/employeeLogin")
                 || uri.startsWith("/LoginRegister/userRegister")
                 || uri.startsWith("/LoginRegister/captcha")
-                || uri.startsWith("/LoginRegister/wechatLogin")) {
+                || uri.startsWith("/LoginRegister/wechatLogin")
+                || uri.startsWith("/LoginRegister/refresh")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -92,6 +93,13 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 role = "ROLE_" + role.trim().toUpperCase();
             }
             final String roleAuthority = (role == null || role.isBlank()) ? "ROLE_USER" : role;
+            String sessionId = decodedJWT.getClaim("sessionId").asString();
+            Integer tokenVersion = decodedJWT.getClaim("tokenVersion").asInt();
+            if (tokenVersion == null) tokenVersion = 0;
+            if (!loginRegisterService.isSessionActive(sessionId, id, roleAuthority, tokenVersion)) {
+                sendErrorResponse(response, 401, "登录会话已失效，请重新登录");
+                return;
+            }
 
             Object principal = null;
 
@@ -102,14 +110,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                     // 回退：通过用户名加载管理员信息（避免Redis丢失导致401）
                     admin = loginRegisterService.getAdminByUsername(username);
                 }
-                if (admin == null) {
-                    // 最后回退：构造最简主体，仅用于鉴权通过
-                    admin = new Admin();
-                    if (id != null) {
-                        admin.setAdminId(id);
-                    }
-                    admin.setUsername(username);
-                }
+                if (admin == null) { sendErrorResponse(response, 401, "账号不存在或已失效"); return; }
                 principal = admin;
             } else if ("ROLE_EMPLOYEE".equals(roleAuthority)) {
                 // 员工角色处理
@@ -125,13 +126,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 if (employee == null) {
                      employee = loginRegisterService.selectEmployeeByUsername(username);
                 }
-                if (employee == null) {
-                    employee = new Employee();
-                    if (id != null) {
-                        employee.setEmployeeId(id);
-                    }
-                    employee.setUsername(username);
-                }
+                if (employee == null) { sendErrorResponse(response, 401, "账号不存在或已失效"); return; }
                 principal = employee;
                 java.util.List<org.springframework.security.core.GrantedAuthority> auths = new java.util.ArrayList<>();
                 // 基础角色
@@ -160,15 +155,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 User user = id == null ? null : loginRegisterService.getUserById(id);
                 if (user != null) {
                     principal = user;
-                } else {
-                    // 用户侧也进行回退，不阻断后续接口（如统计读取）
-                    user = new User();
-                    if (id != null) {
-                        user.setUserId(id);
-                    }
-                    user.setUsername(username);
-                    principal = user;
-                }
+                } else { sendErrorResponse(response, 401, "账号不存在或已失效"); return; }
             }
 
             // ✅ 设置 Security 上下文，便于后续接口获取身份

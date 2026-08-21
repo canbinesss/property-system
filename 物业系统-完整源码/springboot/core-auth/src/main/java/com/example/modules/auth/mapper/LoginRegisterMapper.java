@@ -78,6 +78,30 @@ public interface LoginRegisterMapper {
 
     @Select("select * from admin where admin_id = #{adminId}")
     Admin selectAdminById(Long adminId);
+
+    @Select("select token_version from user where user_id = #{id}")
+    Integer selectUserTokenVersion(Long id);
+    @Select("select token_version from admin where admin_id = #{id}")
+    Integer selectAdminTokenVersion(Long id);
+    @Select("select token_version from employee where employee_id = #{id}")
+    Integer selectEmployeeTokenVersion(Long id);
+    @org.apache.ibatis.annotations.Select("select username from user where user_id = #{id}")
+    String selectUserUsername(Long id);
+    @org.apache.ibatis.annotations.Select("select username from admin where admin_id = #{id}")
+    String selectAdminUsername(Long id);
+    @org.apache.ibatis.annotations.Select("select username from employee where employee_id = #{id}")
+    String selectEmployeeUsername(Long id);
+    default String selectUsernameBySubject(Long id, String role) {
+        if ("ROLE_ADMIN".equals(role)) return selectAdminUsername(id);
+        if ("ROLE_EMPLOYEE".equals(role)) return selectEmployeeUsername(id);
+        return selectUserUsername(id);
+    }
+    @org.apache.ibatis.annotations.Update("update user set token_version = token_version + 1 where user_id = #{id}")
+    int incrementUserTokenVersion(Long id);
+    @org.apache.ibatis.annotations.Update("update admin set token_version = token_version + 1 where admin_id = #{id}")
+    int incrementAdminTokenVersion(Long id);
+    @org.apache.ibatis.annotations.Update("update employee set token_version = token_version + 1 where employee_id = #{id}")
+    int incrementEmployeeTokenVersion(Long id);
     
     // 管理员密码相关方法
     void updateAdminPassword(Admin admin);

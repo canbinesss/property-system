@@ -7,6 +7,7 @@ import com.example.common.Result;
 import com.example.entity.Admin;
 import com.example.entity.Employee;
 import com.example.entity.User;
+import com.example.entity.SessionTokens;
 import com.example.modules.auth.service.LoginRegisterService;
 import com.example.utils.CaptchaUtil;
 import com.example.utils.TokenUtils;
@@ -222,10 +223,31 @@ public class UserAdminController {
         }
         // 解析 token 获取 id + role
         DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC256(TokenUtils.getSecret())).build().verify(token);
-        Long id = decodedJWT.getClaim("id").asLong();
-        String role = decodedJWT.getClaim("role").asString();
-        loginRegisterService.logout(role, id);
+        String sessionId = decodedJWT.getClaim("sessionId").asString();
+        loginRegisterService.logoutSession(sessionId);
         return Result.success("退出成功");
+    }
+
+    @PostMapping("/refresh")
+    public Result refresh(@RequestBody Map<String, String> body) {
+        try {
+            SessionTokens tokens = loginRegisterService.refresh(body.get("refreshToken"));
+            return Result.success(tokens);
+        } catch (IllegalArgumentException e) {
+            throw new CustomException("401", e.getMessage());
+        }
+    }
+
+    @PostMapping("/logoutAll")
+    public Result logoutAll(@RequestHeader("Authorization") String authorization) {
+        String token = authorization != null && authorization.startsWith("Bearer ") ? authorization.substring(7) : authorization;
+        DecodedJWT jwt = JWT.require(Algorithm.HMAC256(TokenUtils.getSecret())).build().verify(token);
+        Long id = Long.valueOf(jwt.getAudience().get(0));
+        String role = jwt.getClaim("role").asString();
+        if (role == null || role.isBlank()) role = "ROLE_USER";
+        if (!role.startsWith("ROLE_")) role = "ROLE_" + role.toUpperCase();
+        loginRegisterService.logoutAll(id, role);
+        return Result.success("已退出全部设备");
     }
     //注册
     @PostMapping("/userRegister")

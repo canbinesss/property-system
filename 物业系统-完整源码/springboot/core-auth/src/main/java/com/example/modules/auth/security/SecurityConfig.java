@@ -55,6 +55,7 @@ public class SecurityConfig {
                                 "/LoginRegister/userRegister",
                                 "/LoginRegister/captcha",
                                 "/LoginRegister/wechatLogin",
+                                "/LoginRegister/refresh",
                                 "/LoginRegister/sendSmsCode",
                                 "/LoginRegister/smsLogin",
                                 "/repair/categories"
