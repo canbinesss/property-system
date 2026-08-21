@@ -22,3 +22,11 @@ profile. In a staging project, run:
 BACKUP_FILE=/backups/mysql/property-YYYYmmdd-HHMMSS.sql.gz \
   docker compose --profile restore run --rm mysql-restore
 ```
+
+To verify that a backup can actually be imported, use the isolated `verify`
+profile. It imports into a temporary database and removes it on exit:
+
+```bash
+BACKUP_FILE=/backups/mysql/property-YYYYmmdd-HHMMSS.sql.gz \
+  docker compose --profile verify run --rm mysql-backup-verify
+```
