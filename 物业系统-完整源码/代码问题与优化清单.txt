@@ -29,8 +29,12 @@
 待补强：当前小程序逐个文件上传，35MB 总量由客户端预检查。若要防止恶意请求绕过客户端，需要实现“上传批次 ID + Redis 累计配额”。
 
 [已完成] 本地演示账号与数据库初始化
-处理：hr.sql 增加幂等的 admin、demo_employee、demo_user BCrypt 账号初始化；清理论坛、支付、出行码遗留表，保留巡检相关页面和测试数据不变。
-验证：Docker MySQL 核心表 14 张，三个账号登录接口均返回业务码 200。
+处理：Flyway V1 迁移初始化 admin、demo_employee、demo_user BCrypt 账号；V2 清理论坛、支付、出行码遗留表，保留巡检相关页面和测试数据不变。
+验证：Docker MySQL 核心表 14 张，另有 `flyway_schema_history`，三个账号登录接口均返回业务码 200。
+
+[已完成] 使用 Flyway 管理数据库迁移
+处理：移除 Docker 的 `hr.sql` 初始化挂载，数据库迁移统一位于 `core-api/src/main/resources/resources/db/migration`；已有数据通过基线接入，空库启动自动执行全部迁移。
+验证：现有库执行 V1 基线和 V2 迁移；临时空库自动创建表结构并插入演示账号。
 
 [已完成] 后端组件与启动配置清理
 处理：移除未使用 ZXing 依赖、固定 JetBrains annotations 版本、删除重复 Hutool 依赖、合并重复 MapperScan、修复 Docker 基础镜像标签。

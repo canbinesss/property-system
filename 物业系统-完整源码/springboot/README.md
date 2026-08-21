@@ -61,9 +61,11 @@ JWT_SECRET=你的JWT签名密钥
 
 ## 数据库
 
-初始化脚本：
+数据库结构和初始化数据由 Flyway 管理。迁移文件位于：
 
-- [hr888.sql](/数据库/hr888.sql)
+`core-api/src/main/resources/resources/db/migration`
+
+后端启动时会自动执行未执行的迁移；已有数据库会自动建立 Flyway 基线。
 
 示例表：
 

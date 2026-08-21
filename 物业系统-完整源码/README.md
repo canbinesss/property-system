@@ -13,7 +13,7 @@ copy .env.example .env
 docker compose up -d --build
 ```
 
-管理端访问 `http://localhost/`，后端访问 `http://localhost:8080/`。首次启动会自动初始化 MySQL 和 Redis；上传文件保存在 Docker volume 中。
+管理端访问 `http://localhost/`，后端访问 `http://localhost:8080/`。首次启动会由后端 Flyway 自动初始化 MySQL，Redis 由 Docker Compose 启动；上传文件保存在 Docker volume 中。
 
 - 管理员端：[管理员端.md](file:///e:/grxm/Property%20management%20system/管理员端.md)
 - 用户端小程序：[用户端小程序.md](file:///e:/grxm/Property%20management%20system/用户端小程序.md)
@@ -37,8 +37,8 @@ Property management system/
 │  └─ package.json
 ├─ xiaochenxu_yonghu/            # 用户端小程序
 ├─ xiaochenxu_yuangong/          # 员工端小程序
-├─ 数据库/
-│  └─ hr888.sql                  # 初始化脚本
+├─ 数据库/                       # 保留数据库相关辅助资料
+│  └─ （结构和初始化由 Flyway 迁移管理）
 └─ README.md
 ```
 
@@ -118,11 +118,9 @@ npm run dev
 
 ### 数据库
 
-将 `数据库/hr888.sql` 导入 MySQL：
-
-```
-mysql -u root -p < 数据库/hr888.sql
-```
+数据库结构和初始化数据由 Flyway 迁移管理。迁移文件位于
+`springboot/core-api/src/main/resources/resources/db/migration`，后端启动时自动执行。
+新增结构时请添加新的版本文件，例如 `V3__add_example_table.sql`，不要手动修改已执行的迁移。
 
 ### 小程序（用户端/员工端）
 

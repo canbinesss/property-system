@@ -435,47 +435,6 @@ INSERT IGNORE INTO `user`
 VALUES
   ('demo_user', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '演示住户', '13800000003', 1);
 
--- ----------------------------
--- Procedure structure for truncate_all_tables
--- ----------------------------
-DROP PROCEDURE IF EXISTS `truncate_all_tables`;
-delimiter ;;
-CREATE PROCEDURE `truncate_all_tables`()
-BEGIN
-  DECLARE done INT DEFAULT FALSE;
-  DECLARE t VARCHAR(255);
-
-  DECLARE cur CURSOR FOR
-    SELECT table_name
-    FROM information_schema.tables
-    WHERE table_schema = DATABASE()
-      AND table_type = 'BASE TABLE';
-
-  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
-
-  SET FOREIGN_KEY_CHECKS = 0;
-
-  OPEN cur;
-
-  read_loop: LOOP
-    FETCH cur INTO t;
-    IF done THEN
-      LEAVE read_loop;
-    END IF;
-
-    SET @s = CONCAT('TRUNCATE TABLE `', t, '`');
-    PREPARE stmt FROM @s;
-    EXECUTE stmt;
-    DEALLOCATE PREPARE stmt;
-  END LOOP;
-
-  CLOSE cur;
-
-  SET FOREIGN_KEY_CHECKS = 1;
-END
-;;
-delimiter ;
-
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Payment, forum and travel-pass tables are intentionally not part of this deployment.
