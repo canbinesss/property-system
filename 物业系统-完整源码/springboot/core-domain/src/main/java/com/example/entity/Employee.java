@@ -1,12 +1,17 @@
 package com.example.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
 /**
  * 员工实体类
  */
+@TableName("employee")
 public class Employee {
+    @TableId
     private Long employeeId; // 对应 employee_id
     private String nickname; // 员工的昵称
     private String username;
@@ -24,13 +29,17 @@ public class Employee {
     private Integer status;
     private Integer tokenVersion;
     private String lastLoginTime;
+    @TableField(exist = false)
     private String token;
+    @TableField(exist = false)
     private String refreshToken;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String deviceSessionId;
     private String avatar;
     private String avatarUrl;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String codeId; // 展示用ID：003+数字
 
     public String getAvatarUrl() {

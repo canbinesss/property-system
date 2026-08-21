@@ -2,12 +2,17 @@ package com.example.entity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import jakarta.persistence.Column;
 import lombok.Data;
 
 @Data
+@TableName("user")
 public class User {
 
+    @TableId
     private Long userId;        // 用户唯一ID（主键）
     private String username;    // 用户名（登录用，唯一）
     @JsonProperty(access = Access.WRITE_ONLY)
@@ -24,9 +29,12 @@ public class User {
     private String lastLoginTime;// 最后登录时间（格式：yyyy-MM-dd HH:mm:ss）
     private Integer points;     // 积分（社区商城用）
     private String remark;      // 备注（管理员添加）
+    @TableField(exist = false)
     private String token;
+    @TableField(exist = false)
     private String refreshToken;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String deviceSessionId;
     private Integer buildingNo;
     private Integer unitNo;
@@ -36,12 +44,15 @@ public class User {
     private Integer area;//面积
     private String residenceId;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String codeId; // 展示用ID：001+数字
     
     // 验证码相关字段（不持久化到数据库）
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String captchaId;      // 验证码ID
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String captchaCode;    // 用户输入的验证码
 
     public String getDeviceSessionId() { return deviceSessionId; }

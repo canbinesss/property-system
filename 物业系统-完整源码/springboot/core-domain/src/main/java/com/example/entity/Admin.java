@@ -1,9 +1,14 @@
 package com.example.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
+@TableName("admin")
 public class Admin {
+    @TableId
     private Long adminId;
     private String username;
     private String nickname;
@@ -19,15 +24,21 @@ public class Admin {
     private String remark;
     private String avatar;
     private String avatarUrl;
+    @TableField(exist = false)
     private String token;
+    @TableField(exist = false)
     private String refreshToken;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String deviceSessionId;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String codeId; // 展示用ID：002+数字
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String captchaId;
     @jakarta.persistence.Transient
+    @TableField(exist = false)
     private String captchaCode;
 
     public Long getAdminId() { return adminId; }
