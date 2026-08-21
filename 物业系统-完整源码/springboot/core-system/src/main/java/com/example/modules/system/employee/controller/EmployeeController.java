@@ -122,7 +122,8 @@ public class EmployeeController {
             FileUtil.writeBytes(file.getBytes(), realPath);
             
             // 生成访问URL
-            String avatarUrl = "http://localhost:8080/files/avatar/" + fileName;
+            // Store a relative URL so each client resolves it against its configured API base URL.
+            String avatarUrl = "/files/avatar/" + fileName;
             
             // 更新数据库
             employeeService.updateAvatar(employeeId, avatarUrl);
