@@ -108,9 +108,10 @@
 - springboot/core-business/src/main/java/com/example/modules/business/
 - springboot/core-common/src/main/java/com/example/exception/GlobalExceptionHandler.java
 
-[待处理] CORS 配置过宽
+[已完成] CORS 配置过宽
 风险：当前允许任意来源、任意方法、任意请求头并携带凭证。
-建议：生产环境仅允许管理端实际域名；小程序不需要依赖浏览器 CORS。
+处理：改为 `CORS_ALLOWED_ORIGINS` 白名单配置；仅允许配置的管理端来源，限制请求方法和请求头，移除任意来源、任意头和任意暴露头；小程序不依赖浏览器 CORS。
+验证：恶意 Origin 不再返回 CORS 允许头，本地管理端来源可正常预检。
 重点文件：
 - springboot/core-auth/src/main/java/com/example/modules/auth/security/SecurityConfig.java
 

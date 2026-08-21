@@ -23,6 +23,8 @@ server:
       max-file-size: 5MB
       max-request-size: 35MB
       enabled: true
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:5173}
 tomcat:
   max-swallow-size: 200MB
 # 配置mybatis实体和xml映射
