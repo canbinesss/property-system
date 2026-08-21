@@ -59,3 +59,11 @@ logging:
       max-file-size: 50MB
       max-history: 30
       total-size-cap: 2GB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
