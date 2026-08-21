@@ -24,9 +24,13 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             long elapsedMs = (System.nanoTime() - started) / 1_000_000;
+            String principal = request.getUserPrincipal() == null
+                    ? "anonymous" : request.getUserPrincipal().getName();
             log.info("request method={} uri={} status={} durationMs={} remote={}",
                     request.getMethod(), request.getRequestURI(), response.getStatus(), elapsedMs,
                     request.getRemoteAddr());
+            log.info("audit principal={} method={} uri={} status={}",
+                    principal, request.getMethod(), request.getRequestURI(), response.getStatus());
         }
     }
 }
