@@ -40,6 +40,26 @@ services:
         max-size: 10m
         max-file: "5"
 
+  mysql-restore:
+    image: mysql:8.0
+    profiles: ["restore"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hr}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      BACKUP_FILE: ${BACKUP_FILE:-}
+    volumes:
+      - mysql_backups:/backups/mysql:ro
+      - ./ops/backup/mysql-restore-container.sh:/usr/local/bin/mysql-restore-container.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/mysql-restore-container.sh"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
