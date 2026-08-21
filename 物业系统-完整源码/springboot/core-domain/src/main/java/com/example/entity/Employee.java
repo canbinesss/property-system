@@ -1,5 +1,8 @@
 package com.example.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
+
 /**
  * 员工实体类
  */
@@ -7,6 +10,7 @@ public class Employee {
     private Long employeeId; // 对应 employee_id
     private String nickname; // 员工的昵称
     private String username;
+    @JsonProperty(access = Access.WRITE_ONLY)
     private String password;
     private String role;
     private String permission; // 维修权限：维修人员/门卫/其他

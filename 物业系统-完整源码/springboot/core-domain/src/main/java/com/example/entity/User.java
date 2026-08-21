@@ -1,5 +1,7 @@
 package com.example.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
 import jakarta.persistence.Column;
 import lombok.Data;
 
@@ -8,6 +10,7 @@ public class User {
 
     private Long userId;        // 用户唯一ID（主键）
     private String username;    // 用户名（登录用，唯一）
+    @JsonProperty(access = Access.WRITE_ONLY)
     private String password;    // 密码（BCrypt哈希值）
     private String nickname;    // 昵称（展示用）
     private String avatarUrl;   // 头像存储路径（如OSS地址）

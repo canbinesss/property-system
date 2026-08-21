@@ -53,8 +53,8 @@
         <mysql-connector.version>8.3.0</mysql-connector.version>
         <pagehelper.version>1.4.6</pagehelper.version>
         <hutool.version>5.8.25</hutool.version>
-        <zxing.version>3.5.2</zxing.version>
         <java.jwt.version>4.3.0</java.jwt.version>
+        <jetbrains.annotations.version>26.1.0</jetbrains.annotations.version>
     </properties>
 
     <modules>
@@ -117,11 +117,6 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.google.zxing</groupId>
-                <artifactId>core</artifactId>
-                <version>${zxing.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.auth0</groupId>

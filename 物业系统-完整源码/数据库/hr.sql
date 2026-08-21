@@ -82,35 +82,7 @@ CREATE TABLE `employee`  (
   PRIMARY KEY (`employee_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '员工信息表' ROW_FORMAT = Dynamic;
 
--- ----------------------------
--- Table structure for fee_detailed
--- ----------------------------
-DROP TABLE IF EXISTS `fee_detailed`;
-CREATE TABLE `fee_detailed`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `residence_id` bigint NOT NULL COMMENT '住户ID',
-  `order_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
-  `water_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '水费金额',
-  `water_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '水费备注',
-  `electricity_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '电费金额',
-  `electricity_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '电费备注',
-  `property_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '物业管理费金额',
-  `property_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '物业管理费备注',
-  `parking_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '停车费金额',
-  `parking_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '停车费备注',
-  `visitor_parking_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '外来车辆停车费金额',
-  `visitor_parking_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '外来车辆停车费备注',
-  `other_fee` decimal(10, 2) NULL DEFAULT 0.00 COMMENT '其他费用金额',
-  `other_remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '其他费用备注',
-  `total_amount` decimal(12, 2) GENERATED ALWAYS AS ((((((`water_fee` + `electricity_fee`) + `property_fee`) + `parking_fee`) + `visitor_parking_fee`) + `other_fee`)) STORED COMMENT '总计金额' NULL,
-  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '住户费用明细表' ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Table structure for forum_attachment
--- ----------------------------
+/* Legacy forum schema removed from the active deployment.
 DROP TABLE IF EXISTS `forum_attachment`;
 CREATE TABLE `forum_attachment`  (
   `attachment_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '附件ID（主键）',
@@ -210,6 +182,7 @@ CREATE TABLE `forum_section`  (
   INDEX `idx_sort_order`(`sort_order` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '邻里交流板块表' ROW_FORMAT = Dynamic;
 
+*/
 -- ----------------------------
 -- Table structure for login_log
 -- ----------------------------
@@ -388,9 +361,7 @@ CREATE TABLE `repair_worker`  (
   PRIMARY KEY (`worker_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
--- ----------------------------
--- Table structure for reply_count_cache
--- ----------------------------
+/* Legacy travel/payment schema removed from the active deployment.
 DROP TABLE IF EXISTS `reply_count_cache`;
 CREATE TABLE `reply_count_cache`  (
   `comment_id` bigint NOT NULL,
@@ -419,6 +390,7 @@ CREATE TABLE `travel_pass_record`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '出行码申请与使用记录表' ROW_FORMAT = Dynamic;
 
+*/
 -- ----------------------------
 -- Table structure for user
 -- ----------------------------
@@ -446,6 +418,22 @@ CREATE TABLE `user`  (
   UNIQUE INDEX `uk_phone`(`phone` ASC) USING BTREE,
   INDEX `idx_residence_id`(`residence_id` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户信息表' ROW_FORMAT = Dynamic;
+
+-- Local development accounts. Passwords are BCrypt hashes and inserts are idempotent.
+INSERT IGNORE INTO `admin`
+  (`username`, `nickname`, `password`, `role`, `status`, `create_time`, `phone`, `email`)
+VALUES
+  ('admin', '本地管理员', '$2a$10$X6kq7LVWB7P5rWcAeVUUxOWvIVoIc0SSq/jZiIj0WesbCRDLkf7qu', 'SUPER_ADMIN', 1, NOW(), '13800000001', 'admin@local.test');
+
+INSERT IGNORE INTO `employee`
+  (`username`, `password`, `register_time`, `permission`, `status`, `nickname`, `phone`, `specialty`)
+VALUES
+  ('demo_employee', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', NOW(), '维修人员', 1, '演示员工', '13800000002', '水电维修');
+
+INSERT IGNORE INTO `user`
+  (`username`, `password`, `nickname`, `phone`, `status`)
+VALUES
+  ('demo_user', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '演示住户', '13800000003', 1);
 
 -- ----------------------------
 -- Procedure structure for truncate_all_tables
@@ -490,6 +478,4 @@ delimiter ;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Payment and utility billing tables are intentionally not part of this deployment.
-DROP TABLE IF EXISTS `fee_detailed`;
-ALTER TABLE `travel_pass_record` DROP COLUMN IF EXISTS `paid`, DROP COLUMN IF EXISTS `fee`;
+-- Payment, forum and travel-pass tables are intentionally not part of this deployment.

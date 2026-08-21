@@ -214,15 +214,6 @@ public class UserAdminController {
         return Result.success(dbEmployee);
     }
 
-    // GET方式员工登录
-    @GetMapping("/employeeLogin")
-    public Result employeeLoginGet(@RequestParam String username, @RequestParam String password) {
-        Employee loginEmployee = new Employee();
-        loginEmployee.setUsername(username);
-        loginEmployee.setPassword(password);
-        Employee dbEmployee = loginRegisterService.employeeLogin(loginEmployee);
-        return Result.success(dbEmployee);
-    }
     // 登出
     @PostMapping("/logout")
     public Result logout(@RequestHeader("Authorization") String token) {

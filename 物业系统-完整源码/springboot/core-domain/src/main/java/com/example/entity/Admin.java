@@ -1,9 +1,13 @@
 package com.example.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
+
 public class Admin {
     private Long adminId;
     private String username;
     private String nickname;
+    @JsonProperty(access = Access.WRITE_ONLY)
     private String password;
     private String role;
     private Integer status;

@@ -13,7 +13,7 @@ COPY . .
 # 下载过程中出现短暂网络中断时 Maven 会自动重试。
 RUN mvn -B -Dmaven.test.skip=true -Dmaven.wagon.http.retryHandler.count=10 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120 -Dmaven.wagon.http.pool=false package
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /build/core-api/target/*.jar /app/app.jar
 RUN mkdir -p /app/files

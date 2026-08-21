@@ -1,5 +1,5 @@
 物业管理系统 - 代码问题与优化清单
-更新日期：2026-08-10
+更新日期：2026-08-21
 
 使用说明
 1. 上线前优先处理“高”优先级问题。
@@ -28,6 +28,18 @@
 - springboot/core-common/src/main/java/com/example/exception/GlobalExceptionHandler.java
 待补强：当前小程序逐个文件上传，35MB 总量由客户端预检查。若要防止恶意请求绕过客户端，需要实现“上传批次 ID + Redis 累计配额”。
 
+[已完成] 本地演示账号与数据库初始化
+处理：hr.sql 增加幂等的 admin、demo_employee、demo_user BCrypt 账号初始化；清理论坛、支付、出行码遗留表，保留巡检相关页面和测试数据不变。
+验证：Docker MySQL 核心表 14 张，三个账号登录接口均返回业务码 200。
+
+[已完成] 后端组件与启动配置清理
+处理：移除未使用 ZXing 依赖、固定 JetBrains annotations 版本、删除重复 Hutool 依赖、合并重复 MapperScan、修复 Docker 基础镜像标签。
+验证：Maven `-DskipTests package` 和 Docker backend 构建均成功，启动无重复 Mapper 扫描警告。
+
+[已完成] 登录接口响应密码脱敏
+处理：Admin、User、Employee 的 password 字段改为 Jackson WRITE_ONLY，仅允许作为登录/注册入参，不再序列化 BCrypt 密文。
+验证：三类登录响应均不包含 password 字段。
+
 二、待处理 - 高优先级
 
 [待处理] 越权修改用户、管理员和员工资料/密码
@@ -43,9 +55,9 @@
 重点文件：
 - springboot/core-auth/src/main/java/com/example/modules/auth/service/LoginRegisterService.java
 
-[待处理] 员工 GET 登录接口会泄露密码
+[已完成] 员工 GET 登录接口会泄露密码
 风险：用户名和密码会出现在 URL、浏览器历史、代理及访问日志中。
-建议：删除 GET /LoginRegister/employeeLogin，只保留 HTTPS POST 登录。
+处理：删除 GET /LoginRegister/employeeLogin，只保留 POST 登录；同时禁止登录响应回传密码字段。
 重点文件：
 - springboot/core-auth/src/main/java/com/example/modules/auth/controller/UserAdminController.java
 
