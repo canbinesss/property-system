@@ -1,6 +1,7 @@
 package com.example.modules.business.repair.controller;
 
 import com.example.common.Result;
+import com.example.common.PageBounds;
 import com.example.entity.repair.RepairEvaluation;
 import com.example.modules.business.repair.mapper.RepairEvaluationMapper;
 import com.github.pagehelper.PageHelper;
@@ -19,7 +20,7 @@ public class RepairEvaluationController {
                        @RequestParam(defaultValue = "10") Integer pageSize,
                        @RequestParam(required = false) Integer score,
                        @RequestParam(required = false) Long assignmentId) {
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         PageInfo<RepairEvaluation> pageInfo = PageInfo.of(repairEvaluationMapper.selectPage(score, assignmentId));
         return Result.success(pageInfo);
     }

@@ -1,6 +1,7 @@
 package com.example.modules.business.repair.service;
 
 import com.example.entity.Employee;
+import com.example.common.PageBounds;
 import com.example.entity.repair.*;
 import com.example.modules.business.repair.mapper.RepairMapper;
 import com.github.pagehelper.PageHelper;
@@ -77,7 +78,8 @@ public class RepairService {
 
     //我的维修
     public PageInfo<RepairOrder> selectMyRepair(Integer userID, String phone, Integer page, Integer size) {
-
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
 
         String cacheKey = "Repair:MyRepair:" + userID + ":" + (phone == null ? "" : phone) + ":" + page + ":" + size;
         String lockKey = "lock:" + cacheKey;
@@ -219,6 +221,8 @@ public class RepairService {
     }
 
     public PageInfo<RepairOrder> allRepair(Integer page, Integer size) {
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
         String cacheKey = "repair:all:" + page + ":" + size;
         String lockKey = "lock:" + cacheKey;
 
@@ -261,6 +265,8 @@ public class RepairService {
     }
 
     public PageInfo<RepairOrder> status(String status, Integer page, Integer size) {
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
         String cacheKey = "repair:status:" + status + ":" + page + ":" + size;
         String lockKey = "lock:" + cacheKey;
 
@@ -450,7 +456,7 @@ public class RepairService {
 
     // 查询分配给指定员工的工单
     public PageInfo<RepairOrder> selectByWorkerId(Integer pageNum, Integer pageSize, Long workerId, String status) {
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         return PageInfo.of(repairMapper.selectByWorker(workerId, status));
     }
     

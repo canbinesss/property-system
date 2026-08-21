@@ -1,6 +1,7 @@
 package com.example.modules.system.admin.controller;
 
 import com.example.common.Result;
+import com.example.common.PageBounds;
 import com.example.entity.Admin;
 import com.example.modules.system.admin.mapper.AdminMapper;
 import com.github.pagehelper.PageHelper;
@@ -22,7 +23,7 @@ public class AdminController {
     public Result list(@RequestParam(defaultValue = "1") Integer pageNum,
                        @RequestParam(defaultValue = "10") Integer pageSize,
                        Admin admin) {
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         PageInfo<Admin> pageInfo = PageInfo.of(adminMapper.selectAll(admin));
         return Result.success(pageInfo);
     }

@@ -2,6 +2,7 @@ package com.example.modules.system.employee.service;
 
 import cn.hutool.core.util.StrUtil;
 import com.example.entity.Employee;
+import com.example.common.PageBounds;
 import com.example.exception.CustomException;
 import com.example.modules.system.employee.mapper.EmployeeMapper;
 import com.github.pagehelper.PageHelper;
@@ -34,7 +35,7 @@ public class EmployeeService {
     }
 
     public PageInfo<Employee> selectPage(Employee employee, Integer pageNum, Integer pageSize) {
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         List<Employee> list = employeeMapper.selectPage(employee);
         return PageInfo.of(list);
     }

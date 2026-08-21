@@ -3,6 +3,7 @@ package com.example.modules.auth.service;
 import com.example.entity.Admin;
 import com.example.entity.Employee;
 import com.example.entity.User;
+import com.example.common.PageBounds;
 import com.example.entity.SessionTokens;
 import com.example.exception.CustomException;
 import com.example.modules.auth.mapper.LoginRegisterMapper;
@@ -652,7 +653,7 @@ public class LoginRegisterService {
 
     public PageInfo<User> selectAllUserPage(User user, Integer pageNum, Integer pageSize) {
         // 直接查询数据库，不使用缓存（避免缓存一致性问题）
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         List<User> list = loginRegisterMapper.selectAllUser(user);
         return PageInfo.of(list);
     }
@@ -694,7 +695,7 @@ public class LoginRegisterService {
 
     public PageInfo<User> selectUserApproval(User user, Integer pageNum, Integer pageSize) {
         // 直接查询数据库，不使用缓存（避免缓存一致性问题）
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         List<User> list = loginRegisterMapper.selectUserApproval(user);
         return PageInfo.of(list);
     }

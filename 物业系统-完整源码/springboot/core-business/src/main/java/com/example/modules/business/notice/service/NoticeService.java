@@ -1,6 +1,7 @@
 package com.example.modules.business.notice.service;
 
 import com.example.common.Result;
+import com.example.common.PageBounds;
 import com.example.entity.Employee;
 import com.example.entity.User;
 import com.example.entity.notice.*;
@@ -43,6 +44,8 @@ public class NoticeService {
 
     private final AtomicLong idGenerator = new AtomicLong(1);
     public PageInfo<Notice> selectAllNotice(Notice notice, Integer page, Integer size) {
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
         StringBuilder conditionBuilder = new StringBuilder();
         if (notice != null) {
             if (notice.getTitle() != null) conditionBuilder.append(notice.getTitle());
@@ -141,12 +144,16 @@ public class NoticeService {
     }
 
     public com.github.pagehelper.PageInfo<java.util.Map<String, Object>> summaryPage(String title, Integer page, Integer size) {
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
         com.github.pagehelper.PageHelper.startPage(page, size);
         java.util.List<java.util.Map<String, Object>> rows = noticeMapper.selectSummary(title);
         return com.github.pagehelper.PageInfo.of(rows);
     }
     
     public com.github.pagehelper.PageInfo<java.util.Map<String, Object>> readTable(Long noticeId, Integer readStatus, String keyword, Integer page, Integer size) {
+        page = PageBounds.page(page);
+        size = PageBounds.size(size);
         com.github.pagehelper.PageHelper.startPage(page, size);
         java.util.List<java.util.Map<String, Object>> rows = noticeMapper.selectReadTable(noticeId, readStatus, keyword);
         return com.github.pagehelper.PageInfo.of(rows);

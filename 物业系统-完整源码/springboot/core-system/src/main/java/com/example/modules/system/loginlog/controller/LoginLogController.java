@@ -1,6 +1,7 @@
 package com.example.modules.system.loginlog.controller;
 
 import com.example.common.Result;
+import com.example.common.PageBounds;
 import com.example.modules.system.loginlog.mapper.LoginLogMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -24,7 +25,7 @@ public class LoginLogController {
                        @RequestParam(defaultValue = "10") Integer pageSize,
                        @RequestParam(required = false) String username,
                        @RequestParam(required = false) String role) {
-        PageHelper.startPage(pageNum, pageSize);
+        PageHelper.startPage(PageBounds.page(pageNum), PageBounds.size(pageSize));
         List<Map<String, Object>> list = loginLogMapper.selectPage(username, role);
         return Result.success(PageInfo.of(list));
     }
