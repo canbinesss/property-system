@@ -10,6 +10,8 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -21,6 +23,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 /**
  * 公告业务逻辑层
@@ -50,7 +54,7 @@ public class NoticeService {
         }
         String conditionKey = conditionBuilder.toString();
         
-        String cacheKey = "notice:all:" + conditionKey.hashCode() + ":" + page + ":" + size;
+        String cacheKey = "notice:all:" + sha256(conditionKey) + ":" + page + ":" + size;
         String lockKey = "lock:" + cacheKey;
 
         Object cache = redisTemplate.opsForValue().get(cacheKey);
@@ -164,12 +168,27 @@ public class NoticeService {
     
     private void clearNoticeListCache() {
         try {
-            java.util.Set<String> keys = redisTemplate.keys("notice:all:*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-            }
+            redisTemplate.execute((RedisCallback<Void>) connection -> {
+                List<byte[]> keys = new ArrayList<>();
+                try (var cursor = connection.scan(ScanOptions.scanOptions().match("notice:all:*").count(500).build())) {
+                    cursor.forEachRemaining(keys::add);
+                }
+                if (!keys.isEmpty()) connection.del(keys.toArray(new byte[0][]));
+                return null;
+            });
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Failed to clear notice cache: " + e.getMessage());
+        }
+    }
+
+    private String sha256(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            StringBuilder result = new StringBuilder(digest.length * 2);
+            for (byte item : digest) result.append(String.format("%02x", item));
+            return result.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to hash notice cache key", e);
         }
     }
 

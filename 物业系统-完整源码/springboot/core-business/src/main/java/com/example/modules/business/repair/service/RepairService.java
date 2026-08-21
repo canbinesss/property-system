@@ -7,6 +7,8 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,7 +85,9 @@ public class RepairService {
         Object db = redisTemplate.opsForValue().get(cacheKey);
 
         if (db != null) {
-            return (PageInfo<RepairOrder>) db;
+            if (db instanceof PageInfo) return (PageInfo<RepairOrder>) db;
+            if (db instanceof String && ((String) db).isEmpty()) return PageInfo.of(List.of());
+            redisTemplate.delete(cacheKey);
         }
 
         Boolean lockAcquired = redisTemplate.opsForValue().setIfAbsent(lockKey, 1, 10, TimeUnit.SECONDS);
@@ -112,7 +116,11 @@ public class RepairService {
             // 再查一次缓存（此时可能被其他线程写入了）
             Object retryCache = redisTemplate.opsForValue().get(cacheKey);
             if (retryCache != null) {
-                return (PageInfo<RepairOrder>) db;
+                if (retryCache instanceof PageInfo) {
+                    return (PageInfo<RepairOrder>) retryCache;
+                }
+                // Empty-result sentinel from an older cache entry.
+                return PageInfo.of(List.of());
             }
 
             // 如果仍然没有缓存（极端情况），再从数据库查询（不建议频繁发生）
@@ -207,15 +215,7 @@ public class RepairService {
     }
     
     private void clearUserRepairListCache(Integer userId) {
-        // 清除用户相关的维修单列表缓存
-        try {
-            java.util.Set<String> keys = redisTemplate.keys("Repair:MyRepair:" + userId + ":*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        deleteByScan("Repair:MyRepair:" + userId + ":*");
     }
 
     public PageInfo<RepairOrder> allRepair(Integer page, Integer size) {
@@ -471,13 +471,24 @@ public class RepairService {
     }
     
     private void clearAllStatusCaches() {
+        deleteByScan("repair:status:*");
+    }
+
+    private void deleteByScan(String pattern) {
         try {
-            java.util.Set<String> keys = redisTemplate.keys("repair:status:*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-            }
+            redisTemplate.execute((RedisCallback<Void>) connection -> {
+                List<byte[]> keys = new ArrayList<>();
+                try (var cursor = connection.scan(ScanOptions.scanOptions().match(pattern).count(500).build())) {
+                    cursor.forEachRemaining(keys::add);
+                }
+                if (!keys.isEmpty()) {
+                    connection.del(keys.toArray(new byte[0][]));
+                }
+                return null;
+            });
         } catch (Exception e) {
-            e.printStackTrace();
+            // Cache invalidation must never break the business operation.
+            System.err.println("Failed to clear Redis cache pattern " + pattern + ": " + e.getMessage());
         }
     }
 }
