@@ -44,6 +44,10 @@
 处理：Admin、User、Employee 的 password 字段改为 Jackson WRITE_ONLY，仅允许作为登录/注册入参，不再序列化 BCrypt 密文。
 验证：三类登录响应均不包含 password 字段。
 
+[已完成] MyBatis 配置统一
+处理：删除带硬编码数据库连接信息的 `mybatis-config.xml`，由 `application.yml` 统一管理数据源和 MyBatis 参数；Java 配置仅负责创建数据源、加载 XML Mapper 和扫描接口。修复员工密码更新方法的注解/XML 重复映射。
+验证：Maven 构建、Docker 启动和管理员登录均通过。
+
 二、待处理 - 高优先级
 
 [待处理] 越权修改用户、管理员和员工资料/密码

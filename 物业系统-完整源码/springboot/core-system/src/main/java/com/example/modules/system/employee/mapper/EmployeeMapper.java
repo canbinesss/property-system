@@ -2,6 +2,7 @@ package com.example.modules.system.employee.mapper;
 
 import com.example.entity.Employee;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
@@ -26,6 +27,5 @@ public interface EmployeeMapper {
     @Select("select avatar_url from employee where employee_id = #{employeeId}")
     String getAvatarUrl(Long employeeId);
 
-    @Update("update employee set password = #{newPassword} where employee_id = #{employeeId}")
-    void updatePassword(Long employeeId, String newPassword);
+    void updatePassword(@Param("employeeId") Long employeeId, @Param("newPassword") String newPassword);
 }
