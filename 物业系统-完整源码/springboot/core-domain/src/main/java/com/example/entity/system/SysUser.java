@@ -23,6 +23,7 @@ public class SysUser {
     private String departmentName;
     private String openid;
     private Integer status;
+    private Integer tokenVersion;
     private String avatarUrl;
     private String remark;
     private LocalDateTime lastLoginAt;

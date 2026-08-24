@@ -15,4 +15,7 @@ public interface SysUserMapper {
 
     @Select("select * from sys_user where phone = #{phone} and deleted = 0")
     SysUser selectByPhone(String phone);
+
+    @Select("select token_version from sys_user where user_id = #{userId} and deleted = 0")
+    Integer selectTokenVersion(Long userId);
 }
