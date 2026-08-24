@@ -51,6 +51,18 @@ public class UnifiedIdentityService {
         return activeRoles(userId).stream().anyMatch(role -> roleMatchesClient(role, clientType));
     }
 
+    public SysRole resolveLoginRole(Long userId, String clientType) {
+        if (userId == null || clientType == null || clientType.isBlank()) return null;
+        if (CLIENT_WEB.equals(clientType)) return roleMapper.selectDefaultWebRole(userId);
+        String roleCode = CLIENT_EMPLOYEE_MINI_PROGRAM.equals(clientType)
+                ? ROLE_INSPECTION_REPAIR_WORKER
+                : CLIENT_USER_MINI_PROGRAM.equals(clientType) ? ROLE_NORMAL_USER : null;
+        if (roleCode == null) return null;
+        return activeRoles(userId).stream()
+                .filter(role -> roleCode.equals(role.getRoleCode()) && clientType.equals(role.getRoleType()))
+                .findFirst().orElse(null);
+    }
+
     public boolean roleMatchesClient(SysRole role, String clientType) {
         if (role == null || clientType == null) return false;
         return clientType.equals(role.getRoleType())

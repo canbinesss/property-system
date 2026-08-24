@@ -8,11 +8,28 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class UnifiedIdentityServiceTest {
 
+    private final SysRoleMapper roleMapper = mock(SysRoleMapper.class);
     private final UnifiedIdentityService service = new UnifiedIdentityService(
-            mock(SysUserMapper.class), mock(SysRoleMapper.class));
+            mock(SysUserMapper.class), roleMapper);
+
+    @Test
+    void webUsesAdministratorSelectedDefaultRole() {
+        SysRole role = role("PROPERTY_MANAGER", UnifiedIdentityService.CLIENT_WEB);
+        when(roleMapper.selectDefaultWebRole(7L)).thenReturn(role);
+        assertTrue(service.resolveLoginRole(7L, UnifiedIdentityService.CLIENT_WEB) == role);
+    }
+
+    @Test
+    void miniProgramsResolveTheirFixedRole() {
+        SysRole role = role(UnifiedIdentityService.ROLE_NORMAL_USER,
+                UnifiedIdentityService.CLIENT_USER_MINI_PROGRAM);
+        when(roleMapper.selectActiveRolesByUserId(7L)).thenReturn(java.util.List.of(role));
+        assertTrue(service.resolveLoginRole(7L, UnifiedIdentityService.CLIENT_USER_MINI_PROGRAM) == role);
+    }
 
     @Test
     void webRoleCanUseWebClient() {
