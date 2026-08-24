@@ -18,4 +18,7 @@ public interface SysUserMapper {
 
     @Select("select token_version from sys_user where user_id = #{userId} and deleted = 0")
     Integer selectTokenVersion(Long userId);
+
+    @org.apache.ibatis.annotations.Update("update sys_user set token_version = token_version + 1 where user_id = #{userId} and deleted = 0")
+    int incrementTokenVersion(Long userId);
 }

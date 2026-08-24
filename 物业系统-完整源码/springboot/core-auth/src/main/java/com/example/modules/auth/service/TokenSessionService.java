@@ -21,13 +21,16 @@ import java.util.concurrent.TimeUnit;
 public class TokenSessionService {
     private final RefreshSessionMapper mapper;
     private final com.example.modules.auth.mapper.LoginRegisterMapper accountMapper;
+    private final com.example.modules.auth.mapper.SysUserMapper sysUserMapper;
     private final RedisTemplate<String, Object> redis;
     private final SecureRandom random = new SecureRandom();
 
-    public TokenSessionService(RefreshSessionMapper mapper, RedisTemplate<String, Object> redis, com.example.modules.auth.mapper.LoginRegisterMapper accountMapper) {
+    public TokenSessionService(RefreshSessionMapper mapper, RedisTemplate<String, Object> redis, com.example.modules.auth.mapper.LoginRegisterMapper accountMapper,
+                               com.example.modules.auth.mapper.SysUserMapper sysUserMapper) {
         this.mapper = mapper;
         this.redis = redis;
         this.accountMapper = accountMapper;
+        this.sysUserMapper = sysUserMapper;
     }
 
     public SessionTokens issue(Long userId, String username, String role, int tokenVersion, String deviceSessionId) {
@@ -56,7 +59,8 @@ public class TokenSessionService {
         if (!(value instanceof Map)) return false;
         Map<?, ?> session = (Map<?, ?>) value;
         if (!String.valueOf(session.get("tokenVersion")).equals(String.valueOf(tokenVersion))) return false;
-        Integer current = "ROLE_ADMIN".equals(role) ? accountMapper.selectAdminTokenVersion(userId)
+        Integer current = unifiedRole(role) ? sysUserMapper.selectTokenVersion(userId)
+                : "ROLE_ADMIN".equals(role) ? accountMapper.selectAdminTokenVersion(userId)
                 : "ROLE_EMPLOYEE".equals(role) ? accountMapper.selectEmployeeTokenVersion(userId)
                 : accountMapper.selectUserTokenVersion(userId);
         return current != null && current == tokenVersion;
@@ -74,7 +78,8 @@ public class TokenSessionService {
     public void revokeAll(Long userId, String role) {
         Map<String, Object> params = new HashMap<>(); params.put("userId", userId); params.put("role", role);
         mapper.revokeBySubject(params);
-        if ("ROLE_ADMIN".equals(role)) accountMapper.incrementAdminTokenVersion(userId);
+        if (unifiedRole(role)) sysUserMapper.incrementTokenVersion(userId);
+        else if ("ROLE_ADMIN".equals(role)) accountMapper.incrementAdminTokenVersion(userId);
         else if ("ROLE_EMPLOYEE".equals(role)) accountMapper.incrementEmployeeTokenVersion(userId);
         else accountMapper.incrementUserTokenVersion(userId);
     }
@@ -94,11 +99,16 @@ public class TokenSessionService {
         Long userId = ((Number) value(row, "user_id")).longValue();
         String role = String.valueOf(value(row, "role"));
         Integer tokenVersion = ((Number) value(row, "token_version")).intValue();
-        Integer currentVersion = "ROLE_ADMIN".equals(role) ? accountMapper.selectAdminTokenVersion(userId)
+        Integer currentVersion = unifiedRole(role) ? sysUserMapper.selectTokenVersion(userId)
+                : "ROLE_ADMIN".equals(role) ? accountMapper.selectAdminTokenVersion(userId)
                 : "ROLE_EMPLOYEE".equals(role) ? accountMapper.selectEmployeeTokenVersion(userId)
                 : accountMapper.selectUserTokenVersion(userId);
         if (currentVersion == null || !currentVersion.equals(tokenVersion)) throw new IllegalArgumentException("Refresh Token 已失效");
-        String username = accountMapper.selectUsernameBySubject(userId, role);
+        String username = unifiedRole(role) ? null : accountMapper.selectUsernameBySubject(userId, role);
+        if (unifiedRole(role)) {
+            com.example.entity.system.SysUser user = sysUserMapper.selectById(userId);
+            username = user == null ? null : user.getUsername();
+        }
         return issue(userId, username, role, tokenVersion, (String) value(row, "device_session_id"));
     }
 
@@ -109,6 +119,12 @@ public class TokenSessionService {
 
     private String randomToken() { byte[] bytes = new byte[48]; random.nextBytes(bytes); return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
     private String redisKey(String sessionId) { return "auth:session:" + sessionId; }
+    private boolean unifiedRole(String role) {
+        return "PROPERTY_MANAGER".equals(role)
+                || "ENGINEERING_MANAGER".equals(role)
+                || "INSPECTION_REPAIR_WORKER".equals(role)
+                || "NORMAL_USER".equals(role);
+    }
     private Object value(Map<String, Object> row, String key) {
         Object value = row.get(key);
         return value != null ? value : row.get(key.toUpperCase());
