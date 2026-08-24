@@ -22,7 +22,10 @@ class UnifiedLoginServiceTest {
         when(identity.resolveLoginRole(7L, UnifiedIdentityService.CLIENT_USER_MINI_PROGRAM)).thenReturn(role);
         when(sessions.issue(7L, "13800000000", "NORMAL_USER", 2, "device")).thenReturn(tokens);
 
-        assertEquals(tokens, service.login("13800000000", "pw", UnifiedIdentityService.CLIENT_USER_MINI_PROGRAM, "device").tokens());
+        UnifiedLoginService.UnifiedLoginResult result = service.login("13800000000", "pw", UnifiedIdentityService.CLIENT_USER_MINI_PROGRAM, "device");
+        assertEquals(tokens, result.tokens());
+        assertEquals(7L, result.userId());
+        assertEquals("NORMAL_USER", result.roleCode());
         verify(sessions).issue(7L, "13800000000", "NORMAL_USER", 2, "device");
     }
 }

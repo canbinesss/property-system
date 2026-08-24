@@ -30,8 +30,9 @@ public class UnifiedLoginService {
         String username = user.getUsername() == null ? user.getPhone() : user.getUsername();
         SessionTokens tokens = tokenSessionService.issue(user.getUserId(), username,
                 role.getRoleCode(), tokenVersion, deviceSessionId);
-        return new UnifiedLoginResult(user, role, tokens);
+        return new UnifiedLoginResult(user.getUserId(), user.getUsername(), user.getPhone(), role.getRoleCode(), tokens);
     }
 
-    public record UnifiedLoginResult(SysUser user, SysRole role, SessionTokens tokens) {}
+    public record UnifiedLoginResult(Long userId, String username, String phone,
+                                     String roleCode, SessionTokens tokens) {}
 }
