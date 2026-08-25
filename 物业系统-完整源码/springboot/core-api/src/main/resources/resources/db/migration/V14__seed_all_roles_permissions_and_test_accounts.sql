@@ -65,13 +65,13 @@ FROM sys_role r JOIN sys_permission p ON p.permission_code IN
  ('USER:READ_SELF','USER:UPDATE_SELF','WORK_ORDER:CREATE','WORK_ORDER:READ_SELF','WORK_ORDER:CANCEL_SELF','WORK_ORDER:EVALUATE','NOTICE:READ')
 WHERE r.role_code='NORMAL_USER';
 
--- Deterministic test accounts; password is BCrypt(123456), matching the existing demo seed.
+-- Deterministic test accounts; password is BCrypt(123456).
 INSERT INTO sys_user (username, password, nickname, phone, status, deleted)
 VALUES
- ('test_admin', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '测试系统管理员', '13800000011', 1, 0),
- ('test_operator', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '测试运营管理员', '13800000012', 1, 0),
- ('test_property_manager', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '测试物业经理', '13800000013', 1, 0),
- ('test_engineering_manager', '$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', '测试工程主管', '13800000014', 1, 0)
+ ('test_admin', '$2y$10$2ZJtd0PStpA3MAXSGDq/0uhbbDJfbQgxFEoWGXvbAalQ0PLu23mg.', '测试系统管理员', '13800000011', 1, 0),
+ ('test_operator', '$2y$10$2ZJtd0PStpA3MAXSGDq/0uhbbDJfbQgxFEoWGXvbAalQ0PLu23mg.', '测试运营管理员', '13800000012', 1, 0),
+ ('test_property_manager', '$2y$10$2ZJtd0PStpA3MAXSGDq/0uhbbDJfbQgxFEoWGXvbAalQ0PLu23mg.', '测试物业经理', '13800000013', 1, 0),
+ ('test_engineering_manager', '$2y$10$2ZJtd0PStpA3MAXSGDq/0uhbbDJfbQgxFEoWGXvbAalQ0PLu23mg.', '测试工程主管', '13800000014', 1, 0)
 ON DUPLICATE KEY UPDATE password=VALUES(password), status=1, deleted=0, deleted_at=NULL, deleted_by=NULL;
 
 INSERT IGNORE INTO sys_user_role (user_id, role_id, is_default_web, status, deleted)
@@ -86,5 +86,5 @@ SET ur.is_default_web=1, ur.status=1, ur.deleted=0, ur.deleted_at=NULL, ur.delet
 WHERE u.username IN ('test_admin','test_operator','test_property_manager','test_engineering_manager');
 
 -- Ensure legacy demo accounts also use the documented password and active state.
-UPDATE sys_user SET password='$2a$10$J/VGNh2gz9X31DeEpPOzwOHJ6JvPTCkBj4vnpLgWulhBk9qiL4t0O', status=1, deleted=0, deleted_at=NULL, deleted_by=NULL
+UPDATE sys_user SET password='$2y$10$2ZJtd0PStpA3MAXSGDq/0uhbbDJfbQgxFEoWGXvbAalQ0PLu23mg.', status=1, deleted=0, deleted_at=NULL, deleted_by=NULL
 WHERE username IN ('demo_employee','demo_user');

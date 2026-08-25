@@ -206,8 +206,11 @@ public class RepairController {
     @GetMapping("/byWorker")
     public Result byWorker(@RequestParam(defaultValue = "1") Integer page,
                            @RequestParam(defaultValue = "10") Integer size,
-                           @RequestParam Long workerId,
+                           @RequestParam(required = false) Long workerId,
+                           @RequestHeader(value = "X-User-Id", required = false) Long currentUserId,
                            @RequestParam(required = false) String status) {
+        if (workerId == null) workerId = currentUserId;
+        if (workerId == null) return Result.error("400", "缺少员工身份");
         PageInfo<RepairOrder> pageInfo = repairService.selectByWorkerId(page, size, workerId, status);
         return Result.success(pageInfo);
     }
