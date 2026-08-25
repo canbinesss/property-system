@@ -8,6 +8,7 @@ import com.example.entity.workorder.WorkOrderStatusHistory;
 import com.example.exception.CustomException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import com.example.modules.system.audit.AuditOutboxService;
@@ -19,6 +20,7 @@ public class UnifiedWorkOrderService {
     private final WorkOrderStatusHistoryMapper historyMapper;
     private final WorkOrderApplicationService validator;
     private final AuditOutboxService auditOutbox;
+    @Autowired
     public UnifiedWorkOrderService(WorkOrderMapper mapper, WorkOrderRepairMapper repairMapper,
                                    WorkOrderStatusHistoryMapper historyMapper,
                                    WorkOrderApplicationService validator) {
