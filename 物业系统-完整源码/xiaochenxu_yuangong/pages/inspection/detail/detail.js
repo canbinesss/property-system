@@ -23,4 +23,13 @@ Page({
     })
   },
   withdraw() { app.request({ url: `/inspection/tasks/${this.taskId}/withdraw`, method: 'POST' }).then(() => { wx.showToast({ title: '已撤回' }); this.loadData() }) }
+  ,transfer() {
+    wx.showModal({ title: '转派巡检任务', editable: true, placeholderText: '请输入新巡检人员用户ID', success: res => {
+      if (!res.confirm || !res.content) return
+      app.request({ url: `/inspection/tasks/${this.taskId}/transfer`, method: 'POST', data: { newAssigneeUserId: Number(res.content), reason: '员工端转派' } }).then(result => {
+        if (result && (result.code === '200' || result.code === 200)) { wx.showToast({ title: '转派成功' }); wx.navigateBack() }
+        else wx.showToast({ title: result.msg || '转派失败', icon: 'none' })
+      })
+    }})
+  }
 })

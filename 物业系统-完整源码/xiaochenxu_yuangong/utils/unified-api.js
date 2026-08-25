@@ -5,4 +5,5 @@ module.exports = {
   tasks: () => request('/inspection/tasks/mine', 'GET'),
   submitTask: (id, data) => request('/inspection/tasks/' + id + '/submit', 'POST', data),
   withdrawTask: (id) => request('/inspection/tasks/' + id + '/withdraw', 'POST')
+  ,transferTask: (id, data) => request('/inspection/tasks/' + id + '/transfer', 'POST', data)
 }
