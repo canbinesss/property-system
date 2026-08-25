@@ -359,12 +359,20 @@ Page({
     }
 
     app.request({
-      url: '/repair/submit',
+      url: '/work-orders/repair',
       method: 'POST',
-      data: data
+      data: {
+        title: `${this.data.locations[this.data.locationIndex]}报修`,
+        summary: this.data.description,
+        priority: this.data.priority === 'urgent' ? 'URGENT' : 'NORMAL',
+        categoryId: data.categoryId,
+        faultDescription: data.description,
+        location: data.location,
+        contactPhone: data.phone
+      }
     }).then(res => {
       wx.hideLoading()
-      if (res.code === '200') {
+      if (res && (res.code === '200' || res.code === 200)) {
         wx.showToast({ title: '提交成功' })
         setTimeout(() => {
           wx.navigateBack()
