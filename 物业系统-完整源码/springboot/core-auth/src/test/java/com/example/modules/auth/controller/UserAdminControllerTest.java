@@ -3,6 +3,9 @@ package com.example.modules.auth.controller;
 import com.example.entity.User;
 import com.example.exception.GlobalExceptionHandler;
 import com.example.modules.auth.service.LoginRegisterService;
+import com.example.modules.auth.service.UnifiedLoginService;
+import com.example.entity.SessionTokens;
+import com.example.entity.system.SysRole;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -42,6 +45,9 @@ class UserAdminControllerTest {
     private LoginRegisterService loginRegisterService;
 
     @MockBean
+    private UnifiedLoginService unifiedLoginService;
+
+    @MockBean
     private RedisTemplate<String, Object> redisTemplate;
 
     @MockBean
@@ -71,6 +77,33 @@ class UserAdminControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("200"))
                 .andExpect(jsonPath("$.data.username").value("user001"));
+    }
+
+    @Test
+    void unifiedLogin_returnsSessionAndRole() throws Exception {
+        SysRole role = new SysRole();
+        role.setRoleCode("NORMAL_USER");
+        when(unifiedLoginService.login("13800000000", "secret", "USER_MINI_PROGRAM", null))
+                .thenReturn(new UnifiedLoginService.UnifiedLoginResult(7L, null, "13800000000", "NORMAL_USER",
+                        new SessionTokens("access", "refresh", "session", 1800, 604800)));
+
+        mockMvc.perform(post("/auth/unified/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usernameOrPhone\":\"13800000000\",\"password\":\"secret\",\"clientType\":\"USER_MINI_PROGRAM\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("200"))
+                .andExpect(jsonPath("$.data.userId").value(7))
+                .andExpect(jsonPath("$.data.roleCode").value("NORMAL_USER"))
+                .andExpect(jsonPath("$.data.tokens.accessToken").value("access"));
+    }
+
+    @Test
+    void unifiedLogin_rejectsInvalidTerminal() throws Exception {
+        mockMvc.perform(post("/auth/unified/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usernameOrPhone\":\"u\",\"password\":\"p\",\"clientType\":\"UNKNOWN\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("400"));
     }
 
     @SpringBootConfiguration
