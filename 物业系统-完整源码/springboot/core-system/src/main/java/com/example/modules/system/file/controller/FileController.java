@@ -20,6 +20,8 @@ import java.net.URLEncoder;
 import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/files")
@@ -34,6 +36,14 @@ public class FileController {
             "image/jpeg", "image/png", "image/gif", "image/webp",
             "video/mp4", "video/quicktime", "video/webm", "video/ogg", "video/x-msvideo"
     );
+    private final com.example.modules.system.file.FileMetadataService metadataService;
+    private final com.example.modules.system.file.ImageWatermarkService watermarkService;
+
+    public FileController(com.example.modules.system.file.FileMetadataService metadataService,
+                          com.example.modules.system.file.ImageWatermarkService watermarkService) {
+        this.metadataService = metadataService;
+        this.watermarkService = watermarkService;
+    }
 
     /**
      * 上传文件
@@ -42,6 +52,9 @@ public class FileController {
     @PostMapping(value = "/upload", consumes = "multipart/form-data")
     public Result upload(@RequestParam("file") MultipartFile file,
                          @RequestParam(value = "folder", required = false) String folder,
+                         @RequestParam(value = "businessType", required = false) String businessType,
+                         @RequestParam(value = "businessId", required = false) Long businessId,
+                         @RequestParam(value = "fileRole", required = false) String fileRole,
                          HttpServletRequest request,
                          Authentication authentication) {
         if (file == null || file.isEmpty()) {
@@ -57,6 +70,10 @@ public class FileController {
         if (isAnonymous(authentication)) {
             throw new CustomException("401", "请登录后上传该类型文件");
         }
+        String userHeader = request.getHeader("X-User-Id");
+        if (userHeader == null || userHeader.isBlank()) throw new CustomException("401", "无法识别当前用户");
+        Long uploaderUserId;
+        try { uploaderUserId = Long.valueOf(userHeader); } catch (NumberFormatException e) { throw new CustomException("401", "用户身份无效"); }
         String contentType = file.getContentType();
         if (contentType == null || !allowedContentTypes.contains(contentType.toLowerCase(java.util.Locale.ROOT))) {
             throw new CustomException("400", "仅支持 JPG、PNG、GIF、WebP 图片或常见视频格式");
@@ -98,8 +115,20 @@ public class FileController {
         String uniquePart = UUID.randomUUID().toString().replace("-", "");
         String fileName = System.currentTimeMillis() + "_" + uniquePart + "_" + cleanedName;
         String realPath = folderPath + fileName;
+        boolean watermarked = false;
+        byte[] storedBytes;
         try {
-            FileUtil.writeBytes(file.getBytes(), realPath);
+            storedBytes = file.getBytes();
+            if (contentType.startsWith("image/") && ("repair".equals(targetFolder) || "inspection".equals(targetFolder))) {
+                String format = contentType.equalsIgnoreCase("image/png") ? "png" : "jpg";
+                storedBytes = watermarkService.apply(storedBytes, "智慧物业", format);
+                watermarked = true;
+                if (!realPath.toLowerCase(Locale.ROOT).endsWith("." + format)) {
+                    realPath = realPath + "." + format;
+                    fileName = fileName + "." + format;
+                }
+            }
+            FileUtil.writeBytes(storedBytes, realPath);
         } catch (IOException e) {
             e.printStackTrace();
             throw new CustomException("500", "文件上传失败");
@@ -116,7 +145,19 @@ public class FileController {
             baseUrl = scheme + "://" + request.getServerName() + ":" + request.getServerPort();
         }
         String url = baseUrl + "/files/" + targetFolder + "/" + fileName;
-        return Result.success(url);
+        Long fileId = metadataService.register(targetFolder + "/" + fileName, cleanedName, contentType,
+                storedBytes.length, uploaderUserId, businessType, businessId, fileRole,
+                watermarked ? "PROCESSED" : "NOT_REQUIRED");
+        Map<String, Object> result = new HashMap<>(); result.put("url", url); result.put("fileId", fileId); result.put("watermarked", watermarked);
+        return Result.success(result);
+    }
+
+    @PostMapping("/link")
+    public Result link(@RequestParam Long fileId, @RequestParam String businessType,
+                       @RequestParam Long businessId, @RequestParam(required = false) String fileRole,
+                       @RequestHeader("X-User-Id") Long operatorId) {
+        metadataService.link(fileId, businessType, businessId, fileRole, operatorId);
+        return Result.success();
     }
 
     private boolean isAnonymous(Authentication authentication) {

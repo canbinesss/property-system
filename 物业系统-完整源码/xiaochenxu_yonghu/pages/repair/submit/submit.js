@@ -373,10 +373,18 @@ Page({
     }).then(res => {
       wx.hideLoading()
       if (res && (res.code === '200' || res.code === 200)) {
-        wx.showToast({ title: '提交成功' })
-        setTimeout(() => {
-          wx.navigateBack()
-        }, 1500)
+        const orderId = res.data && (res.data.workOrderId || res.data.id)
+        const links = (fileUrls || []).map(file => {
+          if (!file || !file.fileId || !orderId) return Promise.resolve()
+          return app.request({
+            url: '/files/link', method: 'POST',
+            data: { fileId: file.fileId, businessType: 'WORK_ORDER', businessId: orderId, fileRole: '现场附件' }
+          })
+        })
+        Promise.all(links).then(() => {
+          wx.showToast({ title: '提交成功' })
+          setTimeout(() => wx.navigateBack(), 1500)
+        })
       } else {
         wx.showToast({ title: res.msg || '提交失败', icon: 'none' })
       }
