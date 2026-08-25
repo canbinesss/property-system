@@ -21,6 +21,10 @@ import javax.sql.DataSource;
         "com.example.modules.business.*.mapper",
         "com.example.modules.business.*.*.mapper",
         "com.example.modules.system.*.mapper",
+        "com.example.modules.system.file",
+        "com.example.modules.system.audit",
+        "com.example.modules.business.inspection",
+        "com.example.modules.business.workorder",
         "com.example.modules.notice.mapper",
         "com.example.modules.repair.mapper"
 })
