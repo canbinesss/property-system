@@ -3,6 +3,7 @@ package com.example.modules.business.inspection;
 import com.example.entity.inspection.InspectionTask;
 import com.example.entity.inspection.InspectionTaskSubmission;
 import com.example.entity.inspection.InspectionTaskItemResult;
+import com.example.entity.inspection.InspectionTaskAssignmentHistory;
 import com.example.exception.CustomException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,4 +65,23 @@ public class InspectionTaskApplicationService {
         task.setCurrentSubmissionId(null);
         if (mapper.updateCurrentSubmission(task) != 1) throw new CustomException("409", "巡检任务已被其他操作更新");
     }
+
+    @Transactional
+    public void transfer(Long taskId, Long newAssigneeUserId, Long operatorId, String operatorRole,
+                         String reason, LocalDateTime operatedAt) {
+        if (!WorkOrderRole.MANAGER.equals(operatorRole)) throw new CustomException("403", "无权转派巡检任务");
+        if (newAssigneeUserId == null || operatorId == null) throw new CustomException("400", "转派人员不能为空");
+        InspectionTask task = mapper.selectById(taskId);
+        if (task == null || task.getTaskId() == null) throw new CustomException("404", "巡检任务不存在");
+        Long oldAssignee = task.getAssigneeUserId();
+        if (newAssigneeUserId.equals(oldAssignee)) throw new CustomException("400", "新执行人与当前执行人相同");
+        task.setAssigneeUserId(newAssigneeUserId);
+        if (mapper.updateAssignee(task) != 1) throw new CustomException("409", "巡检任务已被其他操作更新");
+        InspectionTaskAssignmentHistory history = new InspectionTaskAssignmentHistory();
+        history.setTaskId(taskId); history.setOldAssigneeUserId(oldAssignee); history.setNewAssigneeUserId(newAssigneeUserId);
+        history.setOperatedBy(operatorId); history.setReason(reason); history.setOperatedAt(operatedAt == null ? LocalDateTime.now() : operatedAt);
+        if (mapper.insertAssignmentHistory(history) != 1) throw new CustomException("500", "转派历史保存失败");
+    }
+
+    private static final class WorkOrderRole { private static final String MANAGER = "MANAGER"; }
 }

@@ -58,4 +58,16 @@ class InspectionTaskApplicationServiceTest {
         assertEquals(InspectionTaskRules.NOT_STARTED, task.getStatus());
         verify(mapper).withdrawSubmission(9L);
     }
+
+    @Test
+    void transfersTaskAndWritesHistory() {
+        InspectionTaskMapper mapper = mock(InspectionTaskMapper.class);
+        InspectionTask task = new InspectionTask(); task.setTaskId(1L); task.setAssigneeUserId(7L); task.setVersion(0L);
+        when(mapper.selectById(1L)).thenReturn(task); when(mapper.updateAssignee(task)).thenReturn(1);
+        when(mapper.insertAssignmentHistory(any())).thenReturn(1);
+        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService())
+                .transfer(1L, 8L, 9L, "MANAGER", "轮班", LocalDateTime.of(2026, 8, 25, 10, 0));
+        assertEquals(8L, task.getAssigneeUserId());
+        verify(mapper).insertAssignmentHistory(any());
+    }
 }
