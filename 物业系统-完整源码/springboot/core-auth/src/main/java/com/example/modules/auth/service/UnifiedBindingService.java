@@ -28,7 +28,11 @@ public class UnifiedBindingService {
     public UnifiedLoginService.UnifiedLoginResult bind(String openid, String phone, String nickname, String code) {
         validatePhone(phone); verifyCode(phone, code);
         if (openid == null || openid.isBlank()) throw new CustomException("400", "微信绑定标识不能为空");
-        SysUser existing = userMapper.selectByOpenid(openid);
+        SysUser existing = userMapper.selectByPhone(phone);
+        if (existing != null && existing.getOpenid() != null && !openid.equals(existing.getOpenid())) {
+            throw new CustomException("409", "该手机号已绑定其他微信账号");
+        }
+        if (existing == null) existing = userMapper.selectByOpenid(openid);
         SysUser user = existing;
         if (user == null) {
             user = new SysUser(); user.setUsername(phone); user.setPhone(phone); user.setNickname(nickname); user.setOpenid(openid);
@@ -36,6 +40,8 @@ public class UnifiedBindingService {
             if (userMapper.insert(user) != 1) throw new CustomException("500", "统一用户创建失败");
             Long roleId = userMapper.selectRoleId(UnifiedIdentityService.ROLE_NORMAL_USER);
             if (roleId == null || userMapper.insertRole(user.getUserId(), roleId) != 1) throw new CustomException("500", "普通用户角色绑定失败");
+        } else if (userMapper.bindOpenid(user.getUserId(), openid, nickname) != 1) {
+            throw new CustomException("409", "微信绑定失败");
         }
         redis.delete(codeKey(phone));
         SessionTokens tokens = sessions.issue(user.getUserId(), user.getUsername(), UnifiedIdentityService.ROLE_NORMAL_USER,

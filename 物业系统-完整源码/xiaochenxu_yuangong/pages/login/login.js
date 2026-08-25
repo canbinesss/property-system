@@ -41,18 +41,26 @@ Page({
     wx.showLoading({ title: '登录中...' })
 
     app.request({
-      url: '/LoginRegister/employeeLogin',
-      method: 'GET',
+      url: '/auth/unified/login',
+      method: 'POST',
       data: {
-        username: this.data.username,
-        password: this.data.password
+        usernameOrPhone: this.data.username,
+        password: this.data.password,
+        clientType: 'EMPLOYEE_MINI_PROGRAM'
       }
     }).then(res => {
       wx.hideLoading()
       if (res.code === '200' || res.code === 200) {
-        const employee = res.data
-        if (employee && employee.token) {
-          app.setToken(employee.token)
+        const login = res.data || {}
+        const tokens = login.tokens || {}
+        const employee = Object.assign({}, login, {
+          userId: login.userId,
+          employeeId: login.userId,
+          token: tokens.accessToken,
+          role: login.roleCode
+        })
+        if (tokens.accessToken) {
+          app.setToken(tokens.accessToken)
         }
         if (employee) {
           app.globalData.employee = employee

@@ -144,7 +144,7 @@ router.beforeEach((to, from, next) => {
     return
   }
 
-  if (to.meta.requiresAuth && !['ADMIN', 'SUPER_ADMIN', 'OPERATOR'].includes(role)) {
+  if (to.meta.requiresAuth && !['ADMIN', 'SUPER_ADMIN', 'OPERATOR', 'PROPERTY_MANAGER', 'ENGINEERING_MANAGER'].includes(role)) {
     ElMessage.error('无权限访问管理员后台')
     next({ path: '/login' })
     return

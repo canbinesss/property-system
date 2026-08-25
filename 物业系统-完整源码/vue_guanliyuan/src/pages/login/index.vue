@@ -84,14 +84,19 @@ const login = () => {
     if (valid) {
       loginLoading.value = true;
       
-      // 先取出表单里的角色，拼接接口
-      request.post("/LoginRegister/adminlogin", data.form).then((res) => {
+      request.post("/auth/unified/login", {
+        usernameOrPhone: data.form.username,
+        password: data.form.password,
+        clientType: "WEB"
+      }).then((res) => {
         if (res.code == "200") {
-          localStorage.setItem("code_user", JSON.stringify(res.data || {}));
+          const login = res.data || {};
+          const user = Object.assign({}, login, { role: login.roleCode, token: login.tokens?.accessToken });
+          localStorage.setItem("code_user", JSON.stringify(user));
           ElMessage.success("登录成功");
 
-          const userRole = res.data.role; // 例如 ADMIN / USER / OPERATOR
-          if (userRole === "ADMIN" || userRole === "SUPER_ADMIN" || userRole === "OPERATOR") {
+          const userRole = user.role;
+          if (["ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER"].includes(userRole)) {
             router.push("/dashboard");
           } else {
             ElMessage.error("无权限访问管理员后台");

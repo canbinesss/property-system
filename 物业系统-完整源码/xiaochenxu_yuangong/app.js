@@ -45,13 +45,15 @@ App({
     const header = opts.header || {}
     const employee = wx.getStorageSync('employee')
     const token = this.globalData.token || wx.getStorageSync('token') || (employee && employee.token) || ''
-    const isLogin = url === '/LoginRegister/employeeLogin'
+    const isLogin = url === '/auth/unified/login'
     if (!isLogin && !token) {
       wx.redirectTo({ url: '/pages/login/login' })
       return Promise.resolve({ code: '401', msg: '未登录' })
     }
     const reqHeader = Object.assign({ 'Content-Type': 'application/json' }, header)
     if (!isLogin && token) reqHeader['Authorization'] = 'Bearer ' + token
+    if (!isLogin && employee && employee.userId) reqHeader['X-User-Id'] = String(employee.userId)
+    if (!isLogin && employee && employee.role) reqHeader['X-Role'] = employee.role
 
     var reqUrl = this.globalData.baseUrl + url
     var reqData = undefined

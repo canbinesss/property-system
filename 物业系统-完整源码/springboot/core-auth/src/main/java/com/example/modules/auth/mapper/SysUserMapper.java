@@ -19,6 +19,11 @@ public interface SysUserMapper {
     @Select("select * from sys_user where phone = #{phone} and deleted = 0")
     SysUser selectByPhone(String phone);
 
+    @org.apache.ibatis.annotations.Update("update sys_user set openid = #{openid}, nickname = COALESCE(#{nickname}, nickname), updated_at = CURRENT_TIMESTAMP where user_id = #{userId} and deleted = 0 and (openid is null or openid = #{openid})")
+    int bindOpenid(@org.apache.ibatis.annotations.Param("userId") Long userId,
+                   @org.apache.ibatis.annotations.Param("openid") String openid,
+                   @org.apache.ibatis.annotations.Param("nickname") String nickname);
+
     @Select("select token_version from sys_user where user_id = #{userId} and deleted = 0")
     Integer selectTokenVersion(Long userId);
 
