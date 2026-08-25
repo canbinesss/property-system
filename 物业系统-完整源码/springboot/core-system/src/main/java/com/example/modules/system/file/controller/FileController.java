@@ -20,6 +20,7 @@ import java.net.URLEncoder;
 import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.security.MessageDigest;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -145,11 +146,17 @@ public class FileController {
             baseUrl = scheme + "://" + request.getServerName() + ":" + request.getServerPort();
         }
         String url = baseUrl + "/files/" + targetFolder + "/" + fileName;
+        String contentHash = sha256(storedBytes);
         Long fileId = metadataService.register(targetFolder + "/" + fileName, cleanedName, contentType,
-                storedBytes.length, uploaderUserId, businessType, businessId, fileRole,
+                storedBytes.length, contentHash, uploaderUserId, businessType, businessId, fileRole,
                 watermarked ? "PROCESSED" : "NOT_REQUIRED");
         Map<String, Object> result = new HashMap<>(); result.put("url", url); result.put("fileId", fileId); result.put("watermarked", watermarked);
         return Result.success(result);
+    }
+
+    private String sha256(byte[] bytes) {
+        try { byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes); StringBuilder value = new StringBuilder(); for (byte item : digest) value.append(String.format("%02x", item)); return value.toString(); }
+        catch (Exception ex) { throw new CustomException("500", "文件哈希计算失败"); }
     }
 
     @PostMapping("/link")
