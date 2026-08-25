@@ -34,4 +34,7 @@ public interface InspectionTaskMapper {
 
     @Update("update inspection_task set current_submission_id = #{submissionId}, status = #{taskStatus}, version = version + 1 where task_id = #{taskId} and version = #{version} and deleted = 0")
     int updateCurrentSubmission(InspectionTask task);
+
+    @Update("update inspection_task_submission set submission_status = 'WITHDRAWN' where submission_id = #{submissionId} and submission_status = 'SUBMITTED'")
+    int withdrawSubmission(Long submissionId);
 }

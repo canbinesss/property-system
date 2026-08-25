@@ -43,4 +43,19 @@ class InspectionTaskApplicationServiceTest {
         assertEquals(9L, item.getSubmissionId());
         verify(mapper).insertItemResult(item);
     }
+
+    @Test
+    void withdrawsCurrentSubmissionBeforeDeadline() {
+        InspectionTaskMapper mapper = mock(InspectionTaskMapper.class);
+        InspectionTask task = new InspectionTask(); task.setTaskId(1L); task.setAssigneeUserId(7L);
+        task.setDeadlineAt(LocalDateTime.of(2026, 8, 25, 18, 0)); task.setVersion(0L);
+        task.setStatus(InspectionTaskRules.COMPLETED); task.setCurrentSubmissionId(9L);
+        when(mapper.selectById(1L)).thenReturn(task);
+        when(mapper.withdrawSubmission(9L)).thenReturn(1);
+        when(mapper.updateCurrentSubmission(task)).thenReturn(1);
+        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService())
+                .withdraw(1L, 7L, LocalDateTime.of(2026, 8, 25, 10, 0));
+        assertEquals(InspectionTaskRules.NOT_STARTED, task.getStatus());
+        verify(mapper).withdrawSubmission(9L);
+    }
 }

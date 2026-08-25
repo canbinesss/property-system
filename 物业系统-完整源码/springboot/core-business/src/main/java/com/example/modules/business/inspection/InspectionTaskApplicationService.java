@@ -52,4 +52,16 @@ public class InspectionTaskApplicationService {
         if (mapper.updateCurrentSubmission(task) != 1) throw new CustomException("409", "巡检任务已被其他操作更新");
         return submission;
     }
+
+    @Transactional
+    public void withdraw(Long taskId, Long operatorId, LocalDateTime now) {
+        InspectionTask task = mapper.selectById(taskId);
+        submissionService.validateWithdrawal(task, operatorId, now);
+        if (task.getCurrentSubmissionId() == null || mapper.withdrawSubmission(task.getCurrentSubmissionId()) != 1) {
+            throw new CustomException("409", "巡检提交已被撤回或不存在");
+        }
+        task.setStatus(InspectionTaskRules.NOT_STARTED);
+        task.setCurrentSubmissionId(null);
+        if (mapper.updateCurrentSubmission(task) != 1) throw new CustomException("409", "巡检任务已被其他操作更新");
+    }
 }
