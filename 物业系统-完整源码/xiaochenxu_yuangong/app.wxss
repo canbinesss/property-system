@@ -10,14 +10,14 @@ page {
 }
 
 :root {
-  --primary: #3c7fff;
-  --primary-light: #eaf0ff;
-  --page-bg: #f6f7fb;
+  --primary: #2563eb;
+  --primary-light: #eff6ff;
+  --page-bg: #f5f7fb;
   --card-bg: #ffffff;
   --input-bg: #f3f4f6;
-  --text-primary: #1f2937;
-  --text-secondary: #6b7280;
-  --line-color: #e5e7eb;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --line-color: #e2e8f0;
   --card-shadow: 0 12rpx 28rpx rgba(15, 23, 42, 0.08);
 }
 

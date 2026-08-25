@@ -232,13 +232,13 @@ onMounted(() => {
 
 /* Sidebar Styling */
 .layout-aside {
-  background-color: var(--surface-color);
-  border-right: 1px solid var(--border-light);
+  background: linear-gradient(180deg,#16337e 0%,#1d4ed8 62%,#2563eb 100%);
+  border-right: 0;
   display: flex;
   flex-direction: column;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 20;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 8px 0 24px rgba(15,23,42,.12);
 }
 
 .logo-container {
@@ -263,7 +263,7 @@ onMounted(() => {
 .app-title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--text-main);
+  color: #fff;
   margin: 0;
   line-height: 1.2;
   letter-spacing: -0.025em;
@@ -271,7 +271,7 @@ onMounted(() => {
 
 .app-subtitle {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: rgba(255,255,255,.72);
   font-weight: 500;
 }
 
@@ -284,7 +284,7 @@ onMounted(() => {
   padding: 16px 12px 8px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-placeholder);
+  color: rgba(255,255,255,.52);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -294,18 +294,18 @@ onMounted(() => {
   line-height: 44px;
   margin: 4px 0;
   border-radius: var(--radius-sm);
-  color: var(--text-regular);
+  color: rgba(255,255,255,.82);
   font-weight: 500;
 }
 
 :deep(.el-menu-item:hover), :deep(.el-sub-menu__title:hover) {
-  background-color: var(--bg-color);
-  color: var(--primary-color);
+  background-color: rgba(255,255,255,.12);
+  color: #fff;
 }
 
 :deep(.el-menu-item.is-active) {
-  background-color: var(--primary-subtle);
-  color: var(--primary-color);
+  background-color: rgba(255,255,255,.18);
+  color: #fff;
   font-weight: 600;
 }
 
