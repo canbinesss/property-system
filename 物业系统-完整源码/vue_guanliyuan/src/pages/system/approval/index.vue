@@ -283,11 +283,10 @@ const passUser = (row) => {
     cancelButtonText: "取消",
     type: "success",
   }).then(async () => {
-    // 假设有 pass 接口
-    // await request.post("/LoginRegister/pass", null, { params: { userId: row.userId } });
-    ElMessage.success("操作成功 (演示)");
+    await request.post("/LoginRegister/pass", null, { params: { username: row.username } });
+    ElMessage.success("已通过申请");
     fetchUsers();
-  });
+  }).catch(e => { if (e !== 'cancel') ElMessage.error(e?.msg || '审核失败') });
 };
 
 const refuseUser = (row) => {
@@ -296,10 +295,10 @@ const refuseUser = (row) => {
     cancelButtonText: "取消",
     type: "warning",
   }).then(async () => {
-    // 假设有 refuse 接口
-    ElMessage.success("操作成功 (演示)");
+    await request.post("/LoginRegister/refuse", null, { params: { userId: row.userId, remark: '管理员拒绝申请' } });
+    ElMessage.success("已拒绝申请");
     fetchUsers();
-  });
+  }).catch(e => { if (e !== 'cancel') ElMessage.error(e?.msg || '拒绝失败') });
 };
 
 onMounted(() => {
