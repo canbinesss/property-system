@@ -9,9 +9,12 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import java.util.List;
 
 @Mapper
 public interface InspectionTaskMapper {
+    @Select("select * from inspection_task where assignee_user_id = #{userId} and deleted = 0 order by plan_date desc, task_id desc")
+    List<InspectionTask> selectByAssignee(Long userId);
     @Select("select * from inspection_task where task_id = #{taskId} and deleted = 0")
     InspectionTask selectById(Long taskId);
 
