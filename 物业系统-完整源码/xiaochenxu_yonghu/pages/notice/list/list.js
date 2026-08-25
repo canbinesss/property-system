@@ -115,5 +115,8 @@ Page({
   goToDetail(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({ url: `/pages/notice/detail/detail?id=${id}` })
-  }
+  },
+  goHome() { wx.navigateTo({ url: '/pages/index/index' }) },
+  goNotifications() { wx.navigateTo({ url: '/pages/notification/list/list' }) },
+  goProfile() { wx.navigateTo({ url: '/pages/profile/index/index' }) }
 })

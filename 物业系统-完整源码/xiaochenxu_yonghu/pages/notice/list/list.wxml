@@ -45,4 +45,5 @@
     <image src="/assets/qr-placeholder.png" mode="aspectFit"></image>
     <text>暂无公告</text>
   </view>
+  <view class="page-tabbar"><view class="page-tab" bindtap="goHome"><text>⌂</text><text>首页</text></view><view class="page-tab active"><text>▣</text><text>公告</text></view><view class="page-tab" bindtap="goNotifications"><text>♧</text><text>消息</text></view><view class="page-tab" bindtap="goProfile"><text>♙</text><text>我的</text></view></view>
 </view>

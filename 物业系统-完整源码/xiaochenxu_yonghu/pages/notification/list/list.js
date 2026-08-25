@@ -22,5 +22,8 @@ Page({
 
   markAllRead() {
     app.request({ url: '/notifications/read-all', method: 'POST' }).then(() => this.loadData())
-  }
+  },
+  goHome() { wx.navigateTo({ url: '/pages/index/index' }) },
+  goNotices() { wx.navigateTo({ url: '/pages/notice/list/list' }) },
+  goProfile() { wx.navigateTo({ url: '/pages/profile/index/index' }) }
 })
