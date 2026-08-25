@@ -15,6 +15,8 @@ import java.util.List;
 public interface InspectionTaskMapper {
     @Select("select * from inspection_task where assignee_user_id = #{userId} and deleted = 0 order by plan_date desc, task_id desc")
     List<InspectionTask> selectByAssignee(Long userId);
+    @Select("select * from inspection_task_item where task_id = #{taskId} and deleted = 0 order by item_order, task_item_id")
+    List<com.example.entity.inspection.InspectionTaskItem> selectItems(Long taskId);
     @Select("select * from inspection_task where task_id = #{taskId} and deleted = 0")
     InspectionTask selectById(Long taskId);
 

@@ -1,0 +1,26 @@
+const app = getApp()
+Page({
+  data: { task: null, items: [], results: {}, remark: '', loading: false },
+  onLoad(options) { this.taskId = options.id; this.loadData() },
+  loadData() {
+    this.setData({ loading: true })
+    app.request({ url: `/inspection/tasks/${this.taskId}`, method: 'GET' }).then(res => {
+      if (res && (res.code === '200' || res.code === 200)) this.setData({ task: res.data.task, items: res.data.items || [], loading: false })
+      else this.setData({ loading: false })
+    }).catch(() => this.setData({ loading: false }))
+  },
+  chooseResult(e) {
+    const id = e.currentTarget.dataset.id
+    const results = Object.assign({}, this.data.results, { [id]: e.detail.value })
+    this.setData({ results })
+  },
+  bindRemark(e) { this.setData({ remark: e.detail.value }) },
+  submit() {
+    const itemResults = this.data.items.map(item => ({ taskItemId: item.taskItemId, resultCode: this.data.results[item.taskItemId] || 'NORMAL', abnormalDescription: '', severity: 'MEDIUM', temporaryMeasure: '', responsibleDepartment: '', deadlineAt: null }))
+    app.request({ url: `/inspection/tasks/${this.taskId}/submit`, method: 'POST', data: { submissionNo: 1, remark: this.data.remark, resultCodes: itemResults.map(v => v.resultCode), itemResults } }).then(res => {
+      if (res && (res.code === '200' || res.code === 200)) { wx.showToast({ title: '提交成功' }); setTimeout(() => wx.navigateBack(), 1000) }
+      else wx.showToast({ title: res.msg || '提交失败', icon: 'none' })
+    })
+  },
+  withdraw() { app.request({ url: `/inspection/tasks/${this.taskId}/withdraw`, method: 'POST' }).then(() => { wx.showToast({ title: '已撤回' }); this.loadData() }) }
+})

@@ -22,6 +22,15 @@ public class InspectionController {
         return Result.success(mapper.selectByAssignee(userId));
     }
 
+    @GetMapping("/{taskId}")
+    public Result detail(@PathVariable Long taskId, @RequestHeader("X-User-Id") Long userId) {
+        var task = mapper.selectById(taskId);
+        if (task == null || !userId.equals(task.getAssigneeUserId())) return Result.error("404", "巡检任务不存在");
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
+        data.put("task", task); data.put("items", mapper.selectItems(taskId));
+        return Result.success(data);
+    }
+
     @PostMapping("/{taskId}/submit")
     public Result submit(@PathVariable Long taskId, @RequestHeader("X-User-Id") Long userId,
                          @RequestBody SubmitRequest request) {

@@ -7,6 +7,7 @@ Page({
     menuList: [
       { id: 'repair', name: '工单大厅', iconText: '单', color: '#2563eb' },
       { id: 'mine', name: '我的工单', iconText: '我', color: '#0f9f78' },
+      { id: 'inspection', name: '巡检任务', iconText: '巡', color: '#f59e0b' },
     ]
   },
 
@@ -28,6 +29,9 @@ Page({
         break
       case 'mine':
         wx.navigateTo({ url: '/pages/repair/list/list?mine=1' })
+        break
+      case 'inspection':
+        wx.navigateTo({ url: '/pages/inspection/list/list' })
         break
     }
   },
