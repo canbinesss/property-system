@@ -1,4 +1,4 @@
-page { background: #f4f7fb; color: #172033; padding-bottom: 150rpx; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+page { background: #f5f7fb; color: #0f172a; padding-bottom: 150rpx; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
 .container { min-height: 100vh; }
 .status-banner { padding: 34rpx 32rpx 48rpx; color: #fff; }
 .bg-pending { background: linear-gradient(145deg,#d97706,#f59e0b); } .bg-processing { background: linear-gradient(145deg,#1d4ed8,#2563eb); } .bg-completed { background: linear-gradient(145deg,#047857,#0f9f78); }

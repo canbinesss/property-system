@@ -1,4 +1,4 @@
-page { background: #f4f7fb; color: #172033; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+page { background: #f5f7fb; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
 .container { display: flex; flex-direction: column; height: 100vh; }
 .sticky-header { position: relative; z-index: 2; padding-bottom: 18rpx; }
 .header-bg { position: absolute; inset: 0 0 auto; height: 250rpx; z-index: -1; background: linear-gradient(145deg, #1d4ed8, #2563eb 58%, #0f9f78); border-radius: 0 0 30rpx 30rpx; }
