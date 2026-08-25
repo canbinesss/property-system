@@ -22,14 +22,21 @@ public class RbacPermissionService {
     }
 
     public boolean hasPermission(Long userId, String roleCode, String permissionCode) {
+        if ("SUPER_ADMIN".equals(normalizeRole(roleCode))) return true;
         return grants(userId, roleCode).stream().anyMatch(grant -> grant.allows(permissionCode));
     }
 
     public String dataScope(Long userId, String roleCode, String permissionCode) {
+        if ("SUPER_ADMIN".equals(normalizeRole(roleCode))) return DATA_SCOPE_ALL;
         return grants(userId, roleCode).stream()
                 .filter(grant -> grant.allows(permissionCode))
                 .map(PermissionGrant::dataScope)
                 .filter(scope -> DATA_SCOPE_SELF.equals(scope) || DATA_SCOPE_ALL.equals(scope))
                 .findFirst().orElse(null);
+    }
+
+    private String normalizeRole(String roleCode) {
+        if (roleCode == null) return "";
+        return roleCode.startsWith("ROLE_") ? roleCode.substring("ROLE_".length()) : roleCode;
     }
 }
