@@ -62,3 +62,4 @@
   font-size: 28rpx;
   color: var(--primary-color);
 }
+.container{padding:0 32rpx 40rpx;background:#f5f7fb}.header{margin:0 -32rpx 20rpx;padding:58rpx 32rpx 34rpx;background:linear-gradient(155deg,#16337e,#1d4ed8,#3b82f6);border:0;border-radius:0 0 44rpx 44rpx}.title{font-size:38rpx;line-height:1.5;color:#fff}.meta{color:rgba(255,255,255,.72)}.content,.attachments{background:#fff;border-radius:28rpx;padding:30rpx;margin-bottom:18rpx;box-shadow:0 10rpx 26rpx rgba(15,23,42,.06)}.content text{font-size:29rpx;line-height:2;color:#334155}.section-title{color:#0f172a;font-size:28rpx;font-weight:700}

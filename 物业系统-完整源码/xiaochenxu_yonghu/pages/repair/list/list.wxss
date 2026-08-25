@@ -82,3 +82,4 @@
   display: block;
   margin: 100rpx auto 20rpx;
 }
+.container{padding:0 32rpx 130rpx;background:#f5f7fb}.header-action{padding:28rpx 0 20rpx}.btn-submit{height:88rpx;line-height:88rpx;border-radius:44rpx;background:linear-gradient(120deg,#1d4ed8,#3b82f6);font-size:28rpx;box-shadow:0 10rpx 22rpx rgba(37,99,235,.22)}.repair-item{border-radius:28rpx;padding:28rpx 30rpx;margin-bottom:18rpx;background:#fff;box-shadow:0 10rpx 26rpx rgba(15,23,42,.06)}.item-content{color:#334155;font-size:26rpx}.empty{padding:220rpx 0;color:#a9b4c4}

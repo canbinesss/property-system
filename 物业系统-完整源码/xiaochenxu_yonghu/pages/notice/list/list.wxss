@@ -203,3 +203,4 @@
   display: block;
   margin: 100rpx auto 20rpx;
 }
+.container{padding:0 32rpx 40rpx;background:#f5f7fb}.hero{margin:0 -32rpx 22rpx;padding:56rpx 32rpx 28rpx;background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);border-radius:0 0 44rpx 44rpx}.hero-title{font-size:36rpx;color:#fff;letter-spacing:2rpx}.hero-sub{color:rgba(255,255,255,.76)}.search-card{border-radius:22rpx;background:#fff;box-shadow:0 10rpx 24rpx rgba(15,23,42,.12)}.tab-row{margin-top:22rpx}.tab-item{color:rgba(255,255,255,.72)}.tab-item.active{color:#fff;border-bottom-color:#fff}.notice-item{background:#fff;border-radius:28rpx;padding:28rpx 30rpx;margin-bottom:18rpx;box-shadow:0 10rpx 26rpx rgba(15,23,42,.06)}.title{color:#0f172a;font-size:28rpx}.notice-content{color:#334155;font-size:25rpx}.time{color:#93a1b4}.empty{padding:220rpx 0;color:#a9b4c4}

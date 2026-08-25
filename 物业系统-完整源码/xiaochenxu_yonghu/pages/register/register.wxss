@@ -116,3 +116,4 @@
   font-size: 32rpx;
   font-weight: bold;
 }
+.register-container{background:#f5f7fb}.header-section{padding:82rpx 44rpx 76rpx;background:linear-gradient(155deg,#16337e,#1d4ed8,#3b82f6);border-radius:0 0 44rpx 44rpx;box-shadow:none}.page-title{color:#fff;font-size:42rpx}.page-desc{color:rgba(255,255,255,.78)}.form-section{margin:-44rpx 24rpx 0;padding:30rpx 24rpx;background:#fff;border-radius:28rpx;box-shadow:0 10rpx 26rpx rgba(15,23,42,.08)}

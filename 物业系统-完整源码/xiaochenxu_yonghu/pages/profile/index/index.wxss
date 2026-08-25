@@ -99,3 +99,4 @@
   font-size: 24rpx;
   margin-top: 60rpx;
 }
+.profile-container{padding:0 32rpx 130rpx;background:#f5f7fb}.header-card{margin:0 -32rpx 22rpx;padding:52rpx 32rpx 36rpx;border-radius:0 0 44rpx 44rpx;background:linear-gradient(155deg,#16337e,#1d4ed8,#3b82f6);box-shadow:none}.avatar{width:124rpx;height:124rpx;border:4rpx solid rgba(255,255,255,.85)}.info .nickname{color:#fff;font-size:36rpx}.info .uid{color:rgba(255,255,255,.72)}.header-card .arrow{color:#fff}.menu-list,.login-entry{background:#fff;border-radius:28rpx;box-shadow:0 10rpx 26rpx rgba(15,23,42,.06)}.menu-item{padding:28rpx 30rpx;border-bottom:1rpx solid #f1f5f9}.menu-item:last-child{border-bottom:0}.footer-version{color:#a9b4c4}

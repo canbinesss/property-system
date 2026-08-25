@@ -192,3 +192,4 @@
   font-size: 40rpx;
   z-index: 2;
 }
+.container{padding:0 32rpx 40rpx;background:#f5f7fb}.status-card{margin:0 -32rpx 20rpx;padding:48rpx 32rpx;border-radius:0 0 44rpx 44rpx;background:linear-gradient(155deg,#16337e,#1d4ed8,#3b82f6);box-shadow:none}.status-text{font-size:36rpx}.section{background:#fff;border-radius:28rpx;padding:28rpx 30rpx;margin-bottom:18rpx;box-shadow:0 10rpx 26rpx rgba(15,23,42,.06)}.section .item{border-bottom-color:#f1f5f9}.label{color:#64748b}.value,.content{color:#334155}

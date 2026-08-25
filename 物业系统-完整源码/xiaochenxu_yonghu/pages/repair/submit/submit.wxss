@@ -245,3 +245,4 @@
   font-size: 40rpx;
   z-index: 2;
 }
+.container{padding:0 32rpx 40rpx;background:#f5f7fb}.page-header{margin:0 -32rpx 22rpx;padding:56rpx 32rpx 34rpx;background:linear-gradient(155deg,#16337e,#1d4ed8,#3b82f6);border-radius:0 0 44rpx 44rpx}.page-kicker,.page-title,.page-subtitle{color:#fff}.page-title{font-size:42rpx}.page-subtitle{opacity:.78}.form-group{background:#fff;border-radius:22rpx;padding:24rpx;margin-bottom:16rpx;box-shadow:0 8rpx 22rpx rgba(15,23,42,.04)}.label{color:#334155;font-size:25rpx}.picker,.input,.textarea{border:2rpx solid #e2e8f0;background:#f8fafc;border-radius:18rpx}.btn-submit{height:92rpx;line-height:92rpx;background:linear-gradient(120deg,#1d4ed8,#3b82f6);border-radius:46rpx;box-shadow:0 10rpx 22rpx rgba(37,99,235,.22)}

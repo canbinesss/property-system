@@ -1,9 +1,9 @@
 /**app.wxss**/
 page {
   /* 品牌色 */
-  --primary-color: #3c7fff;
-  --primary-light: #eaf0ff;
-  --primary-gradient: linear-gradient(135deg, #3c7fff, #6b8bff);
+  --primary-color: #2563eb;
+  --primary-light: #eff6ff;
+  --primary-gradient: linear-gradient(155deg, #16337e 0%, #1d4ed8 52%, #3b82f6 100%);
   
   /* 辅助色 */
   --danger-color: #fa5151;
@@ -11,15 +11,16 @@ page {
   --info-color: #1989fa;
   
   /* 文本色 */
-  --text-main: #333333;
-  --text-content: #666666;
-  --text-secondary: #999999;
-  --text-placeholder: #cccccc;
+  --text-main: #0f172a;
+  --text-content: #334155;
+  --text-secondary: #64748b;
+  --text-placeholder: #a4afbf;
   
   /* 背景边框 */
-  --bg-color: #f6f7fb;
-  --border-color: #e5e7eb;
-  --card-shadow: 0 12rpx 28rpx rgba(15, 23, 42, 0.08);
+  --bg-color: #f5f7fb;
+  --border-color: #e2e8f0;
+  --card-bg: #ffffff;
+  --card-shadow: 0 10rpx 26rpx rgba(15, 23, 42, 0.06);
   
   /* 布局 */
   --card-radius: 24rpx;
