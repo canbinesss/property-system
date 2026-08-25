@@ -1,26 +1,27 @@
-<view class="container login-container">
-  <view class="header-section">
-    <view class="logo-box">
-      <image class="logo" src="/assets/default-avatar.png" mode="aspectFit"></image>
-    </view>
-    <text class="app-name">智慧物业</text>
-    <text class="slogan">让生活更美好</text>
+<view class="login-screen">
+  <view class="login-deco"><view class="orb orb-1"></view><view class="orb orb-2"></view><view class="orb orb-3"></view><view class="orb orb-4"></view><view class="orb orb-5"></view></view>
+  <view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view>
+  <view class="brand-area">
+    <view class="logo-box"><image class="logo" src="/assets/default-avatar.png" mode="aspectFit"></image></view>
+    <text class="app-name">宇程致远物业</text>
+    <view class="slogan"><text>让生活更美好</text></view>
+    <text class="slogan-note">智慧物业服务平台</text>
   </view>
 
   <view class="form-section">
     <!-- 账号密码登录 -->
     <block wx:if="{{loginMode === 'password'}}">
-      <view class="input-item">
+      <view class="input-item"><text class="field-icon">⌕</text>
         <input class="input" type="text" placeholder="用户名或手机号" placeholder-class="placeholder" model:value="{{username}}" />
       </view>
-      <view class="input-item">
+      <view class="input-item"><text class="field-icon">●</text>
         <input class="input" type="password" password="true" placeholder="请输入密码" placeholder-class="placeholder" model:value="{{password}}" />
       </view>
     </block>
 
     <!-- 手机验证码登录 -->
     <block wx:else>
-      <view class="input-item">
+      <view class="input-item"><text class="field-icon">☎</text>
         <input class="input" type="number" placeholder="请输入手机号" placeholder-class="placeholder" model:value="{{phone}}" maxlength="11" />
       </view>
       <view class="sms-row">
@@ -36,7 +37,7 @@
       <text>忘记密码</text>
     </view>
 
-    <button class="btn-login" bindtap="handleLogin" hover-class="btn-hover">{{loginMode === 'password' ? '登 录' : '登 录'}}</button>
+    <button class="btn-login" bindtap="handleLogin" hover-class="btn-hover">登 录</button>
     <view class="mode-switch" bindtap="switchMode">
       {{loginMode === 'password' ? '使用手机验证码登录' : '使用账号密码登录'}}
     </view>
@@ -48,7 +49,8 @@
     </view>
 
     <button class="btn-wechat" bindtap="handleWeChatLogin" hover-class="btn-hover">
-      <text class="iconfont">💬</text> 微信一键登录
+      <text class="wechat-icon">⌁</text> 微信一键登录
     </button>
   </view>
+  <view class="login-footer"><text>宇程致远物业管理服务中心</text><text>© 2024 Yucheng Zhiyuan Property</text></view>
 </view>
