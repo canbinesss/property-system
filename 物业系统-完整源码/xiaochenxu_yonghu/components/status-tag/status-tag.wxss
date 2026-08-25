@@ -1,0 +1,1 @@
+.status-tag{display:inline-flex;padding:6rpx 14rpx;border-radius:999rpx;font-size:22rpx;background:#eaf0ff;color:#3c7fff}.success{background:#e8f8f0;color:#0f9f78}.warning{background:#fff4dd;color:#b77900}.danger{background:#ffebeb;color:#d83a3a}
