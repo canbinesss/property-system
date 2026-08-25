@@ -20,6 +20,8 @@ request.interceptors.request.use(
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    if (user?.userId) config.headers["X-User-Id"] = user.userId;
+    if (user?.role) config.headers["X-Role"] = user.role;
 
     // ⚠️ 如果不是上传文件，且非 GET 请求，设置默认 Content-Type
     if (

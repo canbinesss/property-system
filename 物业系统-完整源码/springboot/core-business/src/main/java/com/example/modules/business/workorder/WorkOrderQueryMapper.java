@@ -9,6 +9,8 @@ import java.util.Map;
 
 @Mapper
 public interface WorkOrderQueryMapper {
+    @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, w.current_assignee_user_id as currentAssigneeUserId, w.created_at as createdAt from work_order w where w.deleted = 0 order by w.created_at desc limit #{offset}, #{limit}")
+    List<Map<String, Object>> findAll(@Param("offset") int offset, @Param("limit") int limit);
     @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "r.category_id as categoryId, r.location, r.contact_phone as contactPhone, " +

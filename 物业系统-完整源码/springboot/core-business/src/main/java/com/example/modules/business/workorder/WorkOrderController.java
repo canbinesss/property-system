@@ -25,6 +25,17 @@ public class WorkOrderController {
         return Result.success(list);
     }
 
+    @GetMapping("/admin")
+    public Result admin(@RequestHeader("X-Role") String role,
+                        @RequestParam(defaultValue = "1") int page,
+                        @RequestParam(defaultValue = "20") int size) {
+        if (!("ADMIN".equals(role) || "SUPER_ADMIN".equals(role) || "OPERATOR".equals(role))) {
+            return Result.error("403", "无权查看全部工单");
+        }
+        int safePage = Math.max(page, 1); int safeSize = Math.min(Math.max(size, 1), 100);
+        return Result.success(queryMapper.findAll((safePage - 1) * safeSize, safeSize));
+    }
+
     @GetMapping("/{id}")
     public Result detail(@PathVariable Long id, @RequestHeader("X-User-Id") Long userId) {
         Map<String, Object> detail = queryMapper.findMineById(id, userId);

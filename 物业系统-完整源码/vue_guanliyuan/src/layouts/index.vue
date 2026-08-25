@@ -62,6 +62,7 @@
               <span>报修服务</span>
             </template>
             <el-menu-item index="/repair/list">报修工单</el-menu-item>
+            <el-menu-item index="/workorder">统一工单</el-menu-item>
             <el-menu-item index="/repair/feedback">服务评价</el-menu-item>
           </el-sub-menu>
 

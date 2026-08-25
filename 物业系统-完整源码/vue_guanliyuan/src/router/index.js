@@ -15,6 +15,7 @@ const Approval = () => import('@/pages/system/approval/index.vue')
 const RepairOrder = () => import('@/pages/repair/RepairOrder.vue')
 const RepairFeedback = () => import('@/pages/repair/Feedback.vue')
 const Inspection = () => import('@/pages/inspection/index.vue')
+const UnifiedWorkOrder = () => import('@/pages/workorder/index.vue')
 const RepairAnalytics = () => import('@/pages/analytics/RepairAnalytics.vue')
 const InspectionAnalytics = () => import('@/pages/analytics/InspectionAnalytics.vue')
 const ActivityLog = () => import('@/pages/monitor/logininfor/index.vue')
@@ -97,6 +98,9 @@ const router = createRouter({
           path: 'repair/list',
           component: RepairOrder,
           meta: { title: '报修列表', requiresAuth: true }
+        },
+        {
+          path: 'workorder', component: UnifiedWorkOrder, meta: { title: '统一工单', requiresAuth: true }
         },
         {
           path: 'repair/feedback',
