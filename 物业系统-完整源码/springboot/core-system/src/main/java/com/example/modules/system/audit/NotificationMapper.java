@@ -14,8 +14,10 @@ public interface NotificationMapper {
 
     @Insert("insert ignore into notification_recipient (notification_id, user_id, channel) values (#{notificationId}, #{userId}, #{channel})")
     int insertRecipient(Map<String,Object> data);
-    @org.apache.ibatis.annotations.Select("select n.*, nr.read_status from notification n join notification_recipient nr on nr.notification_id = n.notification_id where nr.user_id = #{userId} order by n.created_at desc limit #{limit}")
+    @org.apache.ibatis.annotations.Select("select n.notification_id as notificationId, n.event_type as eventType, n.business_type as businessType, n.business_id as businessId, n.title, n.content, n.created_at as createdAt, nr.read_status as readStatus from notification n join notification_recipient nr on nr.notification_id = n.notification_id where nr.user_id = #{userId} order by n.created_at desc limit #{limit}")
     List<Map<String,Object>> selectForUser(@org.apache.ibatis.annotations.Param("userId") Long userId, @org.apache.ibatis.annotations.Param("limit") int limit);
     @org.apache.ibatis.annotations.Update("update notification_recipient set read_status = 1, read_at = NOW() where notification_id = #{notificationId} and user_id = #{userId} and read_status = 0")
     int markRead(@org.apache.ibatis.annotations.Param("notificationId") Long notificationId, @org.apache.ibatis.annotations.Param("userId") Long userId);
+    @org.apache.ibatis.annotations.Update("update notification_recipient set read_status = 1, read_at = NOW() where user_id = #{userId} and read_status = 0")
+    int markAllRead(@org.apache.ibatis.annotations.Param("userId") Long userId);
 }

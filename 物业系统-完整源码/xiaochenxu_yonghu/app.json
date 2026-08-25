@@ -8,6 +8,7 @@
     "pages/profile/change-password/change-password",
     "pages/notice/list/list",
     "pages/notice/detail/detail",
+    "pages/notification/list/list",
     "pages/repair/list/list",
     "pages/repair/submit/submit",
     "pages/repair/detail/detail"

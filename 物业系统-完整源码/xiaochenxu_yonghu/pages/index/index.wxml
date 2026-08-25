@@ -37,6 +37,10 @@
         </view>
         <text class="service-text">社区公告</text>
       </view>
+      <view class="service-item" bindtap="navigateTo" data-url="/pages/notification/list/list">
+        <view class="service-icon bg-cyan"><text class="iconfont">🔔</text></view>
+        <text class="service-text">消息通知</text>
+      </view>
       <view class="service-item" bindtap="navigateTo" data-url="/pages/repair/list/list">
         <view class="service-icon bg-orange">
           <text class="iconfont">🔧</text>

@@ -1,0 +1,12 @@
+<view class="container">
+  <view class="header"><text class="title">消息通知</text><text class="read-all" bindtap="markAllRead">全部已读</text></view>
+  <view wx:if="{{loading}}" class="empty">加载中...</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">暂无通知</view>
+  <view wx:else>
+    <view wx:for="{{list}}" wx:key="notificationId" class="item {{item.readStatus == 1 ? 'read' : 'unread'}}" bindtap="markRead" data-id="{{item.notificationId}}">
+      <view class="item-title"><text>{{item.title}}</text><text class="dot" wx:if="{{item.readStatus != 1}}"></text></view>
+      <view class="content">{{item.content}}</view>
+      <view class="time">{{item.createdAt}}</view>
+    </view>
+  </view>
+</view>

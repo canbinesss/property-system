@@ -12,4 +12,6 @@ public class NotificationController {
     public Result mine(@RequestHeader("X-User-Id") Long userId, @RequestParam(defaultValue = "20") int limit) { return Result.success(service.list(userId, limit)); }
     @PostMapping("/{id}/read")
     public Result read(@PathVariable Long id, @RequestHeader("X-User-Id") Long userId) { service.markRead(id, userId); return Result.success(); }
+    @PostMapping("/read-all")
+    public Result readAll(@RequestHeader("X-User-Id") Long userId) { return Result.success(service.markAllRead(userId)); }
 }

@@ -16,4 +16,5 @@ public class NotificationService {
     }
     public List<Map<String,Object>> list(Long userId, int limit) { return mapper.selectForUser(userId, Math.max(1, Math.min(limit, 100))); }
     public void markRead(Long notificationId, Long userId) { if (mapper.markRead(notificationId, userId) != 1) throw new CustomException("404", "通知不存在或已读"); }
+    public int markAllRead(Long userId) { return mapper.markAllRead(userId); }
 }
