@@ -14,26 +14,26 @@ ON DUPLICATE KEY UPDATE role_name=VALUES(role_name), role_type=VALUES(role_type)
 
 INSERT INTO sys_permission (permission_code, resource_code, action_code, permission_name, status, deleted)
 VALUES
- ('USER:READ_SELF','USER','READ_SELF','查看本人资料'),
- ('USER:UPDATE_SELF','USER','UPDATE_SELF','修改本人资料'),
- ('USER:READ_ALL','USER','READ_ALL','查看全部用户'),
- ('EMPLOYEE:READ_ALL','EMPLOYEE','READ_ALL','查看全部员工'),
- ('WORK_ORDER:CREATE','WORK_ORDER','CREATE','创建报修工单'),
- ('WORK_ORDER:READ_SELF','WORK_ORDER','READ_SELF','查看本人工单'),
- ('WORK_ORDER:CANCEL_SELF','WORK_ORDER','CANCEL_SELF','撤销本人工单'),
- ('WORK_ORDER:EVALUATE','WORK_ORDER','EVALUATE','评价工单'),
- ('WORK_ORDER:READ_ALL','WORK_ORDER','READ_ALL','查看全部工单'),
- ('WORK_ORDER:ASSIGN','WORK_ORDER','ASSIGN','派单/转派工单'),
- ('WORK_ORDER:REVIEW','WORK_ORDER','REVIEW','工单复核'),
- ('WORK_ORDER:ACCEPT','WORK_ORDER','ACCEPT','接收工单'),
- ('WORK_ORDER:COMPLETE','WORK_ORDER','COMPLETE','完成工单'),
- ('INSPECTION:READ_MINE','INSPECTION','READ_MINE','查看本人巡检任务'),
- ('INSPECTION:SUBMIT','INSPECTION','SUBMIT','提交巡检结果'),
- ('INSPECTION:WITHDRAW','INSPECTION','WITHDRAW','撤回巡检提交'),
- ('INSPECTION:TRANSFER','INSPECTION','TRANSFER','转派巡检任务'),
- ('INSPECTION:READ_ALL','INSPECTION','READ_ALL','查看全部巡检任务'),
- ('NOTICE:READ','NOTICE','READ','查看通知'),
- ('NOTICE:MANAGE','NOTICE','MANAGE','管理通知')
+ ('USER:READ_SELF','USER','READ_SELF','查看本人资料',1,0),
+ ('USER:UPDATE_SELF','USER','UPDATE_SELF','修改本人资料',1,0),
+ ('USER:READ_ALL','USER','READ_ALL','查看全部用户',1,0),
+ ('EMPLOYEE:READ_ALL','EMPLOYEE','READ_ALL','查看全部员工',1,0),
+ ('WORK_ORDER:CREATE','WORK_ORDER','CREATE','创建报修工单',1,0),
+ ('WORK_ORDER:READ_SELF','WORK_ORDER','READ_SELF','查看本人工单',1,0),
+ ('WORK_ORDER:CANCEL_SELF','WORK_ORDER','CANCEL_SELF','撤销本人工单',1,0),
+ ('WORK_ORDER:EVALUATE','WORK_ORDER','EVALUATE','评价工单',1,0),
+ ('WORK_ORDER:READ_ALL','WORK_ORDER','READ_ALL','查看全部工单',1,0),
+ ('WORK_ORDER:ASSIGN','WORK_ORDER','ASSIGN','派单/转派工单',1,0),
+ ('WORK_ORDER:REVIEW','WORK_ORDER','REVIEW','工单复核',1,0),
+ ('WORK_ORDER:ACCEPT','WORK_ORDER','ACCEPT','接收工单',1,0),
+ ('WORK_ORDER:COMPLETE','WORK_ORDER','COMPLETE','完成工单',1,0),
+ ('INSPECTION:READ_MINE','INSPECTION','READ_MINE','查看本人巡检任务',1,0),
+ ('INSPECTION:SUBMIT','INSPECTION','SUBMIT','提交巡检结果',1,0),
+ ('INSPECTION:WITHDRAW','INSPECTION','WITHDRAW','撤回巡检提交',1,0),
+ ('INSPECTION:TRANSFER','INSPECTION','TRANSFER','转派巡检任务',1,0),
+ ('INSPECTION:READ_ALL','INSPECTION','READ_ALL','查看全部巡检任务',1,0),
+ ('NOTICE:READ','NOTICE','READ','查看通知',1,0),
+ ('NOTICE:MANAGE','NOTICE','MANAGE','管理通知',1,0)
 ON DUPLICATE KEY UPDATE permission_name=VALUES(permission_name), status=1, deleted=0, deleted_at=NULL, deleted_by=NULL;
 
 -- Role permissions. Existing grants are retained; missing grants are added.
