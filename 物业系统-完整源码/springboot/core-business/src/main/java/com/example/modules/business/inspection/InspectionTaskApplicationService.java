@@ -74,7 +74,7 @@ public class InspectionTaskApplicationService {
     @Transactional
     public void transfer(Long taskId, Long newAssigneeUserId, Long operatorId, String operatorRole,
                          String reason, LocalDateTime operatedAt) {
-        if (!WorkOrderRole.MANAGER.equals(operatorRole)) throw new CustomException("403", "无权转派巡检任务");
+        if (!WorkOrderRole.isManager(operatorRole)) throw new CustomException("403", "无权转派巡检任务");
         if (newAssigneeUserId == null || operatorId == null) throw new CustomException("400", "转派人员不能为空");
         InspectionTask task = mapper.selectById(taskId);
         if (task == null || task.getTaskId() == null) throw new CustomException("404", "巡检任务不存在");
@@ -88,5 +88,5 @@ public class InspectionTaskApplicationService {
         if (mapper.insertAssignmentHistory(history) != 1) throw new CustomException("500", "转派历史保存失败");
     }
 
-    private static final class WorkOrderRole { private static final String MANAGER = "MANAGER"; }
+    private static final class WorkOrderRole { private static boolean isManager(String role) { return "MANAGER".equals(role) || "ADMIN".equals(role) || "SUPER_ADMIN".equals(role) || "OPERATOR".equals(role) || "PROPERTY_MANAGER".equals(role) || "ENGINEERING_MANAGER".equals(role); } }
 }

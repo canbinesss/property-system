@@ -34,7 +34,7 @@ public class InspectionController {
     @PostMapping("/{taskId}/submit")
     public Result submit(@PathVariable Long taskId, @RequestHeader("X-User-Id") Long userId,
                          @RequestBody SubmitRequest request) {
-        return Result.success(service.submit(taskId, userId, request.submittedAt(), request.submissionNo(),
+        return Result.success(service.submit(taskId, userId, request.submittedAt() == null ? LocalDateTime.now() : request.submittedAt(), request.submissionNo() <= 0 ? 1 : request.submissionNo(),
                 request.remark(), request.resultCodes(), request.itemResults()));
     }
 
