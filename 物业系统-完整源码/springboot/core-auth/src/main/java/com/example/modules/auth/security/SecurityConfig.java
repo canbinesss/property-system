@@ -81,7 +81,8 @@ public class SecurityConfig {
                                 "/employee/updatePassword",
                                 "/employee/selectById/**"
                         ).hasAnyRole("EMPLOYEE", "ADMIN", "SUPER_ADMIN")
-                        .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/admin/**").hasAnyRole(
+                                "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         .requestMatchers(
                                 "/LoginRegister/selectAllUser",
                                 "/LoginRegister/approval",

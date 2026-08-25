@@ -8,6 +8,8 @@ import com.example.entity.Admin;
 import com.example.entity.Employee;
 import com.example.entity.User;
 import com.example.modules.auth.service.LoginRegisterService;
+import com.example.modules.auth.service.UnifiedIdentityService;
+import com.example.entity.system.SysUser;
 import com.example.utils.TokenUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
@@ -28,6 +30,10 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
     @Resource
     @org.springframework.context.annotation.Lazy
     private LoginRegisterService loginRegisterService;
+
+    @Resource
+    @org.springframework.context.annotation.Lazy
+    private UnifiedIdentityService unifiedIdentityService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -103,6 +109,22 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
             Object principal = null;
 
+            // 统一用户主体角色（Web 管理端及统一 RBAC）优先从 sys_user 解析。
+            if (isUnifiedRole(roleAuthority)) {
+                SysUser unifiedUser = unifiedIdentityService.findById(id);
+                if (unifiedUser == null || !Integer.valueOf(1).equals(unifiedUser.getStatus())) {
+                    sendErrorResponse(response, 401, "账号不存在或已失效");
+                    return;
+                }
+                principal = unifiedUser;
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                principal, null, Collections.singletonList(() -> roleAuthority));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             // ✅ 根据角色，从 Redis 或数据库获取用户信息
             if ("ROLE_ADMIN".equals(roleAuthority)) {
                 Admin admin = id == null ? null : loginRegisterService.getAdminById(id);
@@ -175,6 +197,16 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
         // ✅ 放行
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isUnifiedRole(String roleAuthority) {
+        return "ROLE_ADMIN".equals(roleAuthority)
+                || "ROLE_SUPER_ADMIN".equals(roleAuthority)
+                || "ROLE_OPERATOR".equals(roleAuthority)
+                || "ROLE_PROPERTY_MANAGER".equals(roleAuthority)
+                || "ROLE_ENGINEERING_MANAGER".equals(roleAuthority)
+                || "ROLE_INSPECTION_REPAIR_WORKER".equals(roleAuthority)
+                || "ROLE_NORMAL_USER".equals(roleAuthority);
     }
 
     /**
