@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import com.example.modules.system.audit.AuditOutboxService;
 
 @Service
 public class UnifiedWorkOrderService {
@@ -17,10 +18,17 @@ public class UnifiedWorkOrderService {
     private final WorkOrderRepairMapper repairMapper;
     private final WorkOrderStatusHistoryMapper historyMapper;
     private final WorkOrderApplicationService validator;
+    private final AuditOutboxService auditOutbox;
     public UnifiedWorkOrderService(WorkOrderMapper mapper, WorkOrderRepairMapper repairMapper,
                                    WorkOrderStatusHistoryMapper historyMapper,
                                    WorkOrderApplicationService validator) {
+        this(mapper, repairMapper, historyMapper, validator, null);
+    }
+    public UnifiedWorkOrderService(WorkOrderMapper mapper, WorkOrderRepairMapper repairMapper,
+                                   WorkOrderStatusHistoryMapper historyMapper,
+                                   WorkOrderApplicationService validator, AuditOutboxService auditOutbox) {
         this.mapper = mapper; this.repairMapper = repairMapper; this.historyMapper = historyMapper; this.validator = validator;
+        this.auditOutbox = auditOutbox;
     }
 
     public WorkOrder createRepair(Long reporterId, String title, String summary, String priority) {
@@ -54,6 +62,7 @@ public class UnifiedWorkOrderService {
         WorkOrderStatusHistory history = new WorkOrderStatusHistory(); history.setWorkOrderId(workOrderId); history.setOldStatus(old); history.setNewStatus(target);
         history.setOperatedBy(operatorId); history.setOperatedAt(LocalDateTime.now()); history.setComment(comment);
         if (historyMapper.insertHistory(history) != 1) throw new CustomException("500", "工单状态历史保存失败");
+        publish(order, operatorId, "WORK_ORDER_STATUS_CHANGED_" + target, old + " -> " + target);
     }
 
     @Transactional
@@ -63,6 +72,7 @@ public class UnifiedWorkOrderService {
         if (!WorkOrderStatusMachine.PENDING_ASSIGNMENT.equals(order.getStatus())) throw new CustomException("400", "当前状态不可派单");
         if (mapper.assign(workOrderId, assigneeId, order.getVersion()) != 1) throw new CustomException("409", "工单已被更新");
         recordAssignment(order, assigneeId, operatorId, reason);
+        publish(order, operatorId, "WORK_ORDER_ASSIGNED", "assignedUserId=" + assigneeId);
     }
 
     @Transactional
@@ -72,6 +82,7 @@ public class UnifiedWorkOrderService {
         if (WorkOrderStatusMachine.CLOSED.equals(order.getStatus()) || WorkOrderStatusMachine.CANCELLED.equals(order.getStatus())) throw new CustomException("400", "终态工单不可转派");
         if (mapper.reassign(workOrderId, assigneeId, order.getVersion()) != 1) throw new CustomException("409", "工单已被更新");
         recordAssignment(order, assigneeId, operatorId, reason);
+        publish(order, operatorId, "WORK_ORDER_REASSIGNED", "assignedUserId=" + assigneeId);
     }
 
     @Transactional
@@ -82,6 +93,7 @@ public class UnifiedWorkOrderService {
         transition(workOrderId, target, reviewerId, role, false, comment);
         WorkOrderReview review = new WorkOrderReview(); review.setWorkOrderId(workOrderId); review.setReviewerUserId(reviewerId); review.setResult(result); review.setComment(comment); review.setReviewedAt(LocalDateTime.now());
         if (mapper.insertReview(review) != 1) throw new CustomException("500", "复核记录保存失败");
+        publish(order, reviewerId, "WORK_ORDER_REVIEWED_" + result, comment);
     }
 
     private void recordAssignment(WorkOrder order, Long assigneeId, Long operatorId, String reason) {
@@ -90,4 +102,7 @@ public class UnifiedWorkOrderService {
     }
 
     private void requireManager(String role) { if (role == null || !(role.equals("ADMIN") || role.equals("SUPER_ADMIN") || role.equals("OPERATOR") || role.equals("PROPERTY_MANAGER") || role.equals("ENGINEERING_MANAGER") || role.equals(WorkOrderStatusMachine.ROLE_MANAGER))) throw new CustomException("403", "无权管理工单"); }
+    private void publish(WorkOrder order, Long operatorId, String eventType, String payload) {
+        if (auditOutbox != null) auditOutbox.recordAndPublish(operatorId, "WORK_ORDER", order.getWorkOrderId(), eventType, null, order.getStatus(), eventType, payload);
+    }
 }

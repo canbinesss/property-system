@@ -4,12 +4,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class OutboxProcessor {
     private final OutboxEventMapper events;
     private final NotificationMapper notifications;
-    public OutboxProcessor(OutboxEventMapper events, NotificationMapper notifications) { this.events = events; this.notifications = notifications; }
+    private final NotificationRoutingService routing;
+    private final ObjectMapper objectMapper;
+    public OutboxProcessor(OutboxEventMapper events, NotificationMapper notifications) { this(events, notifications, null, new ObjectMapper()); }
+    public OutboxProcessor(OutboxEventMapper events, NotificationMapper notifications, NotificationRoutingService routing, ObjectMapper objectMapper) { this.events = events; this.notifications = notifications; this.routing = routing; this.objectMapper = objectMapper; }
 
     @Transactional
     public int processBatch(int limit) {
@@ -24,6 +28,12 @@ public class OutboxProcessor {
                 notification.put("businessType", event.get("aggregate_type")); notification.put("businessId", event.get("aggregate_id"));
                 notification.put("title", event.get("event_type")); notification.put("content", event.get("payload"));
                 if (notifications.insert(notification) != 1) throw new IllegalStateException("notification insert failed");
+                Map<String,Object> payload;
+                try { payload = objectMapper.readValue(String.valueOf(event.get("payload")), Map.class); }
+                catch (Exception ignored) { payload = java.util.Collections.emptyMap(); }
+                java.util.List<Long> recipients = new java.util.ArrayList<>(); Object raw = payload.get("recipientUserIds");
+                if (raw instanceof java.util.Collection<?> collection) for (Object value : collection) if (value instanceof Number number) recipients.add(number.longValue());
+                for (Long recipient : recipients) notifications.insertRecipient(java.util.Map.of("notificationId", notification.get("notificationId"), "userId", recipient, "channel", "IN_APP"));
                 events.markSent(id); processed++;
             } catch (Exception ex) {
                 int retry = ((Number) event.getOrDefault("retry_count", 0)).intValue() + 1;
