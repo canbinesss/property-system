@@ -2,6 +2,7 @@ package com.example.modules.system.audit;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.Map;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +14,7 @@ public class OutboxProcessor {
     private final NotificationRoutingService routing;
     private final ObjectMapper objectMapper;
     public OutboxProcessor(OutboxEventMapper events, NotificationMapper notifications) { this(events, notifications, null, new ObjectMapper()); }
+    @Autowired
     public OutboxProcessor(OutboxEventMapper events, NotificationMapper notifications, NotificationRoutingService routing, ObjectMapper objectMapper) { this.events = events; this.notifications = notifications; this.routing = routing; this.objectMapper = objectMapper; }
 
     @Transactional
