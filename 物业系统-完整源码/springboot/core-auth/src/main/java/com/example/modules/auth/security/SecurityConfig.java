@@ -81,7 +81,7 @@ public class SecurityConfig {
                                 "/employee/checkOldPassword",
                                 "/employee/updatePassword",
                                 "/employee/selectById/**"
-                        ).hasAnyRole("EMPLOYEE", "ADMIN", "SUPER_ADMIN")
+                        ).hasAnyRole("INSPECTION_REPAIR_WORKER", "EMPLOYEE", "ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/admin/**").hasAnyRole(
                                 "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         .requestMatchers("/inspection/tasks/admin").hasAnyRole(
@@ -103,7 +103,7 @@ public class SecurityConfig {
                                 "/repair/detail/**",
                                 "/repair/cancel/**",
                                 "/repair/evaluate"
-                        ).hasAnyRole("USER", "ADMIN", "REPAIRER")
+                        ).hasAnyRole("NORMAL_USER", "USER", "ADMIN", "SUPER_ADMIN", "INSPECTION_REPAIR_WORKER", "REPAIRER")
                         // 维修权限 - 管理员和维修人员可访问的接口
                         .requestMatchers(
                                 "/repair/allRepair",
@@ -114,9 +114,9 @@ public class SecurityConfig {
                                 "/repair/accept",
                                 "/repair/byWorker",
                                 "/repair/evaluation/**"
-                        ).hasAnyRole("REPAIRER", "ADMIN", "EMPLOYEE")
+                        ).hasAnyRole("INSPECTION_REPAIR_WORKER", "REPAIRER", "EMPLOYEE", "ADMIN", "SUPER_ADMIN", "ENGINEERING_MANAGER")
                         // 普通用户接口
-                        .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/user/**").hasAnyRole("NORMAL_USER", "USER", "ADMIN", "SUPER_ADMIN")
                         // 需要登录即可访问（管理员也可访问）
                         // 其他接口必须登录
                         .anyRequest().authenticated()

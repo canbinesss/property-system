@@ -15,6 +15,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +24,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Component
 public class JWTAuthenticationFilter extends OncePerRequestFilter {
@@ -76,6 +80,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        Long authenticatedId = null;
+        String authenticatedRole = null;
         try {
             // ✅ 验证 JWT 签名
             JWTVerifier verifier = JWT.require(Algorithm.HMAC256(TokenUtils.getSecret())).build();
@@ -99,6 +105,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 role = "ROLE_" + role.trim().toUpperCase();
             }
             final String roleAuthority = (role == null || role.isBlank()) ? "ROLE_USER" : role;
+            authenticatedId = id;
+            authenticatedRole = roleAuthority;
             String sessionId = decodedJWT.getClaim("sessionId").asString();
             Integer tokenVersion = decodedJWT.getClaim("tokenVersion").asInt();
             if (tokenVersion == null) tokenVersion = 0;
@@ -121,7 +129,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(
                                 principal, null, Collections.singletonList(() -> roleAuthority));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                filterChain.doFilter(request, response);
+                filterChain.doFilter(withIdentityHeaders(request, id, roleAuthority), response);
                 return;
             }
 
@@ -171,7 +179,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                                 auths
                         );
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                filterChain.doFilter(request, response);
+                filterChain.doFilter(withIdentityHeaders(request, id, roleAuthority), response);
                 return;
             } else {
                 User user = id == null ? null : loginRegisterService.getUserById(id);
@@ -196,7 +204,35 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         }
 
         // ✅ 放行
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(withIdentityHeaders(request, authenticatedId, authenticatedRole), response);
+    }
+
+    /**
+     * 兼容现有控制器使用的 X-User-Id/X-Role 请求头，同时以已验证 JWT 为准，
+     * 防止客户端伪造身份导致工单、巡检和通知接口取不到当前用户。
+     */
+    private HttpServletRequest withIdentityHeaders(HttpServletRequest request, Long userId, String roleAuthority) {
+        String userHeader = userId == null ? null : String.valueOf(userId);
+        String roleHeader = roleAuthority == null ? null : roleAuthority.replaceFirst("^ROLE_", "");
+        return new HttpServletRequestWrapper(request) {
+            @Override public String getHeader(String name) {
+                if ("X-User-Id".equalsIgnoreCase(name) && userHeader != null) return userHeader;
+                if ("X-Role".equalsIgnoreCase(name) && roleHeader != null) return roleHeader;
+                return super.getHeader(name);
+            }
+            @Override public Enumeration<String> getHeaders(String name) {
+                String value = getHeader(name);
+                return value == null ? super.getHeaders(name) : java.util.Collections.enumeration(java.util.List.of(value));
+            }
+            @Override public Enumeration<String> getHeaderNames() {
+                Set<String> names = new LinkedHashSet<>();
+                Enumeration<String> existing = super.getHeaderNames();
+                if (existing != null) while (existing.hasMoreElements()) names.add(existing.nextElement());
+                if (userHeader != null) names.add("X-User-Id");
+                if (roleHeader != null) names.add("X-Role");
+                return java.util.Collections.enumeration(names);
+            }
+        };
     }
 
     private boolean isUnifiedRole(String roleAuthority) {
