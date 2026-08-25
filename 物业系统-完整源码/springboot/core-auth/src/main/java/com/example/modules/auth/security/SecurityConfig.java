@@ -72,7 +72,8 @@ public class SecurityConfig {
                                 "/employee/delBatch",
                                 "/employee/selectAll",
                                 "/employee/selectPage"
-                        ).hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        ).hasAnyRole(
+                                "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         // 员工个人资料接口
                         .requestMatchers(
                                 "/employee/updateAvatar",
@@ -90,7 +91,8 @@ public class SecurityConfig {
                                 "/LoginRegister/refuse",
                                 "/LoginRegister/mute",
                                 "/LoginRegister/ban"
-                        ).hasRole("ADMIN")
+                        ).hasAnyRole(
+                                "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         // 维修权限 - 普通用户可访问的维修接口
                         .requestMatchers(
                                 "/repair/myRepair",
