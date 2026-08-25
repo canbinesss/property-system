@@ -120,10 +120,15 @@ public class TokenSessionService {
     private String randomToken() { byte[] bytes = new byte[48]; random.nextBytes(bytes); return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
     private String redisKey(String sessionId) { return "auth:session:" + sessionId; }
     private boolean unifiedRole(String role) {
-        return "PROPERTY_MANAGER".equals(role)
-                || "ENGINEERING_MANAGER".equals(role)
-                || "INSPECTION_REPAIR_WORKER".equals(role)
-                || "NORMAL_USER".equals(role);
+        if (role == null) return false;
+        String normalized = role.startsWith("ROLE_") ? role.substring("ROLE_".length()) : role;
+        return "ADMIN".equals(normalized)
+                || "SUPER_ADMIN".equals(normalized)
+                || "OPERATOR".equals(normalized)
+                || "PROPERTY_MANAGER".equals(normalized)
+                || "ENGINEERING_MANAGER".equals(normalized)
+                || "INSPECTION_REPAIR_WORKER".equals(normalized)
+                || "NORMAL_USER".equals(normalized);
     }
     private Object value(Map<String, Object> row, String key) {
         Object value = row.get(key);
