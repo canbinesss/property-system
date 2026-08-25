@@ -29,13 +29,14 @@ public class UnifiedWorkOrderService {
     public WorkOrder createRepair(Long reporterId, String title, String summary, String priority,
                                   Long categoryId, String faultDescription, String location, String contactPhone) {
         WorkOrder order = new WorkOrder(); order.setWorkOrderNo("WO-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
-        order.setSourceType(WorkOrderStatusMachine.SOURCE_REPAIR); order.setTitle(title); order.setSummary(summary);
+        order.setSourceType(WorkOrderStatusMachine.SOURCE_REPAIR); order.setTitle(title);
+        order.setSummary(summary == null || summary.isBlank() ? title : summary);
         order.setPriority(priority == null ? "NORMAL" : priority); order.setStatus(WorkOrderStatusMachine.PENDING_ASSIGNMENT); order.setReporterUserId(reporterId);
         validator.validateCreation(order);
         if (mapper.insert(order) != 1) throw new CustomException("500", "工单创建失败");
         WorkOrderRepair repair = new WorkOrderRepair();
         repair.setWorkOrderId(order.getWorkOrderId()); repair.setCategoryId(categoryId);
-        repair.setFaultDescription(faultDescription == null || faultDescription.isBlank() ? summary : faultDescription);
+        repair.setFaultDescription(faultDescription == null || faultDescription.isBlank() ? order.getSummary() : faultDescription);
         repair.setLocation(location == null || location.isBlank() ? "其他" : location);
         repair.setContactPhone(contactPhone); repair.setIsUrgent("URGENT".equals(order.getPriority()));
         if (repairMapper.insert(repair) != 1) throw new CustomException("500", "报修工单详情保存失败");

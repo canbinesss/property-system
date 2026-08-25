@@ -153,12 +153,12 @@ public class FileController {
     }
 
     @PostMapping("/link")
-    public Result link(@RequestParam Long fileId, @RequestParam String businessType,
-                       @RequestParam Long businessId, @RequestParam(required = false) String fileRole,
-                       @RequestHeader("X-User-Id") Long operatorId) {
-        metadataService.link(fileId, businessType, businessId, fileRole, operatorId);
+    public Result link(@RequestBody LinkRequest request, @RequestHeader("X-User-Id") Long operatorId) {
+        metadataService.link(request.fileId(), request.businessType(), request.businessId(), request.fileRole(), operatorId);
         return Result.success();
     }
+
+    public record LinkRequest(Long fileId, String businessType, Long businessId, String fileRole) {}
 
     private boolean isAnonymous(Authentication authentication) {
         return authentication == null || authentication instanceof AnonymousAuthenticationToken;
