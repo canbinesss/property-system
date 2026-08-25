@@ -115,6 +115,11 @@ public class RepairController {
         return Result.success(stats);
     }
 
+    @GetMapping("/analytics")
+    public Result getAnalytics() {
+        return Result.success(repairService.analytics());
+    }
+
     //取消
     @PostMapping("/cancel/{orderId}")
     public Result cancelRepair(@PathVariable Integer orderId) {

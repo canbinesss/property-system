@@ -22,6 +22,11 @@ public class InspectionController {
         return Result.success(mapper.selectByAssignee(userId));
     }
 
+    @GetMapping("/admin")
+    public Result admin() {
+        return Result.success(mapper.selectAll());
+    }
+
     @GetMapping("/{taskId}")
     public Result detail(@PathVariable Long taskId, @RequestHeader("X-User-Id") Long userId) {
         var task = mapper.selectById(taskId);

@@ -212,22 +212,14 @@ Page({
   },
 
   loadCategories() {
-    const fallbackCategories = [
-      { categoryId: 1, categoryName: '水电' },
-      { categoryId: 2, categoryName: '门窗' },
-      { categoryId: 3, categoryName: '地面' },
-      { categoryId: 4, categoryName: '家具' },
-      { categoryId: 5, categoryName: '空调' },
-      { categoryId: 6, categoryName: '其他' }
-    ]
     app.request({
       url: '/repair/categories',
       method: 'GET'
     }).then(res => {
       const categories = Array.isArray(res) ? res : res && res.data
-      this.setData({ categories: Array.isArray(categories) && categories.length ? categories : fallbackCategories })
+      this.setData({ categories: Array.isArray(categories) ? categories : [] })
     }).catch(() => {
-      this.setData({ categories: fallbackCategories })
+      this.setData({ categories: [] })
     })
   },
 

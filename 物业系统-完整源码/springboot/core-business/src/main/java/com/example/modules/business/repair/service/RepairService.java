@@ -39,6 +39,16 @@ public class RepairService {
         return repairMapper.selectCategories();
     }
 
+    public java.util.Map<String, Object> analytics() {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        result.put("status", java.util.Map.of(
+                "待处理", countByStatus("待处理"),
+                "维修中", countByStatus("维修中"),
+                "已完成", countByStatus("已完成"),
+                "已取消", countByStatus("已取消")));
+        return result;
+    }
+
 
     @Transactional
     public Long addRepairOrder(RepairOrder repairOrder) {

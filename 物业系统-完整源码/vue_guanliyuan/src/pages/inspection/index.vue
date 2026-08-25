@@ -28,20 +28,21 @@
   </div>
 </template>
 <script setup>
-import { computed, ref } from 'vue'; import { ElMessage } from 'element-plus'; import request from '@/api/request.js'
+import { computed, ref, onMounted } from 'vue'; import { ElMessage } from 'element-plus'; import request from '@/api/request.js'
 const activeTab=ref('tasks'), taskStatus=ref(''), pointKeyword=ref(''), pointVisible=ref(false), assignVisible=ref(false), assignTask=ref(null), assignName=ref(''), templateVisible=ref(false), activeTemplate=ref(null)
 const workers=ref([]); const pointForm=ref({code:'',name:'',type:'',area:'',floor:''})
-const points=ref([{code:'P-2026-001',name:'1#配电柜',type:'配电房',area:'教学区',floor:'B-1F',enabled:true},{code:'P-2026-002',name:'消防栓-3栋',type:'消防',area:'宿舍区',floor:'3栋1F',enabled:true},{code:'P-2026-003',name:'生活水泵',type:'水泵房',area:'后勤区',floor:'-1F',enabled:true}])
-const tasks=ref([{name:'配电房日间巡检',point:'1#配电柜',assignee:'李强',deadline:'今日 10:00',status:'已完成'},{name:'消防栓巡检',point:'消防栓-3栋',assignee:'王磊',deadline:'今日 14:00',status:'执行中'},{name:'泵房设备检查',point:'生活水泵',assignee:'',deadline:'今日 16:00',status:'漏检'}])
-const checks=(names)=>names.map((name,i)=>({name,method:i%2?'目视':'目视+仪表',options:['正常','异常','不适用']})); const plans=ref([{name:'配电房日间巡检',cycle:'每日',shift:'早班 08:00-12:00',owner:'李强',status:'启用'},{name:'宿舍消防周检',cycle:'每周一',shift:'中班',owner:'王磊',status:'启用'}]); const templates=ref([{name:'配电房巡检',items:10,method:'目视、仪表、听觉',checks:checks(['环境温度','环境湿度','异常声响','异常气味','电压表读数','电流表读数','开关状态','指示灯状态','柜体清洁','安全标识'])},{name:'水泵房巡检',items:8,method:'目视+听觉',checks:checks(['水泵运行状态','进出水压力','管道阀门','控制柜指示灯','环境温度','环境湿度','消防泵状态','周边环境'])},{name:'空调/新风巡检',items:6,method:'目视、温度计',checks:checks(['运行状态','温度设定','滤网状态','冷凝水排放','控制面板','周边环境'])}]); const records=ref([{code:'R-20260820-01',person:'李强',route:'配电房日间巡检',status:'已完成',abnormal:0},{code:'R-20260820-02',person:'王磊',route:'消防栓周检',status:'异常完成',abnormal:2}]); const exceptions=ref([{code:'EX-20260820-01',point:'消防栓-3栋',description:'压力表读数异常',status:'待处理'}])
+const points=ref([])
+const tasks=ref([])
+const plans=ref([]); const templates=ref([]); const records=ref([]); const exceptions=ref([])
 const filteredPoints=computed(()=>points.value.filter(p=>!pointKeyword.value || `${p.code}${p.name}`.includes(pointKeyword.value)))
 const taskTag=s=>s==='已完成'?'success':s==='漏检'?'danger':s==='执行中'?'warning':'info'
-const loadTasks=()=>{ if(taskStatus.value) tasks.value=tasks.value.filter(t=>t.status===taskStatus.value); }
+const loadTasks=async()=>{ try { const res=await request.get('/inspection/tasks/admin'); const raw=res.data || []; tasks.value=raw.map(t=>({ ...t, name:t.taskName, point:t.pointId, assignee:t.assigneeUserId, deadline:t.deadlineAt, status:t.status })) } catch { tasks.value=[] } }
 const openPointDialog=()=>{pointForm.value={code:'',name:'',type:'',area:'',floor:''};pointVisible.value=true}; const editPoint=p=>{pointForm.value={...p};pointVisible.value=true}
 const savePoint=()=>{if(!pointForm.value.name)return ElMessage.warning('请填写点位名称'); if(!pointForm.value.code)pointForm.value.code=`P-${Date.now()}`; const i=points.value.findIndex(p=>p.code===pointForm.value.code); i>-1?points.value.splice(i,1,{...pointForm.value}):points.value.push({...pointForm.value,enabled:true});pointVisible.value=false;ElMessage.success('点位已保存')}
 const togglePoint=p=>{p.enabled=!p.enabled}; const batchQr=()=>ElMessage.info('二维码批量生成入口已准备，可接入打印服务'); const viewTask=t=>ElMessage.info(`任务：${t.name}`)
-const openAssign=async t=>{assignTask.value=t;assignName.value=t.assignee||'';try{const r=await request.get('/employee/selectAll');workers.value=r.data||[]}catch{workers.value=[]}assignVisible.value=true}; const saveAssign=()=>{if(!assignName.value)return ElMessage.warning('请选择责任人');assignTask.value.assignee=assignName.value;assignTask.value.status='待处理';assignVisible.value=false;ElMessage.success('任务已指派')}
-const createPlan=()=>ElMessage.info('计划创建入口已准备'); const editTemplate=t=>{activeTemplate.value=t;templateVisible.value=true}; const closeException=e=>{e.status='已关闭';ElMessage.success('异常已关闭')}
+const openAssign=async t=>{assignTask.value=t;assignName.value=t.assignee||'';try{const r=await request.get('/employee/selectAll');workers.value=r.data||[]}catch{workers.value=[]}assignVisible.value=true}; const saveAssign=()=>{if(!assignName.value)return ElMessage.warning('请选择责任人');ElMessage.info('巡检转派请在员工端或任务详情中操作');assignVisible.value=false}
+const createPlan=()=>ElMessage.info('当前暂无计划接口'); const editTemplate=t=>{activeTemplate.value=t;templateVisible.value=true}; const closeException=e=>ElMessage.info('异常工单请在统一工单中处理')
+onMounted(loadTasks)
 </script>
 <style scoped>
 .inspection-page{padding:4px}.page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.page-heading h2{margin:0;color:#172033;font-size:22px}.page-heading p{margin:6px 0 0;color:#8290a5;font-size:13px}.inspection-tabs{background:#fff;border:1px solid #e7edf5;border-radius:12px;padding:0 20px 20px}.toolbar{display:flex;gap:10px;align-items:center;margin:16px 0}.option-tag{margin-right:6px}
