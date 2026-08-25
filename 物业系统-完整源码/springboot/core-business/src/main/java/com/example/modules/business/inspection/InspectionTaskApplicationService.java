@@ -16,11 +16,14 @@ import java.util.List;
 public class InspectionTaskApplicationService {
     private final InspectionTaskMapper mapper;
     private final InspectionSubmissionService submissionService;
+    private final InspectionExceptionWorkOrderService exceptionWorkOrderService;
 
     public InspectionTaskApplicationService(InspectionTaskMapper mapper,
-                                             InspectionSubmissionService submissionService) {
+                                             InspectionSubmissionService submissionService,
+                                             InspectionExceptionWorkOrderService exceptionWorkOrderService) {
         this.mapper = mapper;
         this.submissionService = submissionService;
+        this.exceptionWorkOrderService = exceptionWorkOrderService;
     }
 
     @Transactional
@@ -47,6 +50,8 @@ public class InspectionTaskApplicationService {
                 }
                 result.setSubmissionId(submission.getSubmissionId());
                 if (mapper.insertItemResult(result) != 1) throw new CustomException("500", "检查项结果保存失败");
+                exceptionWorkOrderService.create(result, task.getTaskId(), operatorId,
+                        task.getTaskName(), submittedAt);
             }
         }
         task.setCurrentSubmissionId(submission.getSubmissionId()); task.setStatus(taskStatus);

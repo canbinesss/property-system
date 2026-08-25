@@ -21,7 +21,7 @@ class InspectionTaskApplicationServiceTest {
         when(mapper.selectById(1L)).thenReturn(task);
         when(mapper.insertSubmission(any())).thenAnswer(inv -> { ((InspectionTaskSubmission) inv.getArgument(0)).setSubmissionId(9L); return 1; });
         when(mapper.updateCurrentSubmission(any())).thenReturn(1);
-        InspectionTaskSubmission result = new InspectionTaskApplicationService(mapper, new InspectionSubmissionService())
+        InspectionTaskSubmission result = new InspectionTaskApplicationService(mapper, new InspectionSubmissionService(), mock(InspectionExceptionWorkOrderService.class))
                 .submit(1L, 7L, LocalDateTime.of(2026, 8, 25, 9, 0), 1, null, List.of("NORMAL"));
         assertEquals(9L, result.getSubmissionId());
         assertEquals(InspectionTaskRules.COMPLETED, result.getTaskStatus());
@@ -38,7 +38,7 @@ class InspectionTaskApplicationServiceTest {
         when(mapper.insertItemResult(any())).thenReturn(1);
         when(mapper.updateCurrentSubmission(any())).thenReturn(1);
         InspectionTaskItemResult item = new InspectionTaskItemResult(); item.setTaskItemId(11L); item.setResultCode("FAIL");
-        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService()).submit(1L, 7L,
+        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService(), mock(InspectionExceptionWorkOrderService.class)).submit(1L, 7L,
                 LocalDateTime.of(2026, 8, 25, 9, 0), 1, null, List.of("FAIL"), List.of(item));
         assertEquals(9L, item.getSubmissionId());
         verify(mapper).insertItemResult(item);
@@ -53,7 +53,7 @@ class InspectionTaskApplicationServiceTest {
         when(mapper.selectById(1L)).thenReturn(task);
         when(mapper.withdrawSubmission(9L)).thenReturn(1);
         when(mapper.updateCurrentSubmission(task)).thenReturn(1);
-        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService())
+        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService(), mock(InspectionExceptionWorkOrderService.class))
                 .withdraw(1L, 7L, LocalDateTime.of(2026, 8, 25, 10, 0));
         assertEquals(InspectionTaskRules.NOT_STARTED, task.getStatus());
         verify(mapper).withdrawSubmission(9L);
@@ -65,7 +65,7 @@ class InspectionTaskApplicationServiceTest {
         InspectionTask task = new InspectionTask(); task.setTaskId(1L); task.setAssigneeUserId(7L); task.setVersion(0L);
         when(mapper.selectById(1L)).thenReturn(task); when(mapper.updateAssignee(task)).thenReturn(1);
         when(mapper.insertAssignmentHistory(any())).thenReturn(1);
-        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService())
+        new InspectionTaskApplicationService(mapper, new InspectionSubmissionService(), mock(InspectionExceptionWorkOrderService.class))
                 .transfer(1L, 8L, 9L, "MANAGER", "轮班", LocalDateTime.of(2026, 8, 25, 10, 0));
         assertEquals(8L, task.getAssigneeUserId());
         verify(mapper).insertAssignmentHistory(any());
