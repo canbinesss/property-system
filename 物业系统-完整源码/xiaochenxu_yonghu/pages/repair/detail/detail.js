@@ -86,33 +86,12 @@ Page({
   loadDetail(id) {
     wx.showLoading({ title: '加载中' })
     app.request({
-      url: `/repair/detail/${id}`,
+      url: `/work-orders/${id}`,
       method: 'GET'
     }).then(res => {
       wx.hideLoading()
-      if (res.code === '200') {
+      if (res && (res.code === '200' || res.code === 200)) {
         const order = { ...res.data }
-        if (Array.isArray(order.files)) {
-          order.files = order.files.map(f => ({
-            ...f,
-            fileUrl: app.withAuthUrl(f.fileUrl)
-          }))
-        }
-        const ownerId = order.userId == null ? null : String(order.userId)
-        const workerId = order.assignedWorker == null ? null : String(order.assignedWorker)
-        const uploaderId = file => {
-          const value = file.userID ?? file.userId ?? file.user_id
-          return value == null || value === '' ? null : String(value)
-        }
-        const files = order.files || []
-        order.userFiles = files.filter(file => {
-          const id = uploaderId(file)
-          return id == null || id === ownerId
-        })
-        order.maintenanceFiles = files.filter(file => {
-          const id = uploaderId(file)
-          return id != null && workerId && id === workerId && id !== ownerId
-        })
         this.setData({ order })
       } else {
         wx.showToast({ title: '加载失败', icon: 'none' })

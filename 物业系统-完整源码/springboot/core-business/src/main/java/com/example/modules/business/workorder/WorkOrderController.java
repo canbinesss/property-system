@@ -3,11 +3,34 @@ package com.example.modules.business.workorder;
 import com.example.common.Result;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/work-orders")
 public class WorkOrderController {
     private final UnifiedWorkOrderService service;
-    public WorkOrderController(UnifiedWorkOrderService service) { this.service = service; }
+    private final WorkOrderQueryMapper queryMapper;
+    public WorkOrderController(UnifiedWorkOrderService service, WorkOrderQueryMapper queryMapper) {
+        this.service = service; this.queryMapper = queryMapper;
+    }
+
+    @GetMapping("/mine")
+    public Result mine(@RequestHeader("X-User-Id") Long userId,
+                       @RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size) {
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        List<Map<String, Object>> list = queryMapper.findMine(userId, (safePage - 1) * safeSize, safeSize);
+        return Result.success(list);
+    }
+
+    @GetMapping("/{id}")
+    public Result detail(@PathVariable Long id, @RequestHeader("X-User-Id") Long userId) {
+        Map<String, Object> detail = queryMapper.findMineById(id, userId);
+        if (detail == null) return Result.error("404", "工单不存在");
+        return Result.success(detail);
+    }
     @PostMapping("/repair")
     public Result createRepair(@RequestHeader("X-User-Id") Long reporterId, @RequestBody RepairRequest request) {
         return Result.success(service.createRepair(reporterId, request.title(), request.summary(), request.priority(),

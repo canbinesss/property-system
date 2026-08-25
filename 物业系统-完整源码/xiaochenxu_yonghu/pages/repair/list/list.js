@@ -48,16 +48,11 @@ Page({
     this.setData({ loading: true })
 
     app.request({
-      url: '/repair/myRepair',
-      data: {
-        userId: user.userId,
-        phone: user.phone || '',
-        page: this.data.page,
-        size: this.data.size
-      }
+      url: `/work-orders/mine?page=${this.data.page}&size=${this.data.size}`,
+      method: 'GET'
     }).then(res => {
-      if (res.code === '200') {
-        const newList = res.data.list || []
+      if (res && (res.code === '200' || res.code === 200)) {
+        const newList = Array.isArray(res.data) ? res.data : []
         this.setData({
           list: this.data.page === 1 ? newList : this.data.list.concat(newList),
           hasMore: newList.length === this.data.size,

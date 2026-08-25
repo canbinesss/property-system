@@ -1,0 +1,31 @@
+package com.example.modules.business.workorder;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+import java.util.Map;
+
+@Mapper
+public interface WorkOrderQueryMapper {
+    @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
+            "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
+            "r.category_id as categoryId, r.location, r.contact_phone as contactPhone, " +
+            "w.created_at as createdAt, w.updated_at as updatedAt " +
+            "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 " +
+            "where w.reporter_user_id = #{userId} and w.deleted = 0 " +
+            "order by w.created_at desc limit #{offset}, #{limit}")
+    List<Map<String, Object>> findMine(@Param("userId") Long userId, @Param("offset") int offset,
+                                       @Param("limit") int limit);
+
+    @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
+            "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
+            "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +
+            "r.fault_description as faultDescription, r.location, r.contact_phone as contactPhone, " +
+            "r.is_urgent as urgent, r.evaluation_score as evaluationScore, r.evaluation_content as evaluationContent, " +
+            "w.created_at as createdAt, w.updated_at as updatedAt " +
+            "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 " +
+            "where w.work_order_id = #{id} and w.reporter_user_id = #{userId} and w.deleted = 0")
+    Map<String, Object> findMineById(@Param("id") Long id, @Param("userId") Long userId);
+}
