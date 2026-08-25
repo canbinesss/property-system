@@ -2,6 +2,7 @@ package com.example.modules.business.inspection;
 
 import com.example.entity.inspection.InspectionTask;
 import com.example.entity.inspection.InspectionTaskSubmission;
+import com.example.entity.inspection.InspectionTaskItemResult;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
@@ -20,6 +21,16 @@ public interface InspectionTaskMapper {
             """)
     @Options(useGeneratedKeys = true, keyProperty = "submissionId", keyColumn = "submission_id")
     int insertSubmission(InspectionTaskSubmission submission);
+
+    @Insert("""
+            insert into inspection_task_item_result
+            (submission_id, task_item_id, result_code, abnormal_description, severity,
+             temporary_measure, responsible_department, deadline_at)
+            values (#{submissionId}, #{taskItemId}, #{resultCode}, #{abnormalDescription}, #{severity},
+                    #{temporaryMeasure}, #{responsibleDepartment}, #{deadlineAt})
+            """)
+    @Options(useGeneratedKeys = true, keyProperty = "resultId", keyColumn = "result_id")
+    int insertItemResult(InspectionTaskItemResult result);
 
     @Update("update inspection_task set current_submission_id = #{submissionId}, status = #{taskStatus}, version = version + 1 where task_id = #{taskId} and version = #{version} and deleted = 0")
     int updateCurrentSubmission(InspectionTask task);
