@@ -32,7 +32,7 @@ public final class WorkOrderStatusMachine {
         if (CLOSED.equals(current) || CANCELLED.equals(current)) return false;
 
         if (PENDING_ASSIGNMENT.equals(current) && ASSIGNED.equals(target)) {
-            return ROLE_MANAGER.equals(actorRole);
+            return isManager(actorRole);
         }
         if (ASSIGNED.equals(current) && ACCEPTED.equals(target)) {
             return ROLE_WORKER.equals(actorRole);
@@ -44,10 +44,10 @@ public final class WorkOrderStatusMachine {
             return ROLE_WORKER.equals(actorRole);
         }
         if (PENDING_REVIEW.equals(current) && CLOSED.equals(target)) {
-            return ROLE_MANAGER.equals(actorRole);
+            return isManager(actorRole);
         }
         if (PENDING_REVIEW.equals(current) && REJECTED.equals(target)) {
-            return ROLE_MANAGER.equals(actorRole);
+            return isManager(actorRole);
         }
         if (REJECTED.equals(current) && PROCESSING.equals(target)) {
             return ROLE_WORKER.equals(actorRole);
@@ -68,5 +68,10 @@ public final class WorkOrderStatusMachine {
 
     public static Set<String> terminalStates() {
         return Set.of(CLOSED, CANCELLED);
+    }
+
+    private static boolean isManager(String role) {
+        return ROLE_MANAGER.equals(role) || "ADMIN".equals(role) || "SUPER_ADMIN".equals(role)
+                || "OPERATOR".equals(role) || "PROPERTY_MANAGER".equals(role) || "ENGINEERING_MANAGER".equals(role);
     }
 }

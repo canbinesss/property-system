@@ -2,6 +2,8 @@ package com.example.modules.business.workorder;
 
 import com.example.entity.workorder.WorkOrder;
 import com.example.entity.workorder.WorkOrderRepair;
+import com.example.entity.workorder.WorkOrderReview;
+import com.example.entity.workorder.WorkOrderAssignmentHistory;
 import com.example.entity.workorder.WorkOrderStatusHistory;
 import com.example.exception.CustomException;
 import org.springframework.stereotype.Service;
@@ -53,4 +55,39 @@ public class UnifiedWorkOrderService {
         history.setOperatedBy(operatorId); history.setOperatedAt(LocalDateTime.now()); history.setComment(comment);
         if (historyMapper.insertHistory(history) != 1) throw new CustomException("500", "工单状态历史保存失败");
     }
+
+    @Transactional
+    public void assign(Long workOrderId, Long assigneeId, Long operatorId, String role, String reason) {
+        requireManager(role); if (assigneeId == null) throw new CustomException("400", "维修人员不能为空");
+        WorkOrder order = mapper.selectById(workOrderId); if (order == null) throw new CustomException("404", "工单不存在");
+        if (!WorkOrderStatusMachine.PENDING_ASSIGNMENT.equals(order.getStatus())) throw new CustomException("400", "当前状态不可派单");
+        if (mapper.assign(workOrderId, assigneeId, order.getVersion()) != 1) throw new CustomException("409", "工单已被更新");
+        recordAssignment(order, assigneeId, operatorId, reason);
+    }
+
+    @Transactional
+    public void reassign(Long workOrderId, Long assigneeId, Long operatorId, String role, String reason) {
+        requireManager(role); if (assigneeId == null) throw new CustomException("400", "维修人员不能为空");
+        WorkOrder order = mapper.selectById(workOrderId); if (order == null) throw new CustomException("404", "工单不存在");
+        if (WorkOrderStatusMachine.CLOSED.equals(order.getStatus()) || WorkOrderStatusMachine.CANCELLED.equals(order.getStatus())) throw new CustomException("400", "终态工单不可转派");
+        if (mapper.reassign(workOrderId, assigneeId, order.getVersion()) != 1) throw new CustomException("409", "工单已被更新");
+        recordAssignment(order, assigneeId, operatorId, reason);
+    }
+
+    @Transactional
+    public void review(Long workOrderId, Long reviewerId, String result, String comment, String role) {
+        requireManager(role); if (!"APPROVED".equals(result) && !"REJECTED".equals(result)) throw new CustomException("400", "复核结果不合法");
+        WorkOrder order = mapper.selectById(workOrderId); if (order == null) throw new CustomException("404", "工单不存在");
+        String target = "APPROVED".equals(result) ? WorkOrderStatusMachine.CLOSED : WorkOrderStatusMachine.REJECTED;
+        transition(workOrderId, target, reviewerId, role, false, comment);
+        WorkOrderReview review = new WorkOrderReview(); review.setWorkOrderId(workOrderId); review.setReviewerUserId(reviewerId); review.setResult(result); review.setComment(comment); review.setReviewedAt(LocalDateTime.now());
+        if (mapper.insertReview(review) != 1) throw new CustomException("500", "复核记录保存失败");
+    }
+
+    private void recordAssignment(WorkOrder order, Long assigneeId, Long operatorId, String reason) {
+        WorkOrderAssignmentHistory history = new WorkOrderAssignmentHistory(); history.setWorkOrderId(order.getWorkOrderId()); history.setOldAssigneeUserId(order.getCurrentAssigneeUserId()); history.setNewAssigneeUserId(assigneeId); history.setOperatedBy(operatorId); history.setReason(reason); history.setOperatedAt(LocalDateTime.now());
+        if (mapper.insertAssignmentHistory(history) != 1) throw new CustomException("500", "派单记录保存失败");
+    }
+
+    private void requireManager(String role) { if (role == null || !(role.equals("ADMIN") || role.equals("SUPER_ADMIN") || role.equals("OPERATOR") || role.equals("PROPERTY_MANAGER") || role.equals("ENGINEERING_MANAGER") || role.equals(WorkOrderStatusMachine.ROLE_MANAGER))) throw new CustomException("403", "无权管理工单"); }
 }

@@ -53,7 +53,15 @@ public class WorkOrderController {
         service.transition(id, request.targetStatus(), operatorId, role, request.actorIsReporter(), request.comment());
         return Result.success();
     }
+    @PostMapping("/{id}/assign")
+    public Result assign(@PathVariable Long id, @RequestHeader("X-User-Id") Long operatorId, @RequestHeader("X-Role") String role, @RequestBody AssignmentRequest request) { service.assign(id, request.assigneeUserId(), operatorId, role, request.reason()); return Result.success(); }
+    @PostMapping("/{id}/reassign")
+    public Result reassign(@PathVariable Long id, @RequestHeader("X-User-Id") Long operatorId, @RequestHeader("X-Role") String role, @RequestBody AssignmentRequest request) { service.reassign(id, request.assigneeUserId(), operatorId, role, request.reason()); return Result.success(); }
+    @PostMapping("/{id}/review")
+    public Result review(@PathVariable Long id, @RequestHeader("X-User-Id") Long reviewerId, @RequestHeader("X-Role") String role, @RequestBody ReviewRequest request) { service.review(id, reviewerId, request.result(), request.comment(), role); return Result.success(); }
     public record RepairRequest(String title, String summary, String priority, Long categoryId,
                                 String faultDescription, String location, String contactPhone) {}
     public record TransitionRequest(String targetStatus, boolean actorIsReporter, String comment) {}
+    public record AssignmentRequest(Long assigneeUserId, String reason) {}
+    public record ReviewRequest(String result, String comment) {}
 }
