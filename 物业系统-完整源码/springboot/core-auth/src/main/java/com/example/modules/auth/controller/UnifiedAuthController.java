@@ -4,6 +4,7 @@ import com.example.common.Result;
 import com.example.exception.CustomException;
 import com.example.modules.auth.service.UnifiedIdentityService;
 import com.example.modules.auth.service.UnifiedLoginService;
+import com.example.modules.auth.service.UnifiedBindingService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,10 +14,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth/unified")
 public class UnifiedAuthController {
     private final UnifiedLoginService loginService;
+    private final UnifiedBindingService bindingService;
 
-    public UnifiedAuthController(UnifiedLoginService loginService) {
-        this.loginService = loginService;
+    public UnifiedAuthController(UnifiedLoginService loginService, UnifiedBindingService bindingService) {
+        this.loginService = loginService; this.bindingService = bindingService;
     }
+
+    @PostMapping("/bind/send-code")
+    public Result sendBindCode(@RequestBody PhoneRequest request) { return Result.success(bindingService.sendCode(request.phone())); }
+
+    @PostMapping("/bind")
+    public Result bind(@RequestBody BindRequest request) { return Result.success(bindingService.bind(request.openid(), request.phone(), request.nickname(), request.code())); }
 
     @PostMapping("/login")
     public Result login(@RequestBody LoginRequest request) {
@@ -36,4 +44,6 @@ public class UnifiedAuthController {
 
     public record LoginRequest(String usernameOrPhone, String password, String clientType,
                                String deviceSessionId) {}
+    public record PhoneRequest(String phone) {}
+    public record BindRequest(String openid, String phone, String nickname, String code) {}
 }

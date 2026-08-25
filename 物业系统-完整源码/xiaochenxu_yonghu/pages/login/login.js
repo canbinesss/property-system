@@ -81,11 +81,12 @@ Page({
     }
     wx.showLoading({ title: '登录中...' })
     app.request({
-      url: '/LoginRegister/userLogin',
+      url: '/auth/unified/login',
       method: 'POST',
       data: {
-        username: this.data.username,
-        password: this.data.password
+        usernameOrPhone: this.data.username,
+        password: this.data.password,
+        clientType: 'USER_MINI_PROGRAM'
       }
     }).then(res => {
       wx.hideLoading()
@@ -125,7 +126,8 @@ Page({
 
   afterLogin(res) {
     if (res.code === '200') {
-      app.setToken(res.data.token)
+      const tokens = res.data.tokens || {}
+      app.setToken(tokens.accessToken || res.data.token)
       wx.setStorageSync('user', res.data)
       wx.showToast({ title: '登录成功' })
       setTimeout(() => {

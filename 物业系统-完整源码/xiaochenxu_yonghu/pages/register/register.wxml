@@ -30,6 +30,11 @@
         <text class="label">手机号</text>
         <input class="input" type="number" maxlength="11" placeholder="联系手机号" placeholder-class="placeholder" model:value="{{phone}}" />
       </view>
+      <view wx:if="{{openid}}" class="input-item no-border">
+        <text class="label">验证码</text>
+        <input class="input" type="number" maxlength="6" placeholder="短信验证码" model:value="{{smsCode}}" />
+        <button class="code-btn" bindtap="sendBindCode" disabled="{{bindCodeCountdown > 0}}">{{bindCodeCountdown > 0 ? bindCodeCountdown + '秒' : '获取验证码'}}</button>
+      </view>
     </view>
 
     <!-- 房产信息 -->

@@ -4,6 +4,7 @@ import com.example.entity.User;
 import com.example.exception.GlobalExceptionHandler;
 import com.example.modules.auth.service.LoginRegisterService;
 import com.example.modules.auth.service.UnifiedLoginService;
+import com.example.modules.auth.service.UnifiedBindingService;
 import com.example.entity.SessionTokens;
 import com.example.entity.system.SysRole;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,9 @@ class UserAdminControllerTest {
 
     @MockBean
     private UnifiedLoginService unifiedLoginService;
+
+    @MockBean
+    private UnifiedBindingService unifiedBindingService;
 
     @MockBean
     private RedisTemplate<String, Object> redisTemplate;

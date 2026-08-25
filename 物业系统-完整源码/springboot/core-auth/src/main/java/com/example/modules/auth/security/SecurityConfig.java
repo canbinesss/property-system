@@ -60,6 +60,7 @@ public class SecurityConfig {
                                 "/LoginRegister/sendSmsCode",
                                 "/LoginRegister/smsLogin",
                                 "/auth/unified/login",
+                                "/auth/unified/bind/**",
                                 "/repair/categories"
                         ).permitAll()
                         // 附件可公开读取；上传接口必须登录。

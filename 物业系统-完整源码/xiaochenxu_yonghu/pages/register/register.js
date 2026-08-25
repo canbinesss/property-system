@@ -6,6 +6,8 @@ Page({
     confirmPassword: '',
     nickname: '',
     phone: '',
+    smsCode: '',
+    bindCodeCountdown: 0,
     buildingNo: '',
     unitNo: '',
     roomNo: '',
@@ -23,9 +25,28 @@ Page({
     }
   },
 
+  sendBindCode() {
+    if (!/^1\d{10}$/.test(this.data.phone)) { wx.showToast({ title: '请输入正确的手机号', icon: 'none' }); return }
+    app.request({ url: '/auth/unified/bind/send-code', method: 'POST', data: { phone: this.data.phone } }).then(res => {
+      if (res.code === '200') { wx.showModal({ title: '验证码已发送', content: '演示环境验证码为：' + res.data, showCancel: false }); this.setData({ bindCodeCountdown: 60 }); const timer = setInterval(() => { const n = this.data.bindCodeCountdown - 1; if (n <= 0) clearInterval(timer); this.setData({ bindCodeCountdown: Math.max(n, 0) }) }, 1000) }
+      else wx.showToast({ title: res.msg || '发送失败', icon: 'none' })
+    })
+  },
+
   handleRegister() {
     // 校验必填
     const { password, confirmPassword, nickname, phone, buildingNo, unitNo, roomNo, area, openid } = this.data
+    if (openid) {
+      if (!nickname || !phone) { wx.showToast({ title: '请填写姓名和手机号', icon: 'none' }); return }
+      if (!/^1\d{10}$/.test(phone)) { wx.showToast({ title: '手机号格式不正确', icon: 'none' }); return }
+      wx.showLoading({ title: '绑定中...' })
+      app.request({ url: '/auth/unified/bind', method: 'POST', data: { openid, phone, nickname, code: this.data.smsCode || '' } }).then(res => {
+        wx.hideLoading()
+        if (res.code === '200') { app.setToken(res.data.tokens.accessToken); wx.setStorageSync('user', res.data); wx.reLaunch({ url: '/pages/index/index' }) }
+        else wx.showToast({ title: res.msg || '绑定失败', icon: 'none' })
+      }).catch(() => { wx.hideLoading(); wx.showToast({ title: '绑定请求失败', icon: 'none' }) })
+      return
+    }
     if (!password || !confirmPassword || !nickname || !phone || !buildingNo || !unitNo || !roomNo || !area) {
       wx.showToast({ title: '请填写完整必填信息', icon: 'none' })
       return
