@@ -15,6 +15,8 @@ Page({
     }
   },
 
+  goBack() { wx.navigateBack() },
+
   setRating(e) {
     this.setData({ rating: e.currentTarget.dataset.score })
   },
