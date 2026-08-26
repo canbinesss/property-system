@@ -19,6 +19,7 @@ Page({
 
   goBack() { wx.navigateBack() },
   retry() { const pages = getCurrentPages(); const current = pages[pages.length - 1]; const id = current && current.options && current.options.id; if (id) this.loadDetail(id) },
+  callProperty() { wx.makePhoneCall({ phoneNumber: '06321234567' }) },
 
   setRating(e) {
     this.setData({ rating: e.currentTarget.dataset.score })
