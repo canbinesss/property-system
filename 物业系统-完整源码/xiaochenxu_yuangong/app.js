@@ -5,7 +5,9 @@ App({
     // 本地 Docker 后端；真机调试时请替换为可访问的 HTTPS API 域名
     baseUrl: API_BASE_URL,
     token: '',
-    employee: null
+    employee: null,
+    pendingRequests: {},
+    redirecting: false
   },
 
   onLaunch() {
@@ -69,20 +71,29 @@ App({
       reqData = Object.assign({}, data)
     }
 
-    return new Promise(function(resolve, reject) {
+    var app = this
+    var requestKey = method + ' ' + reqUrl + (reqData ? ' ' + JSON.stringify(reqData) : '')
+    if (app.globalData.pendingRequests[requestKey]) return app.globalData.pendingRequests[requestKey]
+    var requestPromise = new Promise(function(resolve, reject) {
       wx.request({
         url: reqUrl,
         method: method,
         data: reqData,
         header: reqHeader,
-        timeout: 30000,
+        timeout: 10000,
         success: function(res) {
-          if (res.statusCode === 401) wx.redirectTo({ url: '/pages/login/login' })
+          if (res.statusCode === 401 && !app.globalData.redirecting) {
+            app.globalData.redirecting = true
+            wx.redirectTo({ url: '/pages/login/login', complete: function() { app.globalData.redirecting = false } })
+          }
           else if (res.statusCode === 403) wx.showToast({ title: '无权限或会话失效', icon: 'none' })
           resolve(res.data)
         },
         fail: reject
       })
     })
+    app.globalData.pendingRequests[requestKey] = requestPromise
+    requestPromise.then(function() { delete app.globalData.pendingRequests[requestKey] }, function() { delete app.globalData.pendingRequests[requestKey] })
+    return requestPromise
   }
 })

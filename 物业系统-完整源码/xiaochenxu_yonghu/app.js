@@ -5,7 +5,9 @@ App({
     // 本地 Docker 后端；真机调试时请替换为可访问的 HTTPS API 域名
     baseUrl: API_BASE_URL,
     token: '',
-    scanHandled: false
+    scanHandled: false,
+    pendingRequests: {},
+    redirecting: false
   },
 
   onLaunch(options) {
@@ -79,19 +81,24 @@ App({
     }
 
     var app = this
-    return new Promise(function(resolve, reject) {
+    var requestKey = method + ' ' + reqUrl + (reqData ? ' ' + JSON.stringify(reqData) : '')
+    if (app.globalData.pendingRequests[requestKey]) return app.globalData.pendingRequests[requestKey]
+    var requestPromise = new Promise(function(resolve, reject) {
       wx.request({
         url: reqUrl,
         method: method,
         data: reqData,
         header: reqHeader,
-        timeout: 30000,
+        timeout: 10000,
         success: function(res) {
           if (res.statusCode === 401) {
             wx.removeStorageSync('token')
             wx.removeStorageSync('user')
             app.globalData.token = ''
-            wx.redirectTo({ url: '/pages/login/login' })
+            if (!app.globalData.redirecting) {
+              app.globalData.redirecting = true
+              wx.redirectTo({ url: '/pages/login/login', complete: function() { app.globalData.redirecting = false } })
+            }
           } else if (res.statusCode === 403) {
             wx.showToast({ title: '无权限访问该功能', icon: 'none' })
           }
@@ -103,5 +110,8 @@ App({
         fail: reject
       })
     })
+    app.globalData.pendingRequests[requestKey] = requestPromise
+    requestPromise.then(function() { delete app.globalData.pendingRequests[requestKey] }, function() { delete app.globalData.pendingRequests[requestKey] })
+    return requestPromise
   }
 })
