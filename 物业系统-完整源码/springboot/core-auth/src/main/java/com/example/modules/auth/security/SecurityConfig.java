@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${cors.allowed-origins:http://localhost,http://localhost:5173}")
+    @Value("${cors.allowed-origins:http://localhost,http://localhost:5173,https://servicewechat.com,https://*.servicewechat.com}")
     private String allowedOrigins;
 
     @Bean
@@ -136,9 +136,9 @@ public class SecurityConfig {
         if (origins.isEmpty()) {
             throw new IllegalStateException("cors.allowed-origins must contain at least one origin");
         }
-        config.setAllowedOrigins(origins);
+        config.setAllowedOriginPatterns(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Accept", "Authorization", "Content-Type", "X-Requested-With"));
+        config.setAllowedHeaders(List.of("Accept", "Authorization", "Content-Type", "X-Requested-With", "X-User-Id", "X-Role"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 

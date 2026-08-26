@@ -113,7 +113,7 @@ services:
       FILE_UPLOAD_PATH: /app/files
       FILE_ACCESS_URL: http://localhost:8080/files/download
       JWT_SECRET: ${JWT_SECRET:-property-system-jwt-secret-key-2024}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173,https://servicewechat.com,https://*.servicewechat.com}
       WECHAT_APPID: ${WECHAT_APPID:-wx0000000000000000}
       WECHAT_SECRET: ${WECHAT_SECRET:-00000000000000000000000000000000}
     depends_on:
