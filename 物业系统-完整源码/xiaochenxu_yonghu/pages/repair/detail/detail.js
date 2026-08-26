@@ -25,7 +25,7 @@ Page({
 
   previewImage(e) {
     const current = e.currentTarget.dataset.src
-    const urls = (this.data.order.files || [])
+    const urls = (this.data.order.userFiles || [])
       .filter(f => f.fileType !== 'video')
       .map(f => f.fileUrl)
     wx.previewImage({
