@@ -180,7 +180,7 @@ Page({
       const storedUser = wx.getStorageSync('user') || {}
       const token = app.globalData.token || wx.getStorageSync('token') || storedUser.token || ''
       const authHeader = token ? (token.startsWith('Bearer ') ? token : `Bearer ${token}`) : ''
-      const headers = { Authorization: authHeader }
+      const headers = { Authorization: authHeader, 'X-User-Id': String(storedUser.userId || '') }
       wx.uploadFile({
         url: `${baseUrl}/files/upload`,
         filePath: file.path,

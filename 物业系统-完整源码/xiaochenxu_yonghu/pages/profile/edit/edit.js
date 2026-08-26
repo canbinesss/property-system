@@ -39,7 +39,7 @@ Page({
           url: app.globalData.baseUrl + '/files/upload', // Assuming endpoint
           filePath: tempFilePath,
           name: 'file',
-          header: { 'Authorization': app.getBearerToken() },
+          header: { 'Authorization': app.getBearerToken(), 'X-User-Id': String((wx.getStorageSync('user') || {}).userId || '') },
           formData: { folder: 'avatar' },
           success: (uploadRes) => {
             const data = JSON.parse(uploadRes.data)

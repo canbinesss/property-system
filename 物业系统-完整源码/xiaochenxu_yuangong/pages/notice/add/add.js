@@ -45,7 +45,7 @@ Page({
         url: `${baseUrl}/files/upload`,
         filePath,
         name: 'file',
-        header: token ? { Authorization: 'Bearer ' + token } : {},
+        header: token ? { Authorization: 'Bearer ' + token, 'X-User-Id': String((wx.getStorageSync('employee') || {}).userId || '') } : {},
         formData: { folder: 'notice' },
         success: (res) => {
           try {

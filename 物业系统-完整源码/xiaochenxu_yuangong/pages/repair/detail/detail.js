@@ -169,7 +169,7 @@ Page({
           url: `${baseUrl}/files/upload`,
           name: 'file',
           filePath,
-          header: token ? { Authorization: 'Bearer ' + token } : {},
+          header: token ? { Authorization: 'Bearer ' + token, 'X-User-Id': String((wx.getStorageSync('employee') || {}).userId || '') } : {},
           formData: { folder: 'repair' },
           success: (res) => {
             try {

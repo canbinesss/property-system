@@ -69,7 +69,8 @@ Page({
         employeeId: employee.employeeId
       },
       header: {
-        'Authorization': token ? 'Bearer ' + token : ''
+        'Authorization': token ? 'Bearer ' + token : '',
+        'X-User-Id': String(employee.userId || employee.employeeId || '')
       },
       success(res) {
         wx.hideLoading()
