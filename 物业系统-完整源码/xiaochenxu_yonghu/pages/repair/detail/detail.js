@@ -97,6 +97,7 @@ Page({
       wx.hideLoading()
       if (res && (res.code === '200' || res.code === 200)) {
         const raw = res.data || {}
+        const statusText = { PENDING_ASSIGNMENT: '待处理', ASSIGNED: '待接单', IN_PROGRESS: '处理中', PENDING_REVIEW: '待验收', COMPLETED: '已完成', CANCELLED: '已取消', REJECTED: '已驳回' }
         const order = { ...raw,
           orderId: raw.orderId || raw.workOrderId,
           orderNo: raw.orderNo || raw.workOrderNo,
@@ -105,7 +106,8 @@ Page({
           evaluation: raw.evaluation || raw.evaluationContent,
           rating: raw.rating || raw.evaluationScore,
           userFiles: Array.isArray(raw.userFiles) ? raw.userFiles : [],
-          maintenanceFiles: Array.isArray(raw.maintenanceFiles) ? raw.maintenanceFiles : []
+          maintenanceFiles: Array.isArray(raw.maintenanceFiles) ? raw.maintenanceFiles : [],
+          status: statusText[raw.status] || raw.status || '待处理'
         }
         this.setData({ order, loading: false, loadError: '' })
       } else {

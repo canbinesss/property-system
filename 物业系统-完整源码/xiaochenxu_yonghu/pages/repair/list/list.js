@@ -53,13 +53,15 @@ Page({
       method: 'GET'
     }).then(res => {
       if (res && (res.code === '200' || res.code === 200)) {
+        const statusText = { PENDING_ASSIGNMENT: '待处理', ASSIGNED: '待接单', IN_PROGRESS: '处理中', PENDING_REVIEW: '待验收', COMPLETED: '已完成', CANCELLED: '已取消', REJECTED: '已驳回' }
         const rawList = Array.isArray(res.data) ? res.data.map(item => ({
           ...item,
           orderId: item.orderId || item.workOrderId,
           orderNo: item.orderNo || item.workOrderNo,
           createdTime: item.createdTime || item.createdAt,
           description: item.description || item.faultDescription || item.summary,
-          categoryName: item.categoryName || item.category || '维修'
+          categoryName: item.categoryName || item.category || '维修',
+          status: statusText[item.status] || item.status || '待处理'
         })) : []
         const statusMap = { pending: ['待处理', '待接单'], processing: ['处理中', '维修中', '已指派'], done: ['已完成'], cancelled: ['已取消', '已撤销'] }
         const newList = this.data.filter === 'all' ? rawList : rawList.filter(item => (statusMap[this.data.filter] || []).includes(item.status))
