@@ -80,6 +80,8 @@ const data = reactive({
 
 const login = () => {
   localStorage.removeItem("code_user");
+  localStorage.removeItem("userInfo");
+  localStorage.removeItem("token");
   formRef.value.validate((valid) => {
     if (valid) {
       loginLoading.value = true;

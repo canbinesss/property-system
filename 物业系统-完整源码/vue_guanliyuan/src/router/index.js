@@ -129,10 +129,12 @@ router.beforeEach((to, from, next) => {
   document.title = to.meta.title ? `${to.meta.title} - 智慧社区` : '智慧社区'
 
   // 获取登录状态（根据你的实际存储方式调整，示例用localStorage）
-  const stored = localStorage.getItem('code_user') || localStorage.getItem('userInfo')
-  const isLoggedIn = !!stored
+  const stored = localStorage.getItem('code_user')
+  let storedUser = {}
+  try { storedUser = JSON.parse(stored || '{}') } catch {}
+  const isLoggedIn = !!(storedUser.token)
   let role = ''
-  try { role = JSON.parse(stored || '{}').role || '' } catch {}
+  role = storedUser.role || ''
 
   // 情况1：需要登录但未登录 → 重定向到登录页，并记录目标路径
   if (to.meta.requiresAuth && !isLoggedIn) {

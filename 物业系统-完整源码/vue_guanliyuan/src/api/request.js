@@ -47,8 +47,12 @@ request.interceptors.response.use(
     }
 
     // 统一处理权限或登录过期（不再强制登出/跳转，避免404等场景误触发）
-    if (res.code === "401") {
+    if (res.code === "401" || response.status === 401) {
+      localStorage.removeItem("code_user");
+      localStorage.removeItem("userInfo");
+      localStorage.removeItem("token");
       ElMessage.error(res.msg || "无效或过期的请求，请检查权限或重新尝试");
+      if (router.currentRoute.value.path !== "/login") router.push("/login");
       return Promise.reject(res);
     }
 
@@ -63,7 +67,13 @@ request.interceptors.response.use(
     const status = error.response?.status;
     if (status === 404) ElMessage.error("请求接口不存在");
     else if (status === 500) ElMessage.error("服务器内部错误");
-    else if (status === 403) ElMessage.error("无权限访问该接口");
+    else if (status === 401) {
+      localStorage.removeItem("code_user");
+      localStorage.removeItem("userInfo");
+      localStorage.removeItem("token");
+      if (router.currentRoute.value.path !== "/login") router.push("/login");
+      ElMessage.error("登录已过期，请重新登录");
+    } else if (status === 403) ElMessage.error("无权限访问该接口");
     else ElMessage.error("网络请求失败，请稍后重试");
 
     return Promise.reject(error);

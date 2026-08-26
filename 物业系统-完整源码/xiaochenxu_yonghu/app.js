@@ -78,6 +78,7 @@ App({
       reqData = data
     }
 
+    var app = this
     return new Promise(function(resolve, reject) {
       wx.request({
         url: reqUrl,
@@ -86,6 +87,14 @@ App({
         header: reqHeader,
         timeout: 30000,
         success: function(res) {
+          if (res.statusCode === 401) {
+            wx.removeStorageSync('token')
+            wx.removeStorageSync('user')
+            app.globalData.token = ''
+            wx.redirectTo({ url: '/pages/login/login' })
+          } else if (res.statusCode === 403) {
+            wx.showToast({ title: '无权限访问该功能', icon: 'none' })
+          }
           if (typeof res.data === 'string') {
             try { res.data = JSON.parse(res.data) } catch (e) {}
           }
