@@ -1,5 +1,5 @@
 {
-  "appid": "wxd4a3d4b4e2ab4b5f",
+  "appid": "wx386d3c583b49a777",
   "compileType": "miniprogram",
   "libVersion": "3.17.1",
   "packOptions": {
@@ -39,5 +39,6 @@
     "tabIndent": "insertSpaces",
     "tabSize": 2
   },
-  "simulatorPluginLibVersion": {}
+  "simulatorPluginLibVersion": {},
+  "isGameTourist": false
 }
