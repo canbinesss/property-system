@@ -6,16 +6,19 @@ Page({
     rating: 5,
     evaluation: '',
     videoPreviewVisible: false,
-    videoPreviewSrc: ''
+    videoPreviewSrc: '',
+    loading: true,
+    loadError: ''
   },
 
   onLoad(options) {
-    if (options.id) {
-      this.loadDetail(options.id)
-    }
+    const id = options && options.id
+    if (id) this.loadDetail(id)
+    else this.setData({ loading: false, loadError: '工单编号缺失' })
   },
 
   goBack() { wx.navigateBack() },
+  retry() { const pages = getCurrentPages(); const current = pages[pages.length - 1]; const id = current && current.options && current.options.id; if (id) this.loadDetail(id) },
 
   setRating(e) {
     this.setData({ rating: e.currentTarget.dataset.score })
@@ -93,14 +96,26 @@ Page({
     }).then(res => {
       wx.hideLoading()
       if (res && (res.code === '200' || res.code === 200)) {
-        const order = { ...res.data }
-        this.setData({ order })
+        const raw = res.data || {}
+        const order = { ...raw,
+          orderId: raw.orderId || raw.workOrderId,
+          orderNo: raw.orderNo || raw.workOrderNo,
+          createdTime: raw.createdTime || raw.createdAt,
+          description: raw.description || raw.faultDescription || raw.summary,
+          evaluation: raw.evaluation || raw.evaluationContent,
+          rating: raw.rating || raw.evaluationScore,
+          userFiles: Array.isArray(raw.userFiles) ? raw.userFiles : [],
+          maintenanceFiles: Array.isArray(raw.maintenanceFiles) ? raw.maintenanceFiles : []
+        }
+        this.setData({ order, loading: false, loadError: '' })
       } else {
-        wx.showToast({ title: '加载失败', icon: 'none' })
+        this.setData({ loading: false, loadError: (res && res.msg) || '工单不存在' })
+        wx.showToast({ title: (res && res.msg) || '加载失败', icon: 'none' })
       }
     }).catch(err => {
       wx.hideLoading()
       console.error(err)
+      this.setData({ loading: false, loadError: '网络异常，请稍后重试' })
     })
   },
 
