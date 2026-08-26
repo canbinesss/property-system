@@ -1,7 +1,9 @@
 Page({
   data: {
     user: null,
-    latestNotice: null,
+    notices: [],
+    noticeTotal: 0,
+    unreadCount: 0,
     defaultAvatar: ''
   },
 
@@ -23,21 +25,29 @@ Page({
       defaultAvatar: app.withAuthUrl(`${app.globalData.baseUrl}/files/download/img.jpg`)
     })
 
-    this.getLatestNotice()
+    this.loadHomeData()
   },
 
-  getLatestNotice() {
+  loadHomeData() {
     const app = getApp()
     app.request({
       url: '/notice/List',
-      data: { page: 1, size: 1 }
+      data: { page: 1, size: 5, status: 1 }
     }).then(res => {
-      if (res.code === '200' && res.data.list && res.data.list.length > 0) {
-        this.setData({ latestNotice: res.data.list[0] })
-      }
+      const page = res && res.data || {}
+      const list = Array.isArray(page.list) ? page.list : []
+      const notices = list.map(item => Object.assign({}, item, {
+        category: item.categoryName || item.category || item.noticeType || '公告',
+        isTop: item.isTop === 1 || item.isTop === true || item.topFlag === 1
+      }))
+      this.setData({ notices, noticeTotal: page.total || notices.length })
     }).catch(err => {
       console.error('获取公告失败', err)
     })
+    app.request({ url: '/notifications/mine?limit=100', method: 'GET' }).then(res => {
+      const list = res && (res.code === '200' || res.code === 200) && Array.isArray(res.data) ? res.data : []
+      this.setData({ unreadCount: list.filter(item => item.readStatus !== 1).length })
+    }).catch(() => {})
   },
 
   navigateTo(e) {
@@ -56,5 +66,9 @@ Page({
 
   goToLogin() {
     wx.reLaunch({ url: '/pages/login/login' })
+  },
+
+  goGuide() {
+    wx.navigateTo({ url: '/pages/guide/index' })
   }
 })
