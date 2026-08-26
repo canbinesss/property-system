@@ -7,6 +7,8 @@ Page({
     locations: ['食堂', '教学楼', '宿舍', '体育馆', '其他'],
     locationIndex: null,
     description: '',
+    detailLocation: '',
+    contactName: '',
     phone: '',
     buildingNo: '',
     unitNo: '',
@@ -20,6 +22,7 @@ Page({
     dateText: '',
     startDate: '', // 可选日期开始
     endDate: '' // 可选日期结束
+    ,confirmType: '', submitting: false, successOrder: ''
   },
 
   onLoad(options) {
@@ -34,6 +37,7 @@ Page({
     const roomNo = user?.roomNo || '101'
     this.setData({
       phone: user?.phone || '',
+      contactName: user?.nickname || user?.name || '',
       buildingNo,
       unitNo,
       roomNo
@@ -235,6 +239,23 @@ Page({
     this.setData({ description: e.detail.value })
   },
 
+  bindDetailInput(e) { this.setData({ detailLocation: e.detail.value }) },
+  bindContactNameInput(e) { this.setData({ contactName: e.detail.value }) },
+  goBack() { wx.navigateBack() },
+  noop() {},
+  closeConfirm() { this.setData({ confirmType: '' }) },
+  cancel() { this.setData({ confirmType: 'cancel' }) },
+  confirmAction() {
+    if (this.data.confirmType === 'cancel') {
+      this.setData({ confirmType: '', files: [], description: '', detailLocation: '', categoryIndex: null, locationIndex: null })
+      wx.navigateBack(); return
+    }
+    this.setData({ confirmType: '', submitting: true }); this.submitConfirmed()
+  },
+  callProperty() { wx.makePhoneCall({ phoneNumber: '06321234567' }) },
+  viewMine() { this.setData({ successOrder: '' }); wx.navigateTo({ url: '/pages/repair/list/list' }) },
+  goHome() { this.setData({ successOrder: '' }); wx.switchTab({ url: '/pages/index/index' }) },
+
   bindPhoneInput(e) {
     this.setData({ phone: e.detail.value })
   },
@@ -288,10 +309,6 @@ Page({
       wx.showToast({ title: '请选择报修位置', icon: 'none' })
       return
     }
-    if (!this.data.files.some(file => file.type === 'image')) {
-      wx.showToast({ title: '请至少上传1张现场照片', icon: 'none' })
-      return
-    }
     if (!this.data.date || !this.data.time) {
       wx.showToast({ title: '请选择预约上门时间', icon: 'none' })
       return
@@ -300,15 +317,19 @@ Page({
       wx.showToast({ title: '请填写联系电话', icon: 'none' })
       return
     }
-    this.validateUploadFiles().then(() => {
-      wx.showLoading({ title: '提交中' })
-      const uploadPromises = this.data.files.map(file => this.uploadSingleFile(file))
+    if (!this.data.contactName) { wx.showToast({ title: '请填写联系人姓名', icon: 'none' }); return }
+    if (!/^1\d{10}$/.test(this.data.phone)) { wx.showToast({ title: '请输入正确的联系电话', icon: 'none' }); return }
+    if (!this.data.detailLocation) { wx.showToast({ title: '请填写详细位置', icon: 'none' }); return }
+    this.setData({ confirmType: 'submit' })
+  },
 
+  submitConfirmed() {
+    this.validateUploadFiles().then(() => {
+      const uploadPromises = this.data.files.map(file => this.uploadSingleFile(file))
       return Promise.all(uploadPromises).then(urls => this.submitOrder(urls))
     }).catch(err => {
-      wx.hideLoading()
+      this.setData({ submitting: false })
       wx.showToast({ title: err || '附件上传失败', icon: 'none' })
-      console.error(err)
     })
   },
 
@@ -359,7 +380,7 @@ Page({
         priority: this.data.priority === 'urgent' ? 'URGENT' : 'NORMAL',
         categoryId: data.categoryId,
         faultDescription: data.description,
-        location: data.location,
+      location: `${data.location} ${this.data.detailLocation}`,
         contactPhone: data.phone
       }
     }).then(res => {
@@ -374,14 +395,13 @@ Page({
           })
         })
         Promise.all(links).then(() => {
-          wx.showToast({ title: '提交成功' })
-          setTimeout(() => wx.navigateBack(), 1500)
+          this.setData({ submitting: false, successOrder: String(orderId || '已创建') })
         })
       } else {
         wx.showToast({ title: res.msg || '提交失败', icon: 'none' })
       }
     }).catch(err => {
-      wx.hideLoading()
+      wx.hideLoading(); this.setData({ submitting: false })
       wx.showToast({ title: '网络异常', icon: 'none' })
       console.error('提交失败:', err)
     })
