@@ -1,5 +1,6 @@
 {
   "appid": "wx386d3c583b49a777",
+  "miniprogramRoot": "./",
   "compileType": "miniprogram",
   "libVersion": "3.17.1",
   "packOptions": {

@@ -1,5 +1,6 @@
 {
   "description": "员工端小程序",
+  "miniprogramRoot": "./",
   "setting": {
     "urlCheck": false,
     "es6": true,
