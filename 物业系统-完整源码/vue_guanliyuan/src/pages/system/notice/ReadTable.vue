@@ -18,7 +18,9 @@
             </el-avatar>
           </template>
         </el-table-column>
-        <el-table-column prop="nickname" label="昵称" />
+        <el-table-column label="人员姓名">
+          <template #default="scope">{{ scope.row.displayName || scope.row.nickname || scope.row.username || `用户${scope.row.userId || ''}` }}</template>
+        </el-table-column>
         <el-table-column prop="userId" label="用户ID" width="100" />
         <el-table-column prop="buildingNo" label="楼栋号" width="100" />
         <el-table-column prop="unitNo" label="单元号" width="100" />

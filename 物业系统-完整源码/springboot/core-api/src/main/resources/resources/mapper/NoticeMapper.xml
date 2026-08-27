@@ -153,9 +153,11 @@
             u.building_no AS buildingNo,
             u.unit_no AS unitNo,
             u.room_no AS roomNo,
-            u.phone
+            u.phone,
+            COALESCE(NULLIF(u.nickname, ''), u.username) AS displayName
         FROM notice_read nr
         LEFT JOIN user u ON u.residence_id = nr.residence_id
+            OR nr.residence_id = CONCAT('USER:', u.user_id)
         WHERE nr.notice_id = #{noticeId}
         <if test="readStatus != null">AND nr.read_status = #{readStatus}</if>
         <if test="keyword != null and keyword != ''">
