@@ -4,7 +4,8 @@ Page({
   data: {
     user: null,
     nickname: '',
-    phone: ''
+    phone: '',
+    saving: false
   },
 
   onLoad() {
@@ -26,8 +27,12 @@ Page({
   },
 
   bindPhoneInput(e) {
-    this.setData({ phone: e.detail.value })
+    this.setData({ phone: e.detail.value.replace(/\D/g, '').slice(0, 11) })
   },
+
+  clearNickname() { this.setData({ nickname: '' }) },
+  clearPhone() { this.setData({ phone: '' }) },
+  goBack() { wx.navigateBack() },
 
   changeAvatar() {
     wx.chooseImage({
@@ -73,27 +78,46 @@ Page({
   },
 
   save() {
+    const nickname = this.data.nickname.trim()
+    const phone = this.data.phone.trim()
+    if (!nickname) {
+      wx.showToast({ title: '请输入姓名', icon: 'none' })
+      return
+    }
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
+      return
+    }
+    if (!this.data.user || !this.data.user.userId) {
+      wx.showToast({ title: '用户信息已失效，请重新登录', icon: 'none' })
+      return
+    }
+    this.setData({ saving: true })
     app.request({
       url: '/LoginRegister/UpdateUserData',
       method: 'POST',
       data: {
         userId: this.data.user.userId,
-        nickname: this.data.nickname,
-        phone: this.data.phone
+        nickname,
+        phone
       }
     }).then(res => {
       if (res.code === '200') {
         wx.showToast({ title: '保存成功' })
         const user = this.data.user
-        user.nickname = this.data.nickname
-        user.phone = this.data.phone
+        user.nickname = nickname
+        user.phone = phone
         wx.setStorageSync('user', user)
         setTimeout(() => {
           wx.navigateBack()
         }, 1500)
       } else {
-        wx.showToast({ title: '保存失败', icon: 'none' })
+        wx.showToast({ title: res.msg || '保存失败', icon: 'none' })
       }
+    }).catch(() => {
+      wx.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
+    }).finally(() => {
+      this.setData({ saving: false })
     })
   }
 })
