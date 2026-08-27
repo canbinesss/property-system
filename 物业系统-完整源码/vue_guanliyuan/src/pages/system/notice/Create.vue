@@ -257,7 +257,7 @@ const getFileType = (filename) => {
 const withAdminInfo = (payload) => {
   try {
     const admin = JSON.parse(localStorage.getItem("code_user") || "{}");
-    payload.adminId = admin.adminId || admin.userId;
+    payload.publisherId = admin.adminId || admin.userId;
     payload.publisherName = admin.nickname || admin.username || "管理员";
   } catch (e) {
     console.error("获取用户信息失败", e);
