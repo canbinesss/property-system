@@ -12,22 +12,22 @@
     
     <!-- 数据概览卡片 (悬浮在Header上) -->
     <view class="stats-card">
-      <view class="stat-item" bindtap="switchTab" data-status="待处理">
-        <text class="stat-num {{status === '待处理' ? 'active-num' : ''}}">{{stats.pending || 0}}</text>
-        <text class="stat-label {{status === '待处理' ? 'active-label' : ''}}">待处理</text>
-        <view class="stat-indicator" wx:if="{{status === '待处理'}}"></view>
+      <view class="stat-item" bindtap="switchTab" data-status="PENDING_ASSIGNMENT">
+        <text class="stat-num {{status === 'PENDING_ASSIGNMENT' ? 'active-num' : ''}}">{{stats.pending || 0}}</text>
+        <text class="stat-label {{status === 'PENDING_ASSIGNMENT' ? 'active-label' : ''}}">待接单</text>
+        <view class="stat-indicator" wx:if="{{status === 'PENDING_ASSIGNMENT'}}"></view>
       </view>
       <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="switchTab" data-status="维修中">
-        <text class="stat-num {{status === '维修中' ? 'active-num' : ''}}">{{stats.processing || 0}}</text>
-        <text class="stat-label {{status === '维修中' ? 'active-label' : ''}}">维修中</text>
-        <view class="stat-indicator" wx:if="{{status === '维修中'}}"></view>
+      <view class="stat-item" bindtap="switchTab" data-status="PROCESSING">
+        <text class="stat-num {{status === 'PROCESSING' ? 'active-num' : ''}}">{{stats.processing || 0}}</text>
+        <text class="stat-label {{status === 'PROCESSING' ? 'active-label' : ''}}">处理中</text>
+        <view class="stat-indicator" wx:if="{{status === 'PROCESSING'}}"></view>
       </view>
       <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="switchTab" data-status="已完成">
-        <text class="stat-num {{status === '已完成' ? 'active-num' : ''}}">{{stats.completed || 0}}</text>
-        <text class="stat-label {{status === '已完成' ? 'active-label' : ''}}">已完成</text>
-        <view class="stat-indicator" wx:if="{{status === '已完成'}}"></view>
+      <view class="stat-item" bindtap="switchTab" data-status="CLOSED">
+        <text class="stat-num {{status === 'CLOSED' ? 'active-num' : ''}}">{{stats.completed || 0}}</text>
+        <text class="stat-label {{status === 'CLOSED' ? 'active-label' : ''}}">已完成</text>
+        <view class="stat-indicator" wx:if="{{status === 'CLOSED'}}"></view>
       </view>
     </view>
   </view>
@@ -56,16 +56,16 @@
           </view>
           <view class="status-icon-wrapper">
             <!-- 根据状态显示不同图标/颜色 -->
-            <view class="status-ring {{item.status === '待处理' ? 'pending' : (item.status === '维修中' ? 'processing' : 'completed')}}">
+            <view class="status-ring {{item.status === '待接单' ? 'pending' : (item.status === '处理中' ? 'processing' : 'completed')}}">
               <text class="status-text">{{item.status}}</text>
             </view>
           </view>
         </view>
 
         <view class="card-footer">
-          <view class="location-info" wx:if="{{item.buildingNo}}">
+          <view class="location-info" wx:if="{{item.location}}">
             <text class="icon-loc">📍</text>
-            <text>{{item.buildingNo}}栋 {{item.unitNo}}单元 {{item.roomNo}}</text>
+            <text>{{item.location}}</text>
           </view>
           <view class="action-btn">处理</view>
         </view>

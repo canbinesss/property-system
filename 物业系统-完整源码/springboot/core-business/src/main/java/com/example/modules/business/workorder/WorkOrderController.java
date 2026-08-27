@@ -30,12 +30,13 @@ public class WorkOrderController {
     @GetMapping("/admin")
     public Result admin(@RequestHeader("X-Role") String role, @RequestHeader("X-User-Id") Long userId,
                         @RequestParam(defaultValue = "1") int page,
-                        @RequestParam(defaultValue = "20") int size) {
+                        @RequestParam(defaultValue = "20") int size,
+                        @RequestParam(required = false) String status) {
         if (!permissions.hasPermission(userId, role, "WORK_ORDER:READ_ALL")) {
             return Result.error("403", "无权查看全部工单");
         }
         int safePage = Math.max(page, 1); int safeSize = Math.min(Math.max(size, 1), 100);
-        return Result.success(queryMapper.findAll((safePage - 1) * safeSize, safeSize));
+        return Result.success(queryMapper.findAll((safePage - 1) * safeSize, safeSize, status));
     }
 
     @GetMapping("/{id}")

@@ -6,7 +6,7 @@ Page({
     list: [],
     page: 1,
     size: 10,
-    status: '待处理',
+    status: 'PENDING_ASSIGNMENT',
     loading: false,
     hasMore: true,
     stats: {
@@ -27,11 +27,8 @@ Page({
   },
 
   loadStats() {
-    app.request({ url: '/repair/stats' }).then(res => {
-      if (res.code === '200') {
-        this.setData({ stats: res.data })
-      }
-    })
+    // 大厅列表已统一到 work_order；统计由当前加载结果驱动，避免读取旧 repair_order 数据。
+    this.setData({ stats: { pending: 0, processing: 0, completed: 0 } })
   },
 
   switchTab(e) {
@@ -44,27 +41,33 @@ Page({
     if (this.data.loading) return
     this.setData({ loading: true })
 
-    const employee = wx.getStorageSync('employee') || getApp().globalData.employee || {}
     const status = this.data.status
-    let url = this.data.mine ? '/repair/byWorker' : '/repair/status'
-    let params = { page: this.data.page, size: this.data.size, status }
-    if (this.data.mine) {
-      params.workerId = employee.employeeId || employee.id || 0
-    }
-
-    // if (status === '已完成') {
-    //   // 已完成只看本人? 暂时先用 status 接口统一查，后续根据需求调整
-    //   // url = '/repair/byWorker'
-    //   // params.workerId = employee.employeeId || employee.id || 0
-    // }
-
+    const url = '/work-orders/admin'
+    const params = { page: this.data.page, size: this.data.size, status }
     app.request({ url, data: params }).then(res => {
       this.setData({ loading: false })
       if (res.code === '200') {
-        const data = res.data
-        const newList = data.list || []
+        const statusText = {
+          PENDING_ASSIGNMENT: '待接单', ASSIGNED: '已派单', ACCEPTED: '已接单',
+          PROCESSING: '处理中', PENDING_REVIEW: '待复核', CLOSED: '已完成', CANCELLED: '已取消'
+        }
+        const newList = (Array.isArray(res.data) ? res.data : []).map(item => ({
+          ...item,
+          orderId: item.workOrderId || item.orderId,
+          createdTime: item.createdAt || item.createdTime || '',
+          description: item.faultDescription || item.summary || item.description || '',
+          status: statusText[item.status] || item.status || '',
+          priority: String(item.priority || '').toLowerCase()
+        }))
+        const list = this.data.page === 1 ? newList : this.data.list.concat(newList)
+        const stats = {
+          pending: status === 'PENDING_ASSIGNMENT' ? list.length : 0,
+          processing: status === 'PROCESSING' ? list.length : 0,
+          completed: status === 'CLOSED' ? list.length : 0
+        }
         this.setData({
-          list: this.data.page === 1 ? newList : this.data.list.concat(newList),
+          list,
+          stats,
           hasMore: newList.length === this.data.size
         })
       }
