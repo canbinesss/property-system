@@ -1,5 +1,5 @@
 <view class="screen">
-  <view class="navbar"><view class="head-deco"><view class="orb"></view><view class="dots"></view></view><view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><view class="back" bindtap="goBack"><image class="svg-icon" src="/assets/icons/back-white.svg" mode="aspectFit"/></view><text class="nav-title">{{mine ? '我的工单' : '工单大厅'}}</text></view>
+  <view class="navbar"><view class="navbar-status"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><view class="navbar-main"><view class="back" bindtap="goBack"><image class="svg-icon" src="/assets/icons/back-white.svg" mode="aspectFit"/></view><text class="nav-title">{{mine ? '我的工单' : '工单大厅'}}</text></view></view>
   <view class="main">
     <view class="filters">
       <view wx:if="{{!mine}}" class="filter {{status === 'PENDING_ASSIGNMENT' ? 'on' : ''}}" bindtap="switchTab" data-status="PENDING_ASSIGNMENT">待接单</view>
