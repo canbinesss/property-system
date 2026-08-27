@@ -22,42 +22,31 @@ Page({
 
   loadDetail(id) {
     app.request({
-      url: `/repair/detail/${id}`
+      url: `/work-orders/admin/${id}`
     }).then(res => {
       if (res.code === '200') {
-      const expectedStatus = (this.data.order && this.data.order.status) ? this.data.order.status : ''
-      const merged = expectedStatus ? { ...res.data, status: expectedStatus } : res.data
-      if (Array.isArray(merged.files)) {
-        merged.files = merged.files.map(file => ({
-          ...file,
-          fileUrl: app.withAuthUrl(file.fileUrl)
-        }))
-      }
-      const ownerId = merged.userId == null ? null : String(merged.userId)
-      const workerId = merged.assignedWorker == null ? null : String(merged.assignedWorker)
-      const uploaderId = file => {
-        const value = file.userID ?? file.userId ?? file.user_id
-        return value == null || value === '' ? null : String(value)
-      }
-      const files = merged.files || []
-      // Prefer explicit uploader IDs. Unknown legacy attachments stay with the
-      // user's report instead of being shown as maintenance evidence.
-      merged.userFiles = files.filter(file => {
-        const id = uploaderId(file)
-        return id == null || id === ownerId
-      })
-      merged.maintenanceFiles = files.filter(file => {
-        const id = uploaderId(file)
-        return id != null && workerId && id === workerId && id !== ownerId
-      })
-      const contactName = merged.name || '业主'
-      merged.contactInitial = contactName.slice(0, 1)
-      this.setData({ order: merged, loading: false })
-      if (merged.status === '已完成') {
-        this.loadEvaluation(merged.orderId)
-      }
+        const raw = res.data || {}
+        const statusText = {
+          PENDING_ASSIGNMENT: '待接单', ASSIGNED: '已派单', ACCEPTED: '已接单',
+          PROCESSING: '处理中', PENDING_REVIEW: '待复核', CLOSED: '已完成', CANCELLED: '已取消'
+        }
+        const status = statusText[raw.status] || raw.status || ''
+        const merged = {
+          ...raw,
+          orderId: raw.workOrderId || raw.orderId,
+          orderNo: raw.workOrderNo || raw.orderNo,
+          createdTime: raw.createdAt || raw.createdTime || '',
+          description: raw.faultDescription || raw.summary || raw.description || '',
+          phone: raw.contactPhone || raw.phone || '',
+          appointmentTime: raw.appointmentTime || raw.appointment_time || '',
+          status,
+          statusClass: status === '待接单' ? 'pending' : (status === '已完成' ? 'done' : (status === '已取消' ? 'cancelled' : 'processing')),
+          statusDesc: status === '待接单' ? '等待管理员派单处理' : (status === '已完成' ? '工单已完成' : (status === '已取消' ? '工单已取消' : '工单正在处理中')),
+          contactInitial: '业'
+        }
+        this.setData({ order: merged, loading: false })
       } else {
-        wx.showToast({ title: '加载失败', icon: 'none' })
+        wx.showToast({ title: res.msg || '加载失败', icon: 'none' })
       }
     }).catch(err => {
       console.error(err)

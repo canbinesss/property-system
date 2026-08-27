@@ -38,6 +38,16 @@ public class WorkOrderController {
         int safePage = Math.max(page, 1); int safeSize = Math.min(Math.max(size, 1), 100);
         return Result.success(queryMapper.findAll((safePage - 1) * safeSize, safeSize, status));
     }
+    @GetMapping("/admin/{id}")
+    public Result adminDetail(@PathVariable Long id, @RequestHeader("X-Role") String role,
+                              @RequestHeader("X-User-Id") Long userId) {
+        if (!permissions.hasPermission(userId, role, "WORK_ORDER:READ_ALL")) {
+            return Result.error("403", "无权查看全部工单");
+        }
+        Map<String, Object> detail = queryMapper.findAdminById(id);
+        if (detail == null) return Result.error("404", "工单不存在");
+        return Result.success(detail);
+    }
 
     @GetMapping("/{id}")
     public Result detail(@PathVariable Long id, @RequestHeader("X-User-Id") Long userId) {

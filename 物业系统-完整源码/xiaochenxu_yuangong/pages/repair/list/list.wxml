@@ -1,83 +1,28 @@
-<view class="container">
-  <view class="sticky-header">
-    <view class="header-bg"></view> <!-- 渐变背景层 -->
-    
-    <view class="page-title-area">
-      <view class="title-main">
-        <text class="title-text">工单中心</text>
-        <text class="subtitle-text">今日共 {{list.length || 0}} 个任务</text>
-      </view>
-      <!-- 右侧可能放个日历图标或者刷新按钮 -->
+<view class="screen">
+  <view class="navbar"><view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><text class="nav-title">工单大厅</text></view>
+  <view class="main">
+    <view class="filters">
+      <view class="filter {{status === 'PENDING_ASSIGNMENT' ? 'on' : ''}}" bindtap="switchTab" data-status="PENDING_ASSIGNMENT">待接单</view>
+      <view class="filter {{status === 'PROCESSING' ? 'on' : ''}}" bindtap="switchTab" data-status="PROCESSING">处理中</view>
+      <view class="filter {{status === 'CLOSED' ? 'on' : ''}}" bindtap="switchTab" data-status="CLOSED">已完成</view>
     </view>
-    
-    <!-- 数据概览卡片 (悬浮在Header上) -->
-    <view class="stats-card">
-      <view class="stat-item" bindtap="switchTab" data-status="PENDING_ASSIGNMENT">
-        <text class="stat-num {{status === 'PENDING_ASSIGNMENT' ? 'active-num' : ''}}">{{stats.pending || 0}}</text>
-        <text class="stat-label {{status === 'PENDING_ASSIGNMENT' ? 'active-label' : ''}}">待接单</text>
-        <view class="stat-indicator" wx:if="{{status === 'PENDING_ASSIGNMENT'}}"></view>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="switchTab" data-status="PROCESSING">
-        <text class="stat-num {{status === 'PROCESSING' ? 'active-num' : ''}}">{{stats.processing || 0}}</text>
-        <text class="stat-label {{status === 'PROCESSING' ? 'active-label' : ''}}">处理中</text>
-        <view class="stat-indicator" wx:if="{{status === 'PROCESSING'}}"></view>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="switchTab" data-status="CLOSED">
-        <text class="stat-num {{status === 'CLOSED' ? 'active-num' : ''}}">{{stats.completed || 0}}</text>
-        <text class="stat-label {{status === 'CLOSED' ? 'active-label' : ''}}">已完成</text>
-        <view class="stat-indicator" wx:if="{{status === 'CLOSED'}}"></view>
-      </view>
-    </view>
+    <view class="summary"><view><text class="summary-num">{{list.length || 0}}</text><text>当前工单</text></view><text class="summary-tip">下拉刷新查看最新任务</text></view>
+    <scroll-view scroll-y class="list-container" refresher-enabled bindrefresherrefresh="onRefresh" refresher-triggered="{{isRefreshing}}">
+      <block wx:if="{{list.length}}">
+        <view class="order-card" wx:for="{{list}}" wx:key="orderId" bindtap="goToDetail" data-id="{{item.orderId}}" data-status="{{item.status}}">
+          <view class="order-head"><view><text class="dot {{item.status === '待接单' ? 'pending' : (item.status === '处理中' ? 'processing' : 'done')}}"></text><text class="status {{item.status === '待接单' ? 'pending' : (item.status === '处理中' ? 'processing' : 'done')}}">{{item.status}}</text></view><text class="date">{{item.createdTime}}</text></view>
+          <view class="order-body">
+            <view class="row"><text class="row-icon">#</text><text class="label">工单编号</text><text class="value strong">{{item.workOrderNo || item.orderId}}</text></view>
+            <view class="row"><text class="row-icon">⌕</text><text class="label">故障类型</text><text class="value">{{item.categoryName || '维修'}}</text></view>
+            <view class="row"><text class="row-icon">⌖</text><text class="label">报修位置</text><text class="value">{{item.location || '未填写'}}</text></view>
+            <view class="row"><text class="row-icon">i</text><text class="label">故障描述</text><text class="value">{{item.description || '暂无描述'}}</text></view>
+          </view>
+          <view class="order-foot"><text>点击查看工单完整信息</text><view>查看详情 ›</view></view>
+        </view>
+      </block>
+      <view class="loading" wx:if="{{loading}}">加载中...</view>
+      <view class="empty" wx:if="{{!loading && !list.length}}"><text class="empty-icon">□</text><text>暂无该状态的工单</text><text class="empty-sub">下拉刷新或切换上方状态查看</text></view>
+      <view class="no-more" wx:if="{{!hasMore && list.length && !loading}}">已加载全部工单</view>
+    </scroll-view>
   </view>
-
-  <scroll-view scroll-y class="list-container" refresher-enabled bindrefresherrefresh="onRefresh" refresher-triggered="{{isRefreshing}}">
-    <block wx:if="{{list.length > 0}}">
-      <view class="order-card" wx:for="{{list}}" wx:key="orderId" bindtap="goToDetail" data-id="{{item.orderId}}" data-status="{{item.status}}">
-        <!-- 装饰性背景圆 -->
-        <view class="card-decoration"></view>
-        
-        <view class="card-header">
-          <view class="header-left">
-            <view class="priority-badge {{item.priority === 'urgent' || item.priority === '紧急' ? 'urgent' : 'normal'}}">
-              <text class="badge-dot"></text>
-              <text>{{(item.priority === 'urgent' || item.priority === '紧急') ? '紧急' : '普通'}}</text>
-            </view>
-            <text class="order-id">#{{item.orderId}}</text>
-          </view>
-          <text class="order-time">{{item.createdTime}}</text>
-        </view>
-        
-        <view class="card-body">
-          <view class="main-info">
-            <text class="category-name">{{item.categoryName || '维修申报'}}</text>
-            <text class="desc-text">{{item.description}}</text>
-          </view>
-          <view class="status-icon-wrapper">
-            <!-- 根据状态显示不同图标/颜色 -->
-            <view class="status-ring {{item.status === '待接单' ? 'pending' : (item.status === '处理中' ? 'processing' : 'completed')}}">
-              <text class="status-text">{{item.status}}</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="card-footer">
-          <view class="location-info" wx:if="{{item.location}}">
-            <text class="icon-loc">📍</text>
-            <text>{{item.location}}</text>
-          </view>
-          <view class="action-btn">处理</view>
-        </view>
-      </view>
-      <view class="bottom-spacer"></view>
-    </block>
-    
-    <view class="empty-state" wx:else>
-      <image class="empty-img" src="/assets/empty.png" mode="widthFix" wx:if="{{false}}"></image>
-      <view class="empty-icon">📂</view>
-      <text class="empty-text">暂无工单</text>
-      <text class="empty-sub">当前状态下没有需要处理的任务</text>
-    </view>
-  </scroll-view>
 </view>
