@@ -20,12 +20,12 @@ public class UnifiedWorkOrderService {
     private final WorkOrderStatusHistoryMapper historyMapper;
     private final WorkOrderApplicationService validator;
     private final AuditOutboxService auditOutbox;
-    @Autowired
     public UnifiedWorkOrderService(WorkOrderMapper mapper, WorkOrderRepairMapper repairMapper,
                                    WorkOrderStatusHistoryMapper historyMapper,
                                    WorkOrderApplicationService validator) {
         this(mapper, repairMapper, historyMapper, validator, null);
     }
+    @Autowired
     public UnifiedWorkOrderService(WorkOrderMapper mapper, WorkOrderRepairMapper repairMapper,
                                    WorkOrderStatusHistoryMapper historyMapper,
                                    WorkOrderApplicationService validator, AuditOutboxService auditOutbox) {
@@ -62,6 +62,7 @@ public class UnifiedWorkOrderService {
             repair.setAppointmentTime(LocalDateTime.parse(appointmentTime.replace(' ', 'T')));
         }
         if (repairMapper.insert(repair) != 1) throw new CustomException("500", "报修工单详情保存失败");
+        publish(order, reporterId, "WORK_ORDER_CREATED", "您的报修工单已提交，请等待维修人员接单");
         return order;
     }
 
@@ -176,6 +177,11 @@ public class UnifiedWorkOrderService {
 
     private void requireManager(String role) { if (role == null || !(role.equals("ADMIN") || role.equals("SUPER_ADMIN") || role.equals("OPERATOR") || role.equals("PROPERTY_MANAGER") || role.equals("ENGINEERING_MANAGER") || role.equals(WorkOrderStatusMachine.ROLE_MANAGER))) throw new CustomException("403", "无权管理工单"); }
     private void publish(WorkOrder order, Long operatorId, String eventType, String payload) {
-        if (auditOutbox != null) auditOutbox.recordAndPublish(operatorId, "WORK_ORDER", order.getWorkOrderId(), eventType, null, order.getStatus(), eventType, payload);
+        if (auditOutbox == null) return;
+        String message = payload == null || payload.isBlank() ? "您的报修工单状态已更新" : payload;
+        String recipients = order.getReporterUserId() == null ? "[]" : "[" + order.getReporterUserId() + "]";
+        String eventPayload = "{\"message\":\"" + message + "\",\"recipientUserIds\":" + recipients + "}";
+        auditOutbox.recordAndPublish(operatorId, "WORK_ORDER", order.getWorkOrderId(), eventType,
+                null, order.getStatus(), eventType, eventPayload);
     }
 }
