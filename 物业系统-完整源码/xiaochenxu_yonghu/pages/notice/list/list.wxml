@@ -1,7 +1,7 @@
 <view class="screen">
   <view class="navbar">
     <view class="head-deco"><view class="orb"></view><view class="dots"></view></view>
-    <view class="statusbar"><text>9:41</text><text>▮▮▮ ὤ 100% ▰</text></view>
+    
     <view class="nav-main"><view class="back" bindtap="goBack"><image src="/assets/icons/back-white.svg" mode="aspectFit"/></view><text>全部公告</text></view>
   </view>
   <view class="main">

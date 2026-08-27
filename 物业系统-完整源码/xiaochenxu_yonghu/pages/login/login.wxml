@@ -1,6 +1,6 @@
 <view class="login-screen">
   <view class="login-deco"><view class="orb orb-1"></view><view class="orb orb-2"></view><view class="orb orb-3"></view><view class="orb orb-4"></view><view class="orb orb-5"></view></view>
-  <view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view>
+  
   <view class="brand-area">
     <view class="logo-box"><image class="logo" src="/assets/default-avatar.png" mode="aspectFit"></image></view>
     <text class="app-name">宇程致远物业</text>

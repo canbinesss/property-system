@@ -3,7 +3,7 @@
   <scroll-view class="body" scroll-y="true">
     <view class="card faq-card"><view class="card-head"><text class="head-icon">▤</text><text class="card-title">常见问题</text><text class="hint">点击展开</text></view>
       <view wx:for="{{faqs}}" wx:key="question" class="faq-item {{item.open ? 'open' : ''}}" bindtap="toggleFaq" data-index="{{index}}">
-        <view class="faq-q"><text class="q-tag">Q{{index + 1}}</text><text class="question">{{item.question}}</text><text class="chevron">›</text></view>
+        <view class="faq-q"><text class="q-tag">Q{{index + 1}}</text><text class="question">{{item.question}}</text><text class="chevron">{{item.open ? '⌄' : '›'}}</text></view>
         <view wx:if="{{item.open}}" class="faq-a"><text>{{item.answer}}</text></view>
       </view>
     </view>

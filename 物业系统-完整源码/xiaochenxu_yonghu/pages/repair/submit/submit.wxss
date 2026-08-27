@@ -7,3 +7,4 @@
 
 /* 图标统一使用小程序 image 容器，避免符号字体在不同设备上走样 */
 .sec-icon{display:flex;align-items:center;justify-content:center;line-height:1}.sec-icon .svg-icon{width:30rpx;height:30rpx}.select{padding:0 24rpx;gap:14rpx}.select-icon{width:28rpx;height:28rpx;flex:none}.select text{margin-left:0;min-width:0}.arrow{width:28rpx;height:28rpx;flex:none;margin-left:auto}.content{height:calc(100vh - 184rpx)}.navbar .back{z-index:3}.nav-title{pointer-events:none}
+.navbar{height:108rpx}.content{height:calc(100vh - 108rpx)}

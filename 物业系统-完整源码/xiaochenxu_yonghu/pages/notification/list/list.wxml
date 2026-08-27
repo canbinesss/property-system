@@ -1,5 +1,5 @@
 <view class="screen">
-  <view class="navbar"><view class="navbar-status"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><view class="navbar-main"><text>消息</text></view></view>
+  <view class="navbar"><view class="navbar-main"><text>消息</text></view></view>
   <view class="main">
     <view class="notice-card">
       <view class="notice-head"><view class="head-title"><view class="head-icon"><image class="svg-icon" src="/assets/icons/bell.svg" mode="aspectFit"/></view><text>报修进度通知</text></view><view class="read-all" bindtap="markAllRead"><text class="read-check">✓</text><text>全部已读</text></view></view>
