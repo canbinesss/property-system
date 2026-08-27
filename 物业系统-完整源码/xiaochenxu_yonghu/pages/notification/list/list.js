@@ -20,7 +20,7 @@ Page({
     const statusText = eventStatus[eventType] || (content.includes('等待维修人员接单') || content.includes('请等待维修人员接单')
       ? '待接单'
       : (content.includes('完成') ? '已完成' : (content.includes('接单') ? '已接单' : (content.includes('取消') ? '已取消' : '待接单'))))
-    const statusClass = statusText === '已完成' ? 'done' : (statusText === '待接单' ? 'pending' : (statusText === '已取消' ? 'cancelled' : 'processing'))
+    const statusClass = statusText === '已完成' ? 'done' : (statusText === '待接单' ? 'pending' : (statusText === '已接单' ? 'accepted' : (statusText === '已取消' ? 'cancelled' : 'processing')))
     return { statusText, statusClass }
   },
 
