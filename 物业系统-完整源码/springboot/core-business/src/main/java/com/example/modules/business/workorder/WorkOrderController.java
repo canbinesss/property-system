@@ -49,6 +49,12 @@ public class WorkOrderController {
         return Result.success(service.createRepair(reporterId, request.title(), request.summary(), request.priority(),
                 request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
     }
+    @PutMapping("/{id}/repair")
+    public Result updateRepair(@PathVariable Long id, @RequestHeader("X-User-Id") Long reporterId,
+                               @RequestBody RepairRequest request) {
+        return Result.success(service.updateRepair(id, reporterId, request.title(), request.summary(), request.priority(),
+                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
+    }
     @PostMapping("/{id}/transition")
     public Result transition(@PathVariable Long id, @RequestHeader("X-User-Id") Long operatorId,
                              @RequestHeader("X-Role") String role, @RequestBody TransitionRequest request) {

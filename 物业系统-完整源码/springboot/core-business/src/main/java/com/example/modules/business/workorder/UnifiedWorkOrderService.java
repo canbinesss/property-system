@@ -64,6 +64,41 @@ public class UnifiedWorkOrderService {
         if (repairMapper.insert(repair) != 1) throw new CustomException("500", "报修工单详情保存失败");
         return order;
     }
+
+    @Transactional
+    public WorkOrder updateRepair(Long workOrderId, Long reporterId, String title, String summary, String priority,
+                                  Long categoryId, String faultDescription, String location, String contactPhone,
+                                  String appointmentTime) {
+        WorkOrder order = mapper.selectById(workOrderId);
+        if (order == null || !reporterId.equals(order.getReporterUserId())) {
+            throw new CustomException("404", "工单不存在");
+        }
+        if (!WorkOrderStatusMachine.PENDING_ASSIGNMENT.equals(order.getStatus())) {
+            throw new CustomException("400", "当前工单已接单或处理中，不能自行修改");
+        }
+
+        order.setTitle(title);
+        order.setSummary(summary == null || summary.isBlank() ? title : summary);
+        order.setPriority(priority == null ? "NORMAL" : priority);
+        if (mapper.updateRepair(order) != 1) {
+            throw new CustomException("409", "工单已被其他操作更新，请刷新后重试");
+        }
+
+        WorkOrderRepair repair = new WorkOrderRepair();
+        repair.setWorkOrderId(workOrderId);
+        repair.setCategoryId(categoryId);
+        repair.setFaultDescription(faultDescription == null || faultDescription.isBlank() ? order.getSummary() : faultDescription);
+        repair.setLocation(location == null || location.isBlank() ? "其他" : location);
+        repair.setContactPhone(contactPhone);
+        repair.setIsUrgent("URGENT".equals(order.getPriority()));
+        if (appointmentTime != null && !appointmentTime.isBlank()) {
+            repair.setAppointmentTime(LocalDateTime.parse(appointmentTime.replace(' ', 'T')));
+        }
+        if (repairMapper.updateByWorkOrderId(repair) != 1) {
+            throw new CustomException("500", "报修工单详情更新失败");
+        }
+        return order;
+    }
     @Transactional
     public void transition(Long workOrderId, String target, Long operatorId, String role, boolean reporter, String comment) {
         WorkOrder order = historyMapper.selectById(workOrderId);

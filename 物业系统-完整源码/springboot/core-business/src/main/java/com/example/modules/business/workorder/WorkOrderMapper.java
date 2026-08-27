@@ -15,6 +15,11 @@ public interface WorkOrderMapper {
     @Options(useGeneratedKeys = true, keyProperty = "workOrderId", keyColumn = "work_order_id")
     int insert(WorkOrder order);
 
+    @Update("update work_order set title = #{title}, summary = #{summary}, priority = #{priority}, " +
+            "updated_at = now(), version = version + 1 where work_order_id = #{workOrderId} " +
+            "and reporter_user_id = #{reporterUserId} and deleted = 0 and version = #{version}")
+    int updateRepair(WorkOrder order);
+
     @Insert("insert into work_order_exception (work_order_id, inspection_task_id, inspection_task_item_id, discovered_by_user_id, severity, abnormal_description, temporary_measure, responsible_department, deadline_at) values (#{workOrderId}, #{inspectionTaskId}, #{inspectionTaskItemId}, #{discoveredByUserId}, #{severity}, #{abnormalDescription}, #{temporaryMeasure}, #{responsibleDepartment}, #{deadlineAt})")
     int insertException(WorkOrderException exception);
 

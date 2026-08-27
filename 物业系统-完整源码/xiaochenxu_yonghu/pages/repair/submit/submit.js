@@ -397,9 +397,10 @@ Page({
       fileUrls: fileUrls // Pass URLs to backend
     }
 
+    const isEditing = Boolean(this.data.editId)
     app.request({
-      url: '/work-orders/repair',
-      method: 'POST',
+      url: isEditing ? `/work-orders/${this.data.editId}/repair` : '/work-orders/repair',
+      method: isEditing ? 'PUT' : 'POST',
       data: {
         title: `${this.data.locations[this.data.locationIndex]}报修`,
         summary: this.data.description,
@@ -422,7 +423,7 @@ Page({
           })
         })
         Promise.all(links).then(() => {
-          this.setData({ submitting: false, successOrder: String(orderId || '已创建') })
+          this.setData({ submitting: false, successOrder: String(orderId || this.data.editId || '已创建') })
         })
       } else {
         wx.showToast({ title: res.msg || '提交失败', icon: 'none' })
