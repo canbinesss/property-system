@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>消息 · 宇程致远物业报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+  --error:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;
+  width:100%;max-width:420px;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 导航栏 ---------- */
+.navbar{
+  position:sticky;top:0;z-index:10;flex:none;height:92px;
+  padding:44px 16px 0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);
+  color:#fff;border-radius:0 0 22px 22px;
+  animation:headIn .7s cubic-bezier(.22,.9,.32,1) both;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .navbar{padding-top:calc(44px + env(safe-area-inset-top));height:calc(92px + env(safe-area-inset-top))}
+}
+@keyframes headIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.nav-title{
+  font-size:17px;font-weight:700;letter-spacing:3px;
+}
+.head-deco{position:absolute;top:0;left:0;right:0;height:92px;pointer-events:none;overflow:hidden}
+.head-deco .orb{position:absolute;border-radius:50%}
+.head-deco .o1{width:200px;height:200px;top:-120px;right:-80px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),rgba(255,255,255,0) 68%)}
+.head-deco .dots{
+  position:absolute;top:12px;right:64px;width:90px;height:56px;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:14px 14px;
+}
+
+/* ---------- 列表 ---------- */
+main{position:relative;z-index:3;flex:1;padding:14px 16px calc(76px + env(safe-area-inset-bottom))}
+.list-card{
+  background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  animation:cardUp .8s .16s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes cardUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.list-head{
+  display:flex;align-items:center;gap:9px;
+  padding:17px 18px 13px;border-bottom:1px solid #f1f5f9;
+}
+.lh-ic{
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.lh-ic svg{width:16px;height:16px}
+.list-head b{font-size:15px;letter-spacing:.5px}
+.read-all{
+  margin-left:auto;flex:none;height:28px;padding:0 12px;border:none;border-radius:9px;cursor:pointer;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:11.5px;font-weight:700;letter-spacing:1px;font-family:inherit;
+  display:flex;align-items:center;gap:5px;
+  transition:transform .15s ease,background .15s ease;
+}
+.read-all:active{transform:scale(.94);background:#dbe9fd}
+.read-all svg{width:13px;height:13px}
+
+/* ---------- 消息条目 ---------- */
+.m-item{
+  position:relative;cursor:pointer;
+  padding:16px 18px 15px;border-bottom:1px solid #f1f5f9;
+  transition:background .15s ease;
+  animation:rowIn .55s cubic-bezier(.22,.9,.32,1) both;
+}
+.m-item:nth-child(1){animation-delay:.22s}
+.m-item:nth-child(2){animation-delay:.3s}
+.m-item:nth-child(3){animation-delay:.38s}
+.m-item:nth-child(4){animation-delay:.14s}
+.m-item:nth-child(5){animation-delay:.2s}
+@keyframes rowIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.m-item:last-of-type{border-bottom:none}
+.m-item:active{background:#f8fafd}
+.m-item.unread{
+  background:linear-gradient(115deg,#e9f2ff 0%,#f2f7ff 50%,#fdfefe 100%);
+  box-shadow:inset 0 0 0 1px rgba(59,130,246,.14);
+}
+.m-item.unread::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--blue-600),var(--blue-400));
+  border-radius:0 2px 2px 0;
+  box-shadow:1px 0 6px rgba(37,99,235,.35);
+}
+.m-top{display:flex;align-items:center;gap:8px}
+.m-dot{
+  width:8px;height:8px;border-radius:50%;flex:none;
+}
+.m-dot.s-pending{background:#f0b35c;box-shadow:0 0 0 4px rgba(240,179,92,.16)}
+.m-dot.s-accepted{background:var(--blue-500);box-shadow:0 0 0 4px rgba(59,130,246,.15);animation:blink 1.8s ease-in-out infinite}
+.m-dot.s-done{background:#34b37a;box-shadow:0 0 0 4px rgba(52,179,122,.15)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.m-kind{
+  font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:.6px;
+  display:flex;align-items:center;gap:6px;
+}
+.m-new{
+  flex:none;padding:2px 7px;border-radius:8px;
+  background:linear-gradient(120deg,var(--blue-600),var(--blue-400));color:#fff;
+  font-size:9.5px;font-weight:700;letter-spacing:1.5px;
+  box-shadow:0 2px 6px rgba(37,99,235,.35);
+}
+.m-item:not(.unread) .m-new{display:none}
+.m-tag{
+  padding:1.5px 8px;border-radius:7px;
+  font-size:10px;font-weight:700;letter-spacing:.5px;
+}
+.m-tag.t-pending{background:#fdf3e4;color:#b57c25}
+.m-tag.t-accepted{background:var(--blue-50);color:var(--blue-600)}
+.m-tag.t-done{background:#e9f8f0;color:#20915f}
+.m-time{
+  margin-left:auto;font-size:11px;color:#a3aeba;letter-spacing:.4px;
+  display:flex;align-items:center;gap:4px;
+}
+.m-time svg{width:11px;height:11px}
+.m-text{
+  margin-top:7px;font-size:14px;line-height:1.7;color:var(--ink-2);letter-spacing:.2px;
+}
+.m-item.unread .m-text{font-weight:600;color:var(--ink)}
+.m-foot{
+  margin-top:10px;display:flex;align-items:center;gap:8px;
+}
+.m-order{
+  flex:1;min-width:0;
+  font-size:11.5px;color:#93a1b4;letter-spacing:.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:5px;
+}
+.m-order svg{width:12px;height:12px;flex:none}
+.m-detail{
+  flex:none;height:30px;padding:0 14px;border:none;border-radius:9px;cursor:pointer;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:12px;font-weight:700;letter-spacing:1px;font-family:inherit;
+  display:flex;align-items:center;gap:5px;
+  transition:transform .15s ease,background .15s ease;
+}
+.m-detail:active{transform:scale(.94);background:#dbe9fd}
+.m-detail svg{width:12px;height:12px}
+
+/* ---------- 加载更多 / 结尾 ---------- */
+.list-more{padding:14px 18px 16px;display:flex;justify-content:center}
+.more-btn{
+  width:100%;height:40px;border:1px dashed #c9d8ef;border-radius:12px;cursor:pointer;
+  background:#f7faff;color:var(--muted);
+  font-size:12.5px;font-weight:600;letter-spacing:2px;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s ease,transform .15s ease;
+}
+.more-btn:active{transform:scale(.98);background:#eef4fd}
+.more-btn .spinner{
+  width:13px;height:13px;border-radius:50%;flex:none;
+  border:2px solid #d3e2f6;border-top-color:var(--blue-500);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.list-end{
+  padding:14px 0 16px;text-align:center;
+  font-size:11.5px;color:#a9b4c4;letter-spacing:.5px;
+}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+}
+.tab{
+  flex:1;background:none;border:none;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 0;border-radius:12px;
+  color:#93a1b4;transition:color .2s ease,transform .15s ease;
+  position:relative;
+}
+.tab:active{transform:scale(.94)}
+.tab svg{width:23px;height:23px}
+.tab span{font-size:10.5px;letter-spacing:.5px;font-weight:500}
+.tab.active{color:var(--blue-600)}
+.tab.active span{font-weight:700}
+.tab.active::before{
+  content:"";position:absolute;top:-9px;width:26px;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--blue-600),var(--blue-400));
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translate(-50%,-12px);z-index:60;
+  max-width:82%;padding:11px 18px;border-radius:12px;
+  background:rgba(15,23,42,.9);color:#fff;font-size:13px;line-height:1.5;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:all .28s cubic-bezier(.22,.9,.32,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="head-deco"><div class="orb o1"></div><div class="dots"></div></div>
+    <div class="nav-title">消息</div>
+  </header>
+
+  <main>
+    <div class="list-card">
+      <div class="list-head">
+        <span class="lh-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>
+          </svg>
+        </span>
+        <b>报修进度通知</b>
+        <button class="read-all" id="readAllBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 13 4 4L14 7"/><path d="m10 15.5 1.5 1.5L22 6.5"/></svg>
+          全部已读
+        </button>
+      </div>
+
+      <!-- 已接单（未读） -->
+      <div class="m-item unread" data-state="accepted">
+        <div class="m-top">
+          <span class="m-dot s-accepted"></span>
+          <span class="m-kind">报修进度 <span class="m-tag t-accepted">已接单</span> <span class="m-new">未读</span></span>
+          <span class="m-time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            2026-08-25 14:30
+          </span>
+        </div>
+        <p class="m-text">您的报修工单已接单，维修人员正在赶往现场</p>
+        <div class="m-foot">
+          <span class="m-order">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg>
+            工单号：BX20260825001
+          </span>
+          <button class="m-detail">
+            查看详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 已提交（未读） -->
+      <div class="m-item unread" data-state="pending">
+        <div class="m-top">
+          <span class="m-dot s-pending"></span>
+          <span class="m-kind">报修进度 <span class="m-tag t-pending">待接单</span> <span class="m-new">未读</span></span>
+          <span class="m-time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            2026-08-25 10:20
+          </span>
+        </div>
+        <p class="m-text">您的报修工单已提交，请等待维修人员接单</p>
+        <div class="m-foot">
+          <span class="m-order">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg>
+            工单号：BX20260825003
+          </span>
+          <button class="m-detail">
+            查看详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 已完成（已读） -->
+      <div class="m-item" data-state="done">
+        <div class="m-top">
+          <span class="m-dot s-done"></span>
+          <span class="m-kind">报修进度 <span class="m-tag t-done">已完成</span></span>
+          <span class="m-time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            2026-08-24 16:30
+          </span>
+        </div>
+        <p class="m-text">您的报修已完成，请查看详情并评价</p>
+        <div class="m-foot">
+          <span class="m-order">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg>
+            工单号：BX20260824005
+          </span>
+          <button class="m-detail">
+            查看详情
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 追加条目（点击"加载更多"后渲染） -->
+      <div id="moreWrap" style="display:none">
+        <div class="m-item" data-state="done">
+          <div class="m-top">
+            <span class="m-dot s-done"></span>
+            <span class="m-kind">报修进度 <span class="m-tag t-done">已完成</span></span>
+            <span class="m-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-23 09:15
+            </span>
+          </div>
+          <p class="m-text">您的报修已完成，请查看详情并评价</p>
+          <div class="m-foot">
+            <span class="m-order">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg>
+              工单号：BX20260823002
+            </span>
+            <button class="m-detail">
+              查看详情
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="m-item" data-state="done">
+          <div class="m-top">
+            <span class="m-dot s-done"></span>
+            <span class="m-kind">报修进度 <span class="m-tag t-done">已完成</span></span>
+            <span class="m-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-22 18:40
+            </span>
+          </div>
+          <p class="m-text">您的报修已完成，请查看详情并评价</p>
+          <div class="m-foot">
+            <span class="m-order">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg>
+              工单号：BX20260822006
+            </span>
+            <button class="m-detail">
+              查看详情
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-more" id="moreBox">
+        <button class="more-btn" id="moreBtn">加载更多</button>
+      </div>
+      <p class="list-end" id="listEnd" style="display:none">— 已加载全部消息 —</p>
+    </div>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab" data-goto="../首页/首页.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-tab="服务指南">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>服务指南</span>
+    </button>
+    <button class="tab active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span>消息</span>
+    </button>
+    <button class="tab" data-tab="我的">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+
+  /* 点击消息条目 → 标记已读 + 跳详情 */
+  Array.prototype.forEach.call(document.querySelectorAll('.m-item'),function(item){
+    item.addEventListener('click',function(){
+      item.classList.remove('unread');
+      showToast('「工单详情」页面开发中，敬请期待');
+    });
+  });
+
+  /* 全部已读 */
+  document.getElementById('readAllBtn').addEventListener('click',function(){
+    var unread=document.querySelectorAll('.m-item.unread');
+    if(unread.length===0){showToast('暂无未读消息');return;}
+    Array.prototype.forEach.call(unread,function(el){el.classList.remove('unread');});
+    showToast('已将 '+unread.length+' 条消息标记为已读');
+  });
+
+  /* ---------- 加载更多 ---------- */
+  var moreBtn=document.getElementById('moreBtn'),loaded=false;
+  moreBtn.addEventListener('click',function(){
+    if(loaded)return;
+    moreBtn.innerHTML='<span class="spinner"></span>正在加载…';
+    setTimeout(function(){
+      document.getElementById('moreWrap').style.display='block';
+      document.getElementById('moreBox').style.display='none';
+      document.getElementById('listEnd').style.display='block';
+      loaded=true;
+    },900);
+  });
+
+  /* ---------- 底部导航 ---------- */
+  document.querySelector('.tab[data-goto]').addEventListener('click',function(){
+    location.href=this.getAttribute('data-goto');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'),function(tab){
+    tab.addEventListener('click',function(){
+      showToast('「'+tab.getAttribute('data-tab')+'」页面开发中，敬请期待');
+    });
+  });
+})();
+</script>
+</div>
+</body>
+</html>

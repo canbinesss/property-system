@@ -6,61 +6,11 @@ Page({
     page: 1,
     size: 10,
     loading: false,
-    hasMore: true,
-    currentTab: null, // null:全部, 0:未读, 1:已读
-    userId: null,
-    keyword: ''
+    hasMore: true
   },
 
   onShow() {
-    // 获取当前用户ID
-    const user = wx.getStorageSync('user')
-    if (user) {
-      this.setData({ userId: user.userId })
-    }
-    
     this.setData({
-      list: [],
-      page: 1,
-      hasMore: true
-    })
-    this.loadData()
-  },
-
-  onKeywordInput(e) {
-    this.setData({ keyword: e.detail.value })
-  },
-
-  onSearch() {
-    this.setData({
-      list: [],
-      page: 1,
-      hasMore: true
-    })
-    this.loadData()
-  },
-
-  clearKeyword() {
-    this.setData({
-      keyword: '',
-      list: [],
-      page: 1,
-      hasMore: true
-    })
-    this.loadData()
-  },
-  
-  switchTab(e) {
-    const tab = e.currentTarget.dataset.tab
-    // tab: '', '0', '1'
-    let queryReadStatus = null
-    if (tab === '0') queryReadStatus = 0
-    if (tab === '1') queryReadStatus = 1
-    
-    if (this.data.currentTab === queryReadStatus) return
-
-    this.setData({
-      currentTab: queryReadStatus,
       list: [],
       page: 1,
       hasMore: true
@@ -78,18 +28,6 @@ Page({
       status: 1 // Only show published notices
     }
     
-    if (this.data.userId) {
-      params.currentUserId = this.data.userId
-    }
-    
-    if (this.data.currentTab !== null) {
-      params.queryReadStatus = this.data.currentTab
-    }
-
-    if (this.data.keyword) {
-      params.title = this.data.keyword
-    }
-
     app.request({
       url: '/notice/List',
       data: params
@@ -114,9 +52,12 @@ Page({
 
   goToDetail(e) {
     const id = e.currentTarget.dataset.id
-    wx.navigateTo({ url: `/pages/notice/detail/detail?id=${id}` })
+    if (!id || this.data.navigating) return
+    this.setData({ navigating: true })
+    wx.navigateTo({ url: `/pages/notice/detail/detail?id=${id}`, complete: () => this.setData({ navigating: false }) })
   },
-  goHome() { wx.navigateTo({ url: '/pages/index/index' }) },
-  goNotifications() { wx.navigateTo({ url: '/pages/notification/list/list' }) },
-  goProfile() { wx.navigateTo({ url: '/pages/profile/index/index' }) }
+  goBack() { wx.navigateBack({ delta: 1 }) },
+  goHome() { wx.redirectTo({ url: '/pages/index/index' }) },
+  goNotifications() { wx.redirectTo({ url: '/pages/notification/list/list' }) },
+  goProfile() { wx.redirectTo({ url: '/pages/profile/index/index' }) }
 })

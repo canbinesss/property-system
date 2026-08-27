@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的报修 · 列表与详情（动态版） · 宇程致远物业报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+  --error:#ef4444; --ok:#34b37a; --amber:#f0b35c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;
+  width:100%;max-width:420px;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 导航栏 ---------- */
+.navbar{
+  position:sticky;top:0;z-index:10;flex:none;height:92px;
+  padding:44px 16px 0;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);
+  color:#fff;border-radius:0 0 22px 22px;
+  animation:headIn .7s cubic-bezier(.22,.9,.32,1) both;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .navbar{padding-top:calc(44px + env(safe-area-inset-top));height:calc(92px + env(safe-area-inset-top))}
+}
+@keyframes headIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.back{
+  width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s ease;
+}
+.back:active{transform:scale(.92)}
+.back svg{width:17px;height:17px}
+.nav-title{
+  position:absolute;top:44px;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;letter-spacing:3px;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.nav-title.switching{opacity:0}
+@supports (padding-top: env(safe-area-inset-top)){
+  .nav-title{top:calc(44px + env(safe-area-inset-top))}
+}
+.head-deco{position:absolute;top:0;left:0;right:0;height:100%;pointer-events:none;overflow:hidden}
+.head-deco .orb{position:absolute;border-radius:50%}
+.head-deco .o1{width:200px;height:200px;top:-120px;right:-80px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),rgba(255,255,255,0) 68%)}
+.head-deco .dots{
+  position:absolute;top:12px;right:64px;width:90px;height:56px;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:14px 14px;
+}
+
+/* ---------- 主体 / 视图切换 ---------- */
+main{
+  position:relative;z-index:3;flex:1;
+  padding:14px 16px calc(78px + env(safe-area-inset-bottom));
+}
+.screen.mode-detail main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}
+.view.active{display:block;animation:viewIn .34s cubic-bezier(.22,.9,.32,1) both}
+.view.active.from-back{animation-name:viewBack}
+@keyframes viewIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes viewBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+
+/* ---------- 状态筛选 ---------- */
+.filters{
+  display:flex;gap:9px;overflow-x:auto;padding:2px 2px 4px;
+  margin-bottom:14px;
+  -webkit-overflow-scrolling:touch;
+}
+.filters::-webkit-scrollbar{display:none}
+.f-chip{
+  flex:none;height:34px;padding:0 16px;border-radius:17px;border:none;cursor:pointer;
+  background:#fff;color:var(--muted);
+  font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:1px;
+  box-shadow:0 2px 8px rgba(22,51,126,.06);
+  transition:all .18s ease;
+}
+.f-chip:active{transform:scale(.94)}
+.f-chip.on{
+  background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;
+  box-shadow:0 5px 14px rgba(37,99,235,.35);
+}
+
+/* ---------- 工单卡片 ---------- */
+.o-card{
+  position:relative;background:#fff;border-radius:18px;
+  padding:15px 16px 14px;margin-bottom:13px;
+  box-shadow:0 10px 30px rgba(22,51,126,.07);
+  animation:cardUp .55s cubic-bezier(.22,.9,.32,1) both;
+  cursor:pointer;
+}
+@keyframes cardUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.o-head{
+  display:flex;align-items:center;gap:7px;
+  padding-bottom:11px;border-bottom:1px solid #f2f6fb;
+}
+.o-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.o-dot.s-pending{background:var(--amber);box-shadow:0 0 0 3px rgba(240,179,92,.18)}
+.o-dot.s-processing{background:var(--blue-500);box-shadow:0 0 0 3px rgba(59,130,246,.16);animation:breath 1.8s ease-in-out infinite}
+@keyframes breath{0%,100%{box-shadow:0 0 0 3px rgba(59,130,246,.16)}50%{box-shadow:0 0 0 6px rgba(59,130,246,.06)}}
+.o-dot.s-done{background:var(--ok);box-shadow:0 0 0 3px rgba(52,179,122,.16)}
+.o-dot.s-cancelled{background:#a9b4c4;box-shadow:0 0 0 3px rgba(148,163,184,.16)}
+.o-state{font-size:11.5px;font-weight:700;letter-spacing:1.5px;padding:2.5px 10px;border-radius:8px}
+.o-state.s-pending{color:#b47d24;background:rgba(240,179,92,.18)}
+.o-state.s-processing{color:var(--blue-600);background:rgba(59,130,246,.14)}
+.o-state.s-done{color:var(--ok);background:rgba(52,179,122,.14)}
+.o-state.s-cancelled{color:#93a1b4;background:rgba(148,163,184,.16)}
+.o-date{margin-left:auto;font-size:11.5px;color:#a9b4c4;letter-spacing:.4px}
+.o-rows{padding:12px 0 3px;display:flex;flex-direction:column;gap:9px}
+.o-row{
+  display:flex;align-items:flex-start;gap:9px;
+  line-height:1.6;
+}
+/* 行首图标芯片：统一中性浅蓝，形成安静的视觉节奏（彩色只留给状态语义） */
+.o-ic{
+  width:27px;height:27px;border-radius:9px;flex:none;margin-top:-1px;
+  display:grid;place-items:center;
+  background:#eef4fd;color:#5e83c9;
+}
+.o-ic svg{width:14.5px;height:14.5px}
+/* 字段标签：弱化为辅助层级；高度对齐字段值首行，保证标签与值在同一视觉行 */
+.o-row .k{
+  flex:none;width:58px;height:21px;color:#9aa7b8;font-size:11.5px;letter-spacing:.5px;
+  display:flex;align-items:center;white-space:nowrap;
+}
+/* 字段值分级：类型/位置为辅助信息（灰、常规字重） */
+.o-row .v{flex:1;min-width:0;font-size:13px;font-weight:400;color:#5b6b7e;word-break:break-all}
+/* 报修单号：唯一标识，加粗等宽数字，单行显示 */
+.o-row.no-row .v{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-no{
+  font-family:ui-monospace,"SF Mono",Consolas,Menlo,"PingFang SC",monospace;
+  font-size:13.5px;font-weight:700;letter-spacing:.3px;color:var(--ink);
+}
+/* 状态描述：按状态着语义色 */
+.o-row.desc .v{font-size:12.5px;font-weight:500}
+.o-row.desc.st-pending .v{color:#c98b2d}
+.o-row.desc.st-processing .v{color:var(--blue-600)}
+.o-row.desc.st-done .v{color:var(--ok)}
+.o-row.desc.st-cancelled .v{color:#93a1b4}
+.o-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:11px;margin-top:5px;border-top:1px solid #f4f7fb;
+}
+.o-hint{font-size:11px;color:#a9b4c4;letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+.o-hint svg{width:11px;height:11px}
+.o-detail{
+  flex:none;height:32px;padding:0 15px;border:none;border-radius:10px;cursor:pointer;
+  background:var(--blue-50);color:var(--blue-600);
+  font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px;
+  display:flex;align-items:center;gap:5px;
+  transition:transform .15s ease,background .15s ease;
+}
+.o-detail:active{transform:scale(.94);background:#dbe9fd}
+.o-detail svg{width:12px;height:12px}
+
+/* ---------- 空状态 ---------- */
+.empty{
+  display:none;text-align:center;padding:52px 30px 40px;
+  animation:cardUp .5s ease both;
+}
+.empty.show{display:block}
+.empty .e-ic{
+  width:64px;height:64px;border-radius:20px;margin:0 auto 16px;
+  background:var(--blue-50);color:#9db6dd;display:grid;place-items:center;
+}
+.empty .e-ic svg{width:30px;height:30px}
+.empty b{display:block;font-size:15px;letter-spacing:1px;margin-bottom:6px}
+.empty p{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+/* ---------- 加载更多 / 结尾 ---------- */
+.list-more{padding:8px 0 6px;display:flex;justify-content:center}
+.more-btn{
+  height:36px;padding:0 22px;border:none;border-radius:12px;cursor:pointer;
+  background:transparent;color:#8296ad;
+  font-family:inherit;font-size:12.5px;font-weight:500;letter-spacing:2px;
+  display:flex;align-items:center;gap:7px;
+  transition:color .18s ease;
+}
+.more-btn:active{color:var(--blue-600)}
+.more-btn .spinner{
+  width:12px;height:12px;border-radius:50%;flex:none;
+  border:2px solid rgba(130,150,173,.28);border-top-color:#8296ad;
+  animation:spin .8s linear infinite;
+}
+.list-end{
+  display:none;text-align:center;padding:10px 0 4px;
+  font-size:11.5px;color:#a9b4c4;letter-spacing:.5px;
+}
+.list-end .le-line{
+  display:flex;align-items:center;gap:10px;justify-content:center;
+}
+.list-end .le-line::before,.list-end .le-line::after{
+  content:"";width:36px;height:1px;background:#dbe4f2;
+}
+
+/* ================= 详情视图 ================= */
+/* ---------- 状态横幅卡 ---------- */
+.st-card{
+  position:relative;overflow:hidden;border-radius:18px;
+  padding:16px 17px;margin-bottom:13px;
+  box-shadow:0 10px 30px rgba(22,51,126,.08);
+  animation:secUp .6s .05s cubic-bezier(.22,.9,.32,1) both;
+}
+.st-card.s-pending{background:linear-gradient(120deg,#fdf6e8,#fbf0d8);border:1px solid #f3e3bc}
+.st-card.s-processing{background:linear-gradient(120deg,#eaf2fe,#dbe9fd);border:1px solid #c9dbf7}
+.st-card.s-done{background:linear-gradient(120deg,#ecf9f2,#dff3e8);border:1px solid #c3e7d3}
+.st-card.s-cancelled{background:linear-gradient(120deg,#f3f5f9,#eaeef4);border:1px solid #dfe5ec}
+.st-top{display:flex;align-items:center;gap:8px}
+.st-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.st-card.s-pending .st-dot{background:#e09c2f;box-shadow:0 0 0 4px rgba(224,156,47,.18)}
+.st-card.s-processing .st-dot{background:var(--blue-600);box-shadow:0 0 0 4px rgba(37,99,235,.15);animation:breath2 1.8s ease-in-out infinite}
+@keyframes breath2{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.15)}50%{box-shadow:0 0 0 8px rgba(37,99,235,.05)}}
+.st-card.s-done .st-dot{background:var(--ok);box-shadow:0 0 0 4px rgba(52,179,122,.18)}
+.st-card.s-cancelled .st-dot{background:#a9b4c4;box-shadow:0 0 0 4px rgba(148,163,184,.18)}
+.st-label{font-size:12px;letter-spacing:.5px}
+.st-card.s-pending .st-label{color:#a8842f}
+.st-card.s-processing .st-label{color:var(--blue-700)}
+.st-card.s-done .st-label{color:#27966a}
+.st-card.s-cancelled .st-label{color:#8b98a9}
+.st-name{font-size:19px;font-weight:800;letter-spacing:2px;margin-top:8px}
+.st-card.s-pending .st-name{color:#8a611d}
+.st-card.s-processing .st-name{color:var(--blue-900)}
+.st-card.s-done .st-name{color:#1d7d54}
+.st-card.s-cancelled .st-name{color:#64748b}
+.st-desc{margin-top:5px;font-size:12.5px;line-height:1.7;letter-spacing:.2px}
+.st-card.s-pending .st-desc{color:#a8842f}
+.st-card.s-processing .st-desc{color:#3f5f9e}
+.st-card.s-done .st-desc{color:#3d8f6b}
+.st-card.s-cancelled .st-desc{color:#8b98a9}
+.st-no{
+  margin-top:11px;padding-top:10px;border-top:1px dashed rgba(15,23,42,.1);
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--ink-2);letter-spacing:.6px;
+}
+.st-no svg{width:13px;height:13px;flex:none;color:#8fa3bd}
+.st-no b{font-weight:700;letter-spacing:1px}
+
+/* ---------- 信息卡片 ---------- */
+.sec{
+  position:relative;background:#fff;border-radius:18px;
+  padding:15px 16px 16px;margin-bottom:13px;
+  box-shadow:0 10px 30px rgba(22,51,126,.07);
+  animation:secUp .6s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes secUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sec:nth-of-type(1){animation-delay:.14s}
+.sec:nth-of-type(2){animation-delay:.2s}
+.sec:nth-of-type(3){animation-delay:.26s}
+.sec:nth-of-type(4){animation-delay:.32s}
+.sec:nth-of-type(5){animation-delay:.38s}
+.sec:nth-of-type(6){animation-delay:.44s}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sec-ic{
+  width:28px;height:28px;border-radius:9px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.sec-ic svg{width:15px;height:15px}
+.sec-head b{font-size:15px;letter-spacing:.5px}
+.sec-val{
+  font-size:14px;color:var(--ink-2);line-height:1.75;letter-spacing:.3px;
+  padding-left:37px;word-break:break-all;
+}
+.sec-val.detail-desc{color:var(--ink);font-size:14px}
+
+/* ---------- 照片网格 ---------- */
+.ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding-left:37px}
+.ph{
+  position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:none;cursor:pointer;
+  background:linear-gradient(140deg,#dbe9fd,#c7ddf8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  animation:phIn .4s cubic-bezier(.22,.9,.32,1) both;
+  padding:0;font-family:inherit;
+}
+@keyframes phIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.ph svg{width:22px;height:22px;color:#5b83bd}
+.ph span{font-size:10px;color:#6f92bf;letter-spacing:.5px;font-weight:600}
+.ph:nth-child(2){background:linear-gradient(140deg,#d7ecf7,#bcd9ea)}
+.ph:nth-child(3){background:linear-gradient(140deg,#e3e9fb,#cdd8f5)}
+.ph:active{transform:scale(.96)}
+
+/* ---------- 处理中提示条 ---------- */
+.lock-hint{
+  display:none;align-items:flex-start;gap:8px;
+  margin-bottom:13px;padding:12px 14px;border-radius:14px;
+  background:#fef9ec;border:1px solid #f3e5bf;
+  font-size:12px;color:#a8842f;line-height:1.7;letter-spacing:.2px;
+  animation:secUp .6s .1s cubic-bezier(.22,.9,.32,1) both;
+}
+.lock-hint.show{display:flex}
+.lock-hint svg{width:14px;height:14px;flex:none;margin-top:3px}
+
+/* ---------- 底部操作栏（详情） ---------- */
+.actionbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:none;gap:12px;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+}
+.screen.mode-detail .actionbar{display:flex}
+.btn{
+  flex:1;height:48px;border:none;border-radius:14px;cursor:pointer;
+  font-size:15px;font-weight:700;letter-spacing:2px;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn svg{width:15px;height:15px}
+.btn-ghost{
+  background:#f1f5fa;color:var(--muted);
+  box-shadow:inset 0 0 0 1.5px #dfe7f0;
+}
+.btn-main{
+  background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;
+  box-shadow:0 8px 20px rgba(37,99,235,.35);
+}
+.btn-danger{
+  background:linear-gradient(120deg,#8f1d1d,#ef4444);color:#fff;
+  box-shadow:0 8px 20px rgba(239,68,68,.32);
+}
+.btn .spinner{
+  width:15px;height:15px;border-radius:50%;flex:none;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 取消确认弹窗 ---------- */
+.mask{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);
+  display:flex;align-items:center;justify-content:center;padding:28px;
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.mask.show{opacity:1;pointer-events:auto}
+.modal{
+  position:relative;width:100%;max-width:320px;background:#fff;border-radius:22px;
+  padding:26px 22px 20px;text-align:center;
+  transform:scale(.86);opacity:0;transition:all .3s cubic-bezier(.22,.9,.32,1);
+}
+.mask.show .modal{transform:scale(1);opacity:1}
+.md-close{
+  position:absolute;top:12px;right:12px;width:28px;height:28px;
+  border:none;border-radius:50%;cursor:pointer;
+  background:#f1f5fa;color:#93a1b4;
+  display:grid;place-items:center;
+  transition:background .16s ease,transform .15s ease;
+}
+.md-close:active{transform:scale(.9);background:#e6edf6}
+.md-close svg{width:13px;height:13px}
+.md-ic{
+  width:56px;height:56px;border-radius:18px;margin:0 auto 14px;
+  display:grid;place-items:center;
+  background:#fdf3e4;color:#c98b2d;
+}
+.md-ic svg{width:27px;height:27px}
+.md-title{font-size:16.5px;font-weight:700;letter-spacing:1px;margin-bottom:9px}
+.md-text{font-size:13px;color:var(--muted);line-height:1.8;letter-spacing:.2px}
+.md-btns{display:flex;gap:10px;margin-top:20px}
+.md-btn{
+  flex:1;height:42px;border:none;border-radius:12px;cursor:pointer;
+  font-size:13.5px;font-weight:700;letter-spacing:1.5px;font-family:inherit;
+  transition:transform .15s ease;
+}
+.md-btn:active{transform:scale(.96)}
+.md-cancel{background:#f1f5fa;color:var(--muted);box-shadow:inset 0 0 0 1.5px #dfe7f0}
+.md-ok{background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.32)}
+.md-ok.danger{background:linear-gradient(120deg,#8f1d1d,#ef4444);box-shadow:0 6px 16px rgba(239,68,68,.32)}
+
+/* ---------- 加载骨架屏（详情） ---------- */
+.sk-wrap{display:none;padding:10px 0 30px;text-align:center}
+.sk-wrap.show{display:block}
+.sk-card{
+  height:88px;border-radius:18px;background:#fff;margin-bottom:13px;
+  box-shadow:0 10px 30px rgba(22,51,126,.05);
+  position:relative;overflow:hidden;
+}
+.sk-card::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(226,236,250,.85) 50%,transparent 70%);
+  animation:shimmer 1.4s infinite;
+  transform:translateX(-100%);
+}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.sk-tip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;color:#93a1b4;letter-spacing:.5px;margin-top:8px;
+}
+.sk-tip .spinner{
+  width:14px;height:14px;border-radius:50%;flex:none;
+  border:2px solid #dbe4f2;border-top-color:var(--blue-500);
+  animation:spin .8s linear infinite;
+}
+
+/* ---------- 底部导航（列表） ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+}
+.screen.mode-detail .tabbar{display:none}
+.tab{
+  flex:1;border:none;background:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:inherit;font-size:10.5px;font-weight:600;letter-spacing:.5px;
+  color:#93a1b4;position:relative;padding:4px 0;
+  transition:color .18s ease;
+}
+.tab svg{width:21px;height:21px}
+.tab.active{color:var(--blue-600)}
+.tab.active::before{
+  content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  width:26px;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--blue-700),var(--blue-400));
+}
+.tab .badge{
+  position:absolute;top:0;right:calc(50% - 24px);
+  min-width:15px;height:15px;padding:0 4px;border-radius:8px;
+  background:linear-gradient(120deg,#ef4444,#f97316);color:#fff;
+  font-size:9px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px rgba(239,68,68,.4);
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translate(-50%,-12px);z-index:80;
+  max-width:82%;padding:11px 18px;border-radius:12px;
+  background:rgba(15,23,42,.9);color:#fff;font-size:13px;line-height:1.5;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:all .28s cubic-bezier(.22,.9,.32,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:360px){
+  .o-row{gap:7px}
+  .o-row .k{width:52px}
+  .o-ic{width:25px;height:25px;border-radius:8px}
+  .o-ic svg{width:13.5px;height:13.5px}
+  .o-no{font-size:12px;letter-spacing:.2px}
+  .f-chip{padding:0 13px;font-size:12px}
+  .sec-val{padding-left:0}
+  .ph-grid{padding-left:0}
+  .btn{letter-spacing:1px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="head-deco"><div class="orb o1"></div><div class="dots"></div></div>
+    <button class="back" id="backBtn" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <div class="nav-title" id="navTitle">我的报修</div>
+  </header>
+
+  <main>
+    <!-- ================= 视图一：列表 ================= -->
+    <section class="view active" id="viewList">
+      <!-- 状态筛选（默认：全部，蓝底白字） -->
+      <div class="filters" id="filters">
+        <button class="f-chip on" data-f="all">全部</button>
+        <button class="f-chip" data-f="pending">待接单</button>
+        <button class="f-chip" data-f="processing">处理中</button>
+        <button class="f-chip" data-f="done">已完成</button>
+        <button class="f-chip" data-f="cancelled">已取消</button>
+      </div>
+
+      <!-- 工单列表（按创建时间倒序，JS 渲染） -->
+      <div id="orderList"></div>
+
+      <!-- 空状态 -->
+      <div class="empty" id="emptyBox">
+        <div class="e-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <b>暂无该状态的报修记录</b>
+        <p>切换上方筛选条件，或去首页提交新的报修</p>
+      </div>
+
+      <!-- 加载更多 -->
+      <div class="list-more" id="moreBox">
+        <button class="more-btn" id="moreBtn">加载更多</button>
+      </div>
+
+      <!-- 结尾标记 -->
+      <div class="list-end" id="listEnd">
+        <span class="le-line">已加载全部报修记录</span>
+      </div>
+    </section>
+
+    <!-- ================= 视图二：详情 ================= -->
+    <section class="view" id="viewDetail">
+      <!-- 加载骨架屏 -->
+      <div class="sk-wrap show" id="skWrap">
+        <div class="sk-card"></div>
+        <div class="sk-card"></div>
+        <div class="sk-card"></div>
+        <div class="sk-card"></div>
+        <div class="sk-tip"><span class="spinner"></span>正在加载工单详情…</div>
+      </div>
+
+      <!-- 详情内容（JS 渲染） -->
+      <div id="detailBox" style="display:none"></div>
+    </section>
+  </main>
+
+  <!-- 底部导航（列表视图） -->
+  <nav class="tabbar">
+    <button class="tab active" data-goto="../首页/首页.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-tab="服务指南">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>服务指南</span>
+    </button>
+    <button class="tab" data-goto="../消息/消息通知列表.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span>消息</span>
+      <i class="badge">3</i>
+    </button>
+    <button class="tab" data-tab="我的">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 底部操作栏（详情视图，按状态 JS 渲染按钮） -->
+  <nav class="actionbar" id="actionbar"></nav>
+
+  <!-- 取消报修确认弹窗 -->
+  <div class="mask" id="cancelMask">
+    <div class="modal">
+      <button class="md-close" id="cancelClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="md-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </div>
+      <div class="md-title">确认取消报修吗？</div>
+      <p class="md-text" id="cancelText">取消后该工单将关闭，如需维修请重新提交报修</p>
+      <div class="md-btns">
+        <button class="md-btn md-cancel" id="cancelNo">继续维修</button>
+        <button class="md-btn md-ok danger" id="cancelYes">确认取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+
+  /* ================= 工单数据（列表与详情共用一套，按创建时间倒序） ================= */
+  var ORDERS={
+    'BX20260825001':{state:'processing',typeName:'水电类 · 灯管不亮',pos:'教学楼B座301教室',
+      desc:'教室后排灯管不亮，影响学生学习，需要更换。',
+      photos:2,time:'2026-08-25 14:00 ～ 17:00',created:'2026-08-25 14:30',
+      stateDesc:'维修人员已接单，正在赶往现场'},
+    'BX20260825003':{state:'pending',typeName:'设备类 · 空调不制冷',pos:'图书馆B座3楼301室',
+      desc:'空调开机后不制冷，遥控器无反应，出风口无冷风，请尽快安排维修人员上门查看。',
+      photos:3,time:'2026-08-26 09:00 ～ 12:00',created:'2026-08-25 10:20',
+      stateDesc:'已提交，等待维修人员接单'},
+    'BX20260824005':{state:'done',typeName:'土建类 · 门锁损坏',pos:'宿舍区A栋205室',
+      desc:'宿舍门锁无法正常上锁，钥匙转动困难，存在安全隐患。',
+      photos:3,time:'2026-08-24 09:00 ～ 12:00',created:'2026-08-24 16:30',
+      stateDesc:'已完成维修，期待您的评价'},
+    'BX20260823002':{state:'done',typeName:'网络类 · 网络不通',pos:'实验楼C座402机房',
+      desc:'机房有线网络全部断开，无法上网，影响上机课程进行。',
+      photos:3,time:'2026-08-23 14:00 ～ 17:00',created:'2026-08-23 11:20',
+      stateDesc:'已完成维修，期待您的评价'},
+    'BX20260823001':{state:'cancelled',typeName:'水电类 · 水龙头漏水',pos:'宿舍区B栋305室',
+      desc:'洗手台水龙头关不严，一直滴水，浪费水资源。',
+      photos:2,time:'2026-08-23 09:00 ～ 12:00',created:'2026-08-23 09:00',
+      stateDesc:'已取消报修，可重新提交'},
+    'BX20260822003':{state:'processing',typeName:'网络类 · 信号故障',pos:'实验楼C座402机房',
+      desc:'无线网络信号极弱且频繁掉线，影响正常使用。',
+      photos:1,time:'2026-08-23 09:00 ～ 12:00',created:'2026-08-22 15:10',
+      stateDesc:'维修人员已接单，正在检测线路'},
+    'BX20260822006':{state:'done',typeName:'设备类 · 投影仪故障',pos:'教学楼A座105阶梯教室',
+      desc:'投影仪无法开机，指示灯不亮，怀疑电源模块故障。',
+      photos:2,time:'2026-08-22 18:00 ～ 20:30',created:'2026-08-22 14:05',
+      stateDesc:'已完成维修，期待您的评价'},
+    'BX20260821001':{state:'pending',typeName:'其他 · 公告栏松动',pos:'校园公共区域 · 操场东侧',
+      desc:'操场东侧宣传公告栏固定螺丝松动，玻璃面板晃动，存在掉落风险。',
+      photos:2,time:'2026-08-21 09:00 ～ 12:00',created:'2026-08-21 08:45',
+      stateDesc:'已提交，等待维修人员接单'}
+  };
+  var STATE_NAME={pending:'待接单',processing:'处理中',done:'已完成',cancelled:'已取消'};
+  var PAGE_SIZE=5;
+
+  /* ================= 图标库 ================= */
+  var IC={
+    file:'<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/>',
+    no:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+    pos:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    type:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6.09 5.9L3 17.8V21h3.2l5.6-5.61a4.5 4.5 0 0 0 5.9-6.09L14.5 12.5l-3-3Z"/>',
+    info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    desc:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    photo:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>'
+  };
+
+  /* ================= 视图切换 ================= */
+  var screen=document.getElementById('screen');
+  var viewList=document.getElementById('viewList');
+  var viewDetail=document.getElementById('viewDetail');
+  var navTitle=document.getElementById('navTitle');
+  var mode='list',currentNo=null,listScroll=0;
+
+  function switchTitle(text){
+    navTitle.classList.add('switching');
+    setTimeout(function(){
+      navTitle.textContent=text;
+      navTitle.classList.remove('switching');
+    },160);
+  }
+  function activate(view,fromBack){
+    viewList.classList.remove('active');
+    viewDetail.classList.remove('active');
+    void view.offsetWidth; /* 重置动画 */
+    view.classList.add('active');
+    if(fromBack){view.classList.add('from-back');}
+  }
+
+  function enterDetail(no){
+    if(!ORDERS[no])return;
+    currentNo=no;
+    listScroll=window.scrollY;               /* 记忆列表滚动位置 */
+    mode='detail';
+    screen.classList.add('mode-detail');
+    switchTitle('报修详情');
+    activate(viewDetail,false);
+    window.scrollTo(0,0);
+    /* 骨架屏 → 渲染详情（模拟接口 700ms） */
+    document.getElementById('skWrap').classList.add('show');
+    document.getElementById('detailBox').style.display='none';
+    document.getElementById('detailBox').innerHTML='';
+    document.getElementById('actionbar').innerHTML='';
+    setTimeout(renderDetail,700);
+  }
+
+  function backToList(){
+    mode='list';currentNo=null;
+    screen.classList.remove('mode-detail');
+    document.getElementById('cancelMask').classList.remove('show');
+    switchTitle('我的报修');
+    activate(viewList,true);
+    applyFilter();
+    /* 恢复列表滚动位置 */
+    setTimeout(function(){window.scrollTo(0,listScroll);},20);
+  }
+
+  /* ================= 列表视图 ================= */
+  var filter='all',shown=PAGE_SIZE;
+  var listBox=document.getElementById('orderList');
+
+  function filteredKeys(){
+    return Object.keys(ORDERS).filter(function(no){
+      return filter==='all'||ORDERS[no].state===filter;
+    });
+  }
+
+  function makeCard(no,delay){
+    var o=ORDERS[no];
+    var card=document.createElement('div');
+    card.className='o-card';
+    card.style.animationDelay=delay+'ms';
+    card.innerHTML=
+      '<div class="o-head">'+
+        '<span class="o-dot s-'+o.state+'"></span>'+
+        '<span class="o-state s-'+o.state+'">'+STATE_NAME[o.state]+'</span>'+
+        '<span class="o-date">'+o.created+'</span>'+
+      '</div>'+
+      '<div class="o-rows">'+
+        '<div class="o-row no-row"><span class="o-ic">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.no+'</svg>'+
+          '</span><span class="k">报修单号</span><span class="v"><span class="o-no">'+no+'</span></span></div>'+
+        '<div class="o-row"><span class="o-ic">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.type+'</svg>'+
+          '</span><span class="k">故障类型</span><span class="v">'+o.typeName+'</span></div>'+
+        '<div class="o-row"><span class="o-ic">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.pos+'</svg>'+
+          '</span><span class="k">位置</span><span class="v">'+o.pos+'</span></div>'+
+        '<div class="o-row desc st-'+o.state+'"><span class="o-ic">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.info+'</svg>'+
+          '</span><span class="k">状态描述</span><span class="v">'+o.stateDesc+'</span></div>'+
+      '</div>'+
+      '<div class="o-foot">'+
+        '<span class="o-hint">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.file+'</svg>'+
+          '点击查看工单完整信息'+
+        '</span>'+
+        '<button class="o-detail">查看详情'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'+
+        '</button>'+
+      '</div>';
+    card.addEventListener('click',function(){enterDetail(no);});
+    return card;
+  }
+
+  function applyFilter(keepScroll){
+    listBox.innerHTML='';
+    var keys=filteredKeys();
+    var delay=0;
+    keys.slice(0,shown).forEach(function(no){
+      listBox.appendChild(makeCard(no,delay));
+      delay+=60;
+    });
+    document.getElementById('emptyBox').classList.toggle('show',keys.length===0);
+    var hasMore=keys.length>shown;
+    document.getElementById('moreBox').style.display=hasMore?'flex':'none';
+    document.getElementById('listEnd').style.display=(!hasMore&&keys.length>0)?'block':'none';
+    var moreBtn=document.getElementById('moreBtn');
+    moreBtn.innerHTML='加载更多';
+    if(!keepScroll){window.scrollTo(0,0);}
+  }
+
+  /* 筛选切换 */
+  Array.prototype.forEach.call(document.querySelectorAll('.f-chip'),function(chip){
+    chip.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.f-chip'),function(c){c.classList.remove('on');});
+      chip.classList.add('on');
+      filter=chip.getAttribute('data-f');
+      shown=PAGE_SIZE;
+      applyFilter();
+    });
+  });
+
+  /* 加载更多 */
+  var moreBtn=document.getElementById('moreBtn');
+  var moreLoading=false;
+  moreBtn.addEventListener('click',function(){
+    if(moreLoading)return;
+    moreLoading=true;
+    moreBtn.innerHTML='<span class="spinner"></span>正在加载…';
+    setTimeout(function(){
+      shown+=PAGE_SIZE;
+      applyFilter(true);
+      moreLoading=false;
+    },900);
+  });
+
+  /* ================= 详情视图 ================= */
+  var detailBox=document.getElementById('detailBox');
+  var actionbar=document.getElementById('actionbar');
+
+  function renderDetail(){
+    document.getElementById('skWrap').classList.remove('show');
+    var no=currentNo,o=ORDERS[no],st=o.state;
+
+    /* 状态横幅 */
+    var html='';
+    html+='<div class="st-card s-'+st+'">'+
+      '<div class="st-top"><span class="st-dot"></span><span class="st-label">工单状态</span></div>'+
+      '<div class="st-name">'+STATE_NAME[st]+'</div>'+
+      '<p class="st-desc">'+o.stateDesc+'</p>'+
+      '<div class="st-no">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC.file+'</svg>'+
+        '报修单号：<b>'+no+'</b><span style="margin-left:auto;font-size:11px;font-weight:400;opacity:.75">提交于 '+o.created+'</span>'+
+      '</div></div>';
+
+    /* 处理中：锁定提示（不可修改/取消） */
+    if(st==='processing'){
+      html+='<div class="lock-hint show">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'+
+        '<span>工单处理中不可自行修改或取消，如需变更请联系物业管理员手动处理。</span></div>';
+    }
+
+    /* 六张信息卡 */
+    function sec(icon,title,val,extraCls){
+      return '<section class="sec"><div class="sec-head"><span class="sec-ic">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+
+        '</span><b>'+title+'</b></div><p class="sec-val '+(extraCls||'')+'">'+val+'</p></section>';
+    }
+    html+=sec(IC.pos,'报修位置',o.pos);
+    html+=sec(IC.type,'故障类型',o.typeName);
+    html+=sec(IC.desc,'故障描述',o.desc,'detail-desc');
+
+    /* 现场照片 */
+    var phs='';
+    for(var i=1;i<=o.photos;i++){
+      phs+='<button class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC.photo+'</svg><span>照片'+i+'</span></button>';
+    }
+    html+='<section class="sec"><div class="sec-head"><span class="sec-ic">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC.photo+'</svg>'+
+      '</span><b>现场照片</b></div><div class="ph-grid">'+phs+'</div></section>';
+
+    html+=sec(IC.user,'报修人联系方式','联系人：张三<br>联系电话：138****1234');
+    html+=sec(IC.clock,'期望上门维修时间',o.time);
+
+    detailBox.innerHTML=html;
+    detailBox.style.display='block';
+
+    /* 照片点击 → 预览占位 */
+    Array.prototype.forEach.call(detailBox.querySelectorAll('.ph'),function(p){
+      p.addEventListener('click',function(){showToast('照片大图预览开发中');});
+    });
+
+    /* ---------- 按状态渲染底部按钮（页面说明 3.2） ---------- */
+    actionbar.innerHTML='';
+    function mkBtn(cls,icon,text){
+      var b=document.createElement('button');
+      b.className='btn '+cls;
+      b.innerHTML=(icon?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>':'')+text;
+      return b;
+    }
+    if(st==='pending'){
+      /* 待接单：修改报修 + 取消报修 */
+      var editBtn=mkBtn('btn-ghost','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>','修改报修');
+      editBtn.addEventListener('click',function(){
+        location.href='../新增报修/师生报修页面.html?mode=edit&no='+no;
+      });
+      var cancelBtn=mkBtn('btn-danger','<path d="M18 6 6 18M6 6l12 12"/>','取消报修');
+      cancelBtn.addEventListener('click',function(){
+        document.getElementById('cancelText').innerHTML='取消后工单 <b style="color:#8f1d1d">'+no+'</b> 将关闭<br>如需维修请重新提交报修';
+        document.getElementById('cancelMask').classList.add('show');
+      });
+      actionbar.appendChild(editBtn);
+      actionbar.appendChild(cancelBtn);
+    }else if(st==='processing'){
+      /* 处理中：联系物业 */
+      var callBtn=mkBtn('btn-main','<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/>','联系物业');
+      callBtn.addEventListener('click',function(){
+        location.href='tel:06321234567';
+      });
+      actionbar.appendChild(callBtn);
+    }else if(st==='done'){
+      /* 已完成：去评价 */
+      var evBtn=mkBtn('btn-main','<path d="M12 2l2.9 6.26L21 9.27l-4.5 4.38L17.8 20 12 16.9 6.2 20l1.3-6.35L3 9.27l6.1-1.01Z"/>','去评价');
+      evBtn.addEventListener('click',function(){
+        showToast('「评价」页面开发中，敬请期待');
+      });
+      actionbar.appendChild(evBtn);
+    }else{
+      /* 已取消：新增报修 */
+      var reBtn=mkBtn('btn-main','<path d="M12 5v14M5 12h14"/>','新增报修');
+      reBtn.addEventListener('click',function(){
+        location.href='../新增报修/师生报修页面.html';
+      });
+      actionbar.appendChild(reBtn);
+    }
+  }
+
+  /* ================= 取消弹窗 ================= */
+  document.getElementById('cancelNo').addEventListener('click',function(){
+    document.getElementById('cancelMask').classList.remove('show');
+  });
+  document.getElementById('cancelClose').addEventListener('click',function(){
+    document.getElementById('cancelMask').classList.remove('show');
+  });
+  document.getElementById('cancelMask').addEventListener('click',function(e){
+    if(e.target===this){this.classList.remove('show');}
+  });
+  document.getElementById('cancelYes').addEventListener('click',function(){
+    document.getElementById('cancelMask').classList.remove('show');
+    var btn=document.querySelector('.actionbar .btn-danger');
+    if(btn){
+      btn.disabled=true;
+      btn.innerHTML='<span class="spinner"></span>正在取消…';
+    }
+    setTimeout(function(){
+      /* 动态更新工单状态 → 列表实时反映取消结果 */
+      if(currentNo&&ORDERS[currentNo]){
+        ORDERS[currentNo].state='cancelled';
+        ORDERS[currentNo].stateDesc='已取消报修，可重新提交';
+      }
+      showToast('工单已取消，可重新提交报修');
+      setTimeout(backToList,900);
+    },800);
+  });
+
+  /* ================= 返回按钮（按当前视图分发） ================= */
+  document.getElementById('backBtn').addEventListener('click',function(){
+    if(mode==='detail'){backToList();}
+    else{
+      if(history.length>1){history.back();}
+      else{location.href='../首页/首页.html';}
+    }
+  });
+
+  /* ================= 底部导航 ================= */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-goto]'),function(tab){
+    tab.addEventListener('click',function(){location.href=tab.getAttribute('data-goto');});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'),function(tab){
+    tab.addEventListener('click',function(){
+      showToast('「'+tab.getAttribute('data-tab')+'」页面开发中，敬请期待');
+    });
+  });
+
+  /* ================= 初始化 ================= */
+  applyFilter();
+  /* 支持 #no=BX2026… 直达详情（演示用深链） */
+  var m=/[#&]no=([^&]+)/.exec(location.hash);
+  if(m&&ORDERS[decodeURIComponent(m[1])]){enterDetail(decodeURIComponent(m[1]));}
+})();
+</script>
+</body>
+</html>

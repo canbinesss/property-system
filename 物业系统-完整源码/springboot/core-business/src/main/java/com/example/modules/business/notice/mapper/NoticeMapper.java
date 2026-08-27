@@ -26,7 +26,8 @@ public interface NoticeMapper {
 
     List<NoticeRead> selectUnreadList(Long noticeId);
 
-    void insertReadRecord(Long noticeId, String residenceId);
+    void insertReadRecord(@org.apache.ibatis.annotations.Param("noticeId") Long noticeId,
+                          @org.apache.ibatis.annotations.Param("residenceId") String residenceId);
     
     List<java.util.Map<String, Object>> selectSummary(String title);
     
@@ -34,7 +35,9 @@ public interface NoticeMapper {
     
     void updateStatus(@org.apache.ibatis.annotations.Param("noticeId") Long noticeId, @org.apache.ibatis.annotations.Param("status") Integer status);
     
-    void updateReadStatus(Long noticeId, String residenceId, Integer readStatus);
+    void updateReadStatus(@org.apache.ibatis.annotations.Param("noticeId") Long noticeId,
+                          @org.apache.ibatis.annotations.Param("residenceId") String residenceId,
+                          @org.apache.ibatis.annotations.Param("readStatus") Integer readStatus);
 
     void initReadRecords(Long noticeId);
     

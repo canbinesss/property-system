@@ -1,4 +1,4 @@
 {
-  "navigationBarTitleText": "我的报修",
+  "navigationStyle": "custom",
   "usingComponents": {"status-tag": "/components/status-tag/status-tag"}
 }

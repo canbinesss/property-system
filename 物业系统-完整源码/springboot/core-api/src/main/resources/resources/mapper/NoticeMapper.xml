@@ -31,7 +31,8 @@
             COALESCE(nr.read_status, 0) as isRead
         FROM notice n
         LEFT JOIN user u ON u.user_id = #{currentUserId}
-        LEFT JOIN notice_read nr ON n.notice_id = nr.notice_id AND nr.residence_id = u.residence_id
+        LEFT JOIN notice_read nr ON n.notice_id = nr.notice_id
+            AND nr.residence_id = COALESCE(NULLIF(u.residence_id, ''), CONCAT('USER:', u.user_id))
         <where>
             <if test="title != null and title != ''">
                 AND n.title LIKE CONCAT('%', #{title}, '%')

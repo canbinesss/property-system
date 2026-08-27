@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我要报修 · 宇程致远物业报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+  --error:#ef4444; --ok:#34b37a; --amber:#f0b35c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;
+  width:100%;max-width:420px;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 导航栏 ---------- */
+.navbar{
+  position:sticky;top:0;z-index:10;flex:none;height:92px;
+  padding:44px 16px 0;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);
+  color:#fff;border-radius:0 0 22px 22px;
+  animation:headIn .7s cubic-bezier(.22,.9,.32,1) both;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .navbar{padding-top:calc(44px + env(safe-area-inset-top));height:calc(92px + env(safe-area-inset-top))}
+}
+@keyframes headIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.back{
+  width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s ease;
+}
+.back:active{transform:scale(.92)}
+.back svg{width:17px;height:17px}
+.nav-title{
+  position:absolute;top:44px;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;letter-spacing:3px;pointer-events:none;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .nav-title{top:calc(44px + env(safe-area-inset-top))}
+}
+.head-deco{position:absolute;top:0;left:0;right:0;height:92px;pointer-events:none;overflow:hidden}
+.head-deco .orb{position:absolute;border-radius:50%}
+.head-deco .o1{width:200px;height:200px;top:-120px;right:-80px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),rgba(255,255,255,0) 68%)}
+.head-deco .dots{
+  position:absolute;top:12px;right:64px;width:90px;height:56px;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:14px 14px;
+}
+
+/* ---------- 主体 ---------- */
+main{
+  position:relative;z-index:3;flex:1;
+  padding:14px 16px calc(96px + env(safe-area-inset-bottom));
+}
+.sec{
+  position:relative;background:#fff;border-radius:18px;
+  padding:16px 16px 17px;margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(22,51,126,.07);
+  animation:secUp .65s cubic-bezier(.22,.9,.32,1) both;
+}
+.sec:nth-of-type(1){animation-delay:.14s}
+.sec:nth-of-type(2){animation-delay:.2s}
+.sec:nth-of-type(3){animation-delay:.26s}
+.sec:nth-of-type(4){animation-delay:.32s}
+.sec:nth-of-type(5){animation-delay:.38s}
+.sec:nth-of-type(6){animation-delay:.44s}
+@keyframes secUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sec-ic{
+  width:28px;height:28px;border-radius:9px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.sec-ic svg{width:15px;height:15px}
+.sec-head b{font-size:15px;letter-spacing:.5px}
+.req{color:var(--error);font-size:15px;font-weight:700;margin-left:1px}
+.sec-head .sub{margin-left:auto;font-size:11px;color:#a9b4c4;letter-spacing:.4px}
+
+/* ---------- 表单控件 ---------- */
+.field{
+  width:100%;height:46px;padding:0 14px;border-radius:12px;
+  border:1.5px solid #e6edf6;background:#f7f9fc;color:var(--ink);
+  font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.field::placeholder{color:#a9b6c6}
+.field:focus{border-color:var(--blue-400);background:#fff;box-shadow:0 0 0 4px rgba(59,130,246,.1)}
+.field.err{border-color:var(--error);background:#fef7f7;animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+/* 选择器触发按钮 */
+.sel{
+  width:100%;height:46px;padding:0 13px;border-radius:12px;cursor:pointer;
+  border:1.5px solid #e6edf6;background:#f7f9fc;
+  display:flex;align-items:center;gap:9px;text-align:left;
+  font-family:inherit;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.sel .s-ic{width:17px;height:17px;flex:none;color:#8fa3bd}
+.sel .s-ic svg{width:100%;height:100%;display:block}
+.sel .s-txt{flex:1;min-width:0;font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;color:#a9b6c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel .s-txt.chosen{color:var(--ink);font-weight:400}
+.sel .s-arrow{flex:none;color:#93a1b4;transition:transform .25s ease}
+.sel .s-arrow svg{width:14px;height:14px;display:block}
+.sel.err{border-color:var(--error);background:#fef7f7;animation:shake .4s ease}
+.sel.chosen{border-color:#c9dbf7;background:#f4f8ff}
+.sel.chosen .s-ic{color:var(--blue-600)}
+
+/* 文本域：字体与输入框完全统一，仅行高放宽以利多行阅读 */
+.ta-wrap{position:relative}
+textarea.field{
+  height:112px;padding:12px 14px;resize:none;
+  font-family:inherit;font-size:14px;font-weight:400;color:var(--ink);line-height:1.7;
+}
+.ta-count{
+  position:absolute;right:12px;bottom:10px;
+  font-size:11px;color:#a9b4c4;letter-spacing:.5px;pointer-events:none;
+}
+.ta-count.max{color:var(--error)}
+
+/* ---------- 照片网格 ---------- */
+.ph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ph{
+  position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;
+  background:linear-gradient(140deg,#dbe9fd,#c7ddf8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  animation:phIn .4s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes phIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+.ph svg{width:22px;height:22px;color:#5b83bd}
+.ph span{font-size:10px;color:#6f92bf;letter-spacing:.5px;font-weight:600}
+.ph:nth-child(2){background:linear-gradient(140deg,#d7ecf7,#bcd9ea)}
+.ph:nth-child(3){background:linear-gradient(140deg,#e3e9fb,#cdd8f5)}
+.ph:nth-child(4){background:linear-gradient(140deg,#dcf0e8,#c3e4d5)}
+.ph:nth-child(5){background:linear-gradient(140deg,#f7ecd9,#efdcbc)}
+.ph:nth-child(6){background:linear-gradient(140deg,#f2e3f3,#e5cfe8)}
+.ph-del{
+  position:absolute;top:5px;right:5px;width:19px;height:19px;border:none;border-radius:50%;
+  background:rgba(15,23,42,.55);color:#fff;cursor:pointer;
+  display:grid;place-items:center;font-size:11px;line-height:1;
+  backdrop-filter:blur(2px);
+}
+.ph-add{
+  position:relative;aspect-ratio:1/1;border-radius:12px;cursor:pointer;
+  border:1.5px dashed #b9cdf0;background:#f7faff;color:var(--blue-500);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:background .18s ease,border-color .18s ease;
+  animation:phIn .4s cubic-bezier(.22,.9,.32,1) both;
+}
+.ph-add:active{background:#eef4fd}
+.ph-add svg{width:20px;height:20px}
+.ph-add span{font-size:10.5px;color:var(--muted);letter-spacing:1px}
+.ph-add.full{opacity:.45;pointer-events:none}
+.ph-hint{margin-top:11px;font-size:11.5px;color:#93a1b4;letter-spacing:.3px;display:flex;align-items:center;gap:5px}
+.ph-hint svg{width:12px;height:12px;flex:none;color:#b7c5d6}
+
+/* 位置 / 联系方式 · 分步层级标签 */
+.step-lab{
+  display:flex;align-items:center;gap:4px;
+  font-size:12px;color:var(--muted);letter-spacing:.3px;
+  margin:11px 0 6px;
+}
+.step-lab:first-of-type{margin-top:0}
+.step-lab.ready{color:var(--blue-600)}
+
+/* 时间提示 */
+.time-hint{
+  margin-top:11px;padding:9px 12px;border-radius:10px;
+  background:#fef9ec;color:#a8842f;
+  font-size:11.5px;line-height:1.6;letter-spacing:.2px;
+  display:flex;align-items:flex-start;gap:6px;
+}
+.time-hint svg{width:13px;height:13px;flex:none;margin-top:3px}
+
+/* 紧急电话卡 */
+.call-card{
+  background:linear-gradient(120deg,#fdf6e3,#fbf3dc);
+  border:1px solid #f3e5bf;border-radius:16px;
+  padding:14px 16px;margin-bottom:14px;
+  display:flex;align-items:center;gap:11px;
+  animation:secUp .65s .5s cubic-bezier(.22,.9,.32,1) both;
+}
+.call-card .cc-ic{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  background:#f7e9bd;color:#b58a2a;display:grid;place-items:center;
+}
+.call-card .cc-ic svg{width:17px;height:17px}
+.call-card p{flex:1;min-width:0;font-size:12.5px;color:#8a6d23;line-height:1.55}
+.call-card a{
+  flex:none;height:32px;padding:0 14px;border-radius:10px;
+  background:linear-gradient(120deg,#f2c14e,#e8a93a);color:#fff;
+  font-size:12px;font-weight:700;letter-spacing:1px;text-decoration:none;
+  display:flex;align-items:center;gap:5px;
+  box-shadow:0 4px 12px rgba(232,169,58,.4);
+  transition:transform .15s ease;
+}
+.call-card a:active{transform:scale(.95)}
+.call-card a svg{width:12px;height:12px}
+
+/* ---------- 底部操作栏 ---------- */
+.actionbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;gap:12px;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+}
+.btn{
+  flex:1;height:48px;border:none;border-radius:14px;cursor:pointer;
+  font-size:15px;font-weight:700;letter-spacing:2px;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-ghost{
+  background:#f1f5fa;color:var(--muted);
+  box-shadow:inset 0 0 0 1.5px #dfe7f0;
+}
+.btn-ghost svg{width:15px;height:15px}
+.btn-main{
+  background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;
+  box-shadow:0 8px 20px rgba(37,99,235,.35);
+}
+.btn-main svg{width:16px;height:16px}
+.btn-main:disabled{opacity:.7;pointer-events:none}
+.btn .spinner{
+  width:15px;height:15px;border-radius:50%;flex:none;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 弹窗（double confirm） ---------- */
+.mask{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);
+  display:flex;align-items:center;justify-content:center;padding:28px;
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.mask.show{opacity:1;pointer-events:auto}
+.modal{
+  width:100%;max-width:320px;background:#fff;border-radius:22px;
+  padding:26px 22px 20px;text-align:center;
+  transform:scale(.86);opacity:0;transition:all .3s cubic-bezier(.22,.9,.32,1);
+}
+.mask.show .modal{transform:scale(1);opacity:1}
+.md-ic{
+  width:56px;height:56px;border-radius:18px;margin:0 auto 14px;
+  display:grid;place-items:center;
+}
+.md-ic.ask{background:var(--blue-50);color:var(--blue-600)}
+.md-ic.warn{background:#fdf3e4;color:#c98b2d}
+.md-ic svg{width:27px;height:27px}
+.md-title{font-size:16.5px;font-weight:700;letter-spacing:1px;margin-bottom:9px}
+.md-text{font-size:13px;color:var(--muted);line-height:1.8;letter-spacing:.2px}
+.md-btns{display:flex;gap:10px;margin-top:20px}
+.md-btn{
+  flex:1;height:42px;border:none;border-radius:12px;cursor:pointer;
+  font-size:13.5px;font-weight:700;letter-spacing:1.5px;font-family:inherit;
+  transition:transform .15s ease;
+}
+.md-btn:active{transform:scale(.96)}
+.md-cancel{background:#f1f5fa;color:var(--muted);box-shadow:inset 0 0 0 1.5px #dfe7f0}
+.md-ok{background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.32)}
+.md-ok.danger{background:linear-gradient(120deg,#8f1d1d,#ef4444);box-shadow:0 6px 16px rgba(239,68,68,.32)}
+
+/* ---------- 底部选择面板 ---------- */
+.sheet-mask{
+  position:fixed;inset:0;z-index:55;background:rgba(15,23,42,.45);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;bottom:0;left:50%;transform:translate(-50%,105%);z-index:56;
+  width:100%;max-width:420px;
+  background:#fff;border-radius:22px 22px 0 0;
+  padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+  transition:transform .34s cubic-bezier(.22,.9,.32,1);
+}
+.sheet.show{transform:translate(-50%,0)}
+.sh-grip{width:38px;height:4px;border-radius:2px;background:#dfe7f0;margin:6px auto 14px}
+.sh-title{font-size:15.5px;font-weight:700;letter-spacing:1px;text-align:center;margin-bottom:14px}
+.opt{
+  width:100%;padding:13px 14px;border:none;border-radius:13px;cursor:pointer;
+  background:#f7f9fc;margin-bottom:9px;font-family:inherit;text-align:left;
+  display:flex;align-items:center;gap:11px;
+  transition:background .16s ease,transform .15s ease;
+  font-size:14px;color:var(--ink-2);
+}
+.opt:active{transform:scale(.98);background:#eef4fd}
+.opt .o-ic{
+  width:32px;height:32px;border-radius:10px;flex:none;
+  background:#fff;color:var(--blue-600);display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(22,51,126,.08);
+}
+.opt .o-ic svg{width:16px;height:16px}
+.opt b{font-weight:600}
+.opt .o-sub{font-size:11px;color:#93a1b4;margin-top:1px}
+.opt .o-check{margin-left:auto;flex:none;width:17px;height:17px;color:var(--blue-600);opacity:0}
+.opt.on{background:var(--blue-50);color:var(--blue-900)}
+.opt.on .o-check{opacity:1}
+.opt.on .o-ic{color:#fff;background:linear-gradient(120deg,var(--blue-600),var(--blue-400))}
+.sh-cancel{
+  width:100%;height:44px;border:none;border-radius:13px;cursor:pointer;
+  background:#f1f5fa;color:var(--muted);
+  font-size:13.5px;font-weight:600;letter-spacing:2px;font-family:inherit;
+  margin-top:5px;transition:transform .15s ease;
+}
+.sh-cancel:active{transform:scale(.98)}
+
+/* 时间选择面板 */
+.tp-dates,.tp-slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:6px}
+.tp-dates::-webkit-scrollbar,.tp-slots::-webkit-scrollbar{display:none}
+.tp-chip{
+  flex:none;padding:9px 15px;border-radius:12px;border:1.5px solid #e6edf6;
+  background:#f7f9fc;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:600;color:var(--ink-2);letter-spacing:.5px;
+  transition:all .16s ease;
+}
+.tp-chip.on{border-color:var(--blue-500);background:var(--blue-50);color:var(--blue-600)}
+.tp-lab{font-size:12px;color:var(--muted);margin:8px 0 8px;letter-spacing:.5px}
+.tp-foot{display:flex;gap:10px;margin-top:14px}
+.tp-foot .md-btn{height:44px}
+
+/* ---------- 成功页 ---------- */
+.done-mask{
+  position:fixed;inset:0;z-index:70;
+  background:linear-gradient(170deg,#f5f8ff 0%,#eaf1fd 60%,#f5f7fb 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px;text-align:center;
+}
+.done-mask.show{display:flex}
+.done-ring{
+  width:92px;height:92px;border-radius:50%;margin-bottom:22px;
+  background:#fff;box-shadow:0 16px 44px rgba(52,179,122,.22);
+  display:grid;place-items:center;position:relative;
+  animation:popIn .55s cubic-bezier(.22,1.2,.36,1) both;
+}
+.done-ring::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%;
+  border:2px solid rgba(52,179,122,.25);animation:ringPulse 2s ease-out infinite;
+}
+@keyframes ringPulse{0%{transform:scale(.88);opacity:1}100%{transform:scale(1.22);opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.done-ring svg{width:44px;height:44px}
+.done-ring path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done-mask h2{font-size:21px;font-weight:800;letter-spacing:2px;color:var(--ink);animation:fadeUp .5s .35s ease both}
+.done-mask .d-sub{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.8;animation:fadeUp .5s .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.done-order{
+  margin-top:20px;padding:14px 22px;border-radius:16px;background:#fff;
+  box-shadow:0 10px 30px rgba(22,51,126,.08);
+  display:flex;align-items:center;gap:14px;
+  animation:fadeUp .5s .55s ease both;
+}
+.done-order .do-num{font-size:15px;font-weight:800;letter-spacing:1px;color:var(--ink)}
+.do-tag{
+  padding:3px 10px;border-radius:8px;background:#fdf3e4;color:#b57c25;
+  font-size:11px;font-weight:700;letter-spacing:1px;
+}
+.done-btns{display:flex;gap:12px;margin-top:26px;width:100%;max-width:300px;animation:fadeUp .5s .65s ease both}
+.done-btns .btn{flex:1;height:46px;font-size:14px}
+
+/* ---------- 评审标注模式 ---------- */
+.anno-toggle{
+  position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;
+  height:36px;padding:0 15px;border:none;border-radius:18px;cursor:pointer;
+  background:rgba(15,23,42,.82);color:#fff;backdrop-filter:blur(8px);
+  font-size:11.5px;font-weight:600;letter-spacing:1.5px;font-family:inherit;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:0 8px 22px rgba(15,23,42,.3);
+  transition:transform .15s ease,background .2s ease;
+}
+.anno-toggle:active{transform:scale(.94)}
+.anno-toggle svg{width:13px;height:13px}
+body.anno-on .anno-toggle{background:linear-gradient(120deg,var(--blue-700),var(--blue-500))}
+.anno-badge{
+  position:absolute;top:-9px;left:13px;z-index:5;display:none;
+  min-width:22px;height:22px;padding:0 6px;border-radius:11px;
+  background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.5px;
+  align-items:center;justify-content:center;
+  box-shadow:0 4px 10px rgba(37,99,235,.4);
+}
+body.anno-on .anno-badge{display:flex}
+body.anno-on .sec{
+  outline:2px dashed rgba(96,165,250,.75);outline-offset:3px;
+}
+body.anno-on .call-card{outline:2px dashed rgba(96,165,250,.75);outline-offset:3px;position:relative}
+.legend-sheet{max-height:62vh;overflow-y:auto}
+.lg-item{
+  display:flex;gap:11px;align-items:flex-start;
+  padding:11px 4px;border-bottom:1px solid #f1f5f9;
+}
+.lg-item:last-child{border-bottom:none}
+.lg-num{
+  flex:none;width:22px;height:22px;border-radius:11px;margin-top:1px;
+  background:linear-gradient(120deg,var(--blue-700),var(--blue-500));color:#fff;
+  font-size:11px;font-weight:800;display:grid;place-items:center;
+}
+.lg-item b{font-size:13.5px;display:block;margin-bottom:2px}
+.lg-item p{font-size:11.5px;color:var(--muted);line-height:1.65}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translate(-50%,-12px);z-index:80;
+  max-width:82%;padding:11px 18px;border-radius:12px;
+  background:rgba(15,23,42,.9);color:#fff;font-size:13px;line-height:1.5;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:all .28s cubic-bezier(.22,.9,.32,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:360px){
+  .ph-grid{grid-template-columns:repeat(3,1fr)}
+  .sec-head b{font-size:14px}
+  .btn{letter-spacing:1px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="head-deco"><div class="orb o1"></div><div class="dots"></div></div>
+    <button class="back" id="backBtn" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <div class="nav-title">我要报修</div>
+  </header>
+
+  <main>
+    <!-- ① 报修位置 -->
+    <section class="sec">
+      <span class="anno-badge">1</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <b>报修位置</b><i class="req">*</i>
+      </div>
+      <div class="step-lab" id="step1Lab">选择报修区域<i class="req">*</i></div>
+      <button class="sel" id="posSel">
+        <span class="s-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <span class="s-txt" id="posTxt">请选择报修位置</span>
+        <span class="s-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+      <div class="step-lab" id="step2Lab">填写详细位置<i class="req">*</i></div>
+      <input class="field" id="detailInput" type="text" placeholder="请输入楼栋 / 教室 / 房间号，如：B座301教室" maxlength="30">
+    </section>
+
+    <!-- ② 故障类型 -->
+    <section class="sec">
+      <span class="anno-badge">2</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.09 5.9L3 17.8V21h3.2l5.6-5.61a4.5 4.5 0 0 0 5.9-6.09L14.5 12.5l-3-3Z"/></svg>
+        </span>
+        <b>故障类型</b><i class="req">*</i>
+      </div>
+      <button class="sel" id="typeSel">
+        <span class="s-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>
+        </span>
+        <span class="s-txt" id="typeTxt">请选择故障类型</span>
+        <span class="s-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+    </section>
+
+    <!-- ③ 故障描述 -->
+    <section class="sec">
+      <span class="anno-badge">3</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <b>故障描述</b><i class="req">*</i>
+      </div>
+      <div class="ta-wrap">
+        <textarea class="field" id="descTa" maxlength="200" placeholder="请描述故障情况，以便维修人员快速处理&#10;例如：空调不制冷，遥控器无反应"></textarea>
+        <span class="ta-count" id="taCount">0/200</span>
+      </div>
+    </section>
+
+    <!-- ④ 现场照片 -->
+    <section class="sec">
+      <span class="anno-badge">4</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        </span>
+        <b>现场照片</b>
+        <span class="sub" id="phCount">0/6</span>
+      </div>
+      <div class="ph-grid" id="phGrid">
+        <button class="ph-add" id="phAdd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>添加</span>
+        </button>
+      </div>
+      <p class="ph-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        拍照/上传（建议拍摄故障位置，有助于快速定位）
+      </p>
+    </section>
+
+    <!-- ⑤ 报修人联系方式 -->
+    <section class="sec">
+      <span class="anno-badge">5</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </span>
+        <b>报修人联系方式</b><i class="req">*</i>
+      </div>
+      <div class="step-lab">联系人姓名<i class="req">*</i></div>
+      <input class="field" id="nameInput" type="text" value="张三" maxlength="12" placeholder="请输入联系人姓名">
+      <div class="step-lab">联系电话<i class="req">*</i></div>
+      <input class="field" id="telInput" type="tel" value="13800001234" maxlength="11" placeholder="请输入 11 位手机号">
+    </section>
+
+    <!-- ⑥ 期望上门维修时间 -->
+    <section class="sec">
+      <span class="anno-badge">6</span>
+      <div class="sec-head">
+        <span class="sec-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+        </span>
+        <b>期望上门维修时间</b>
+        <span class="sub">选填</span>
+      </div>
+      <button class="sel" id="timeSel">
+        <span class="s-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <span class="s-txt" id="timeTxt">请选择期望上门时间</span>
+        <span class="s-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+      <p class="time-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-3.7 11.8c.7.5 1.2 1.3 1.2 2.2h5c0-.9.5-1.7 1.2-2.2A6.5 6.5 0 0 0 12 3Z"/></svg>
+        该时间为期望上门维修时间，我们会尽力安排，实际时间以工程师联系为准
+      </p>
+    </section>
+
+    <!-- ⑦ 紧急联系 -->
+    <div class="call-card">
+      <span class="cc-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+      </span>
+      <p>紧急情况请直接<br>拨打物业电话</p>
+      <a href="tel:06321234567">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+        立即拨打
+      </a>
+    </div>
+  </main>
+
+  <!-- 底部操作栏 -->
+  <nav class="actionbar">
+    <button class="btn btn-ghost" id="cancelBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      取消报修
+    </button>
+    <button class="btn btn-main" id="submitBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 13 4 4L14 7"/><path d="m10 15.5 1.5 1.5L22 6.5"/></svg>
+      提交报修
+    </button>
+  </nav>
+
+  <!-- 评审标注开关 -->
+  <button class="anno-toggle" id="annoToggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h3M20 17v3h-3M4 17v3h3M20 7V4h-3"/><circle cx="12" cy="12" r="3.2"/></svg>
+    评审标注
+  </button>
+
+  <!-- 提交二次确认 -->
+  <div class="mask" id="submitMask">
+    <div class="modal">
+      <div class="md-ic ask">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <div class="md-title">确认提交报修？</div>
+      <p class="md-text">您是否确认提交，提交后我们将尽快安排维修人员与您联系，请保持电话畅通。</p>
+      <div class="md-btns">
+        <button class="md-btn md-cancel" data-close="submitMask">再想想</button>
+        <button class="md-btn md-ok" id="submitOk">确认提交</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 取消二次确认 -->
+  <div class="mask" id="cancelMask">
+    <div class="modal">
+      <div class="md-ic warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </div>
+      <div class="md-title">确认取消报修？</div>
+      <p class="md-text">您是否确认取消，取消后已填写的信息将不会保存，如需报修请重新填写。</p>
+      <div class="md-btns">
+        <button class="md-btn md-cancel" data-close="cancelMask">继续填写</button>
+        <button class="md-btn md-ok danger" id="cancelOk">确认取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 位置选择面板 -->
+  <div class="sheet-mask" data-sheet-close="posSheet"></div>
+  <div class="sheet" id="posSheet">
+    <div class="sh-grip"></div>
+    <div class="sh-title">请选择报修位置</div>
+    <div id="posOpts"></div>
+    <button class="sh-cancel" data-sheet-close="posSheet">取消</button>
+  </div>
+
+  <!-- 故障类型选择面板 -->
+  <div class="sheet-mask" data-sheet-close="typeSheet"></div>
+  <div class="sheet" id="typeSheet">
+    <div class="sh-grip"></div>
+    <div class="sh-title">请选择故障类型</div>
+    <div id="typeOpts"></div>
+    <button class="sh-cancel" data-sheet-close="typeSheet">取消</button>
+  </div>
+
+  <!-- 照片来源面板 -->
+  <div class="sheet-mask" data-sheet-close="phSheet"></div>
+  <div class="sheet" id="phSheet">
+    <div class="sh-grip"></div>
+    <div class="sh-title">添加现场照片</div>
+    <button class="opt" id="shootBtn">
+      <span class="o-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>
+      <span><b>当场拍摄</b><span class="o-sub">打开相机拍摄故障现场</span></span>
+    </button>
+    <button class="opt" id="albumBtn">
+      <span class="o-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+      </span>
+      <span><b>从相册选择</b><span class="o-sub">导入手机相册中的照片</span></span>
+    </button>
+    <button class="sh-cancel" data-sheet-close="phSheet">取消</button>
+  </div>
+
+  <!-- 期望时间选择面板 -->
+  <div class="sheet-mask" data-sheet-close="timeSheet"></div>
+  <div class="sheet" id="timeSheet">
+    <div class="sh-grip"></div>
+    <div class="sh-title">期望上门维修时间</div>
+    <p class="tp-lab">选择日期</p>
+    <div class="tp-dates" id="tpDates"></div>
+    <p class="tp-lab">选择时段</p>
+    <div class="tp-slots" id="tpSlots"></div>
+    <div class="tp-foot">
+      <button class="md-btn md-cancel" data-sheet-close="timeSheet">取消</button>
+      <button class="md-btn md-ok" id="tpOk">确定</button>
+    </div>
+  </div>
+
+  <!-- 评审标注图例 -->
+  <div class="sheet-mask" data-sheet-close="legendSheet"></div>
+  <div class="sheet legend-sheet" id="legendSheet">
+    <div class="sh-grip"></div>
+    <div class="sh-title">页面功能标注说明</div>
+    <div class="lg-item"><span class="lg-num">1</span><div><b>报修位置</b><p>两步填写：先下拉选择预设校园区域（教学楼/宿舍/食堂等，后台写死），再手输详细位置（必填），如"B座301教室"。选定区域后自动聚焦详细位置输入框。</p></div></div>
+    <div class="lg-item"><span class="lg-num">2</span><div><b>故障类型</b><p>五类预设：水电类/土建类/设备类/网络类/其他，由后台统一配置，后期可调整。</p></div></div>
+    <div class="lg-item"><span class="lg-num">3</span><div><b>故障描述</b><p>必填文本域，上限 200 字，实时字数统计，描述越具体派单越精准。</p></div></div>
+    <div class="lg-item"><span class="lg-num">4</span><div><b>现场照片</b><p>最多 6 张，点 + 号选择"当场拍摄"或"从相册导入"，帮助维修人员快速定位故障。</p></div></div>
+    <div class="lg-item"><span class="lg-num">5</span><div><b>报修人联系方式</b><p>联系人姓名与联系电话均为必填（默认带出绑定信息，可修改），提交时做空值与 11 位手机号格式校验。</p></div></div>
+    <div class="lg-item"><span class="lg-num">6</span><div><b>期望上门时间</b><p>选填，日期 + 时段组合选择，实际时间以工程师电话联系为准。</p></div></div>
+    <div class="lg-item"><span class="lg-num">7</span><div><b>底部操作（提交/取消）</b><p>提交与取消均触发二次确认弹窗；提交后工单进入"待处理"状态，取消则清空已填信息。</p></div></div>
+    <button class="sh-cancel" data-sheet-close="legendSheet">关闭标注</button>
+  </div>
+
+  <!-- 提交成功页 -->
+  <div class="done-mask" id="doneMask">
+    <div class="done-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#34b37a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
+    </div>
+    <h2>报修提交成功</h2>
+    <p class="d-sub">维修人员将尽快与您联系<br>请保持电话畅通</p>
+    <div class="done-order">
+      <span class="do-num" id="doneNum">BX20260825006</span>
+      <span class="do-tag">待处理</span>
+    </div>
+    <div class="done-btns">
+      <button class="btn btn-ghost" id="doneMine">查看我的报修</button>
+      <button class="btn btn-main" id="doneHome">返回首页</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+  function $(id){return document.getElementById(id)}
+
+  /* ---------- 返回 ---------- */
+  $('backBtn').addEventListener('click',function(){
+    if(history.length>1){history.back();}
+    else{location.href='../首页/首页.html';}
+  });
+
+  /* ---------- 底部面板开关 ---------- */
+  function openSheet(id){
+    $('sheetMaskOf_'+id);
+    document.querySelector('.sheet-mask[data-sheet-close="'+id+'"]').classList.add('show');
+    $(id).classList.add('show');
+  }
+  function closeSheet(id){
+    document.querySelector('.sheet-mask[data-sheet-close="'+id+'"]').classList.remove('show');
+    $(id).classList.remove('show');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sheet-close]'),function(el){
+    el.addEventListener('click',function(){closeSheet(el.getAttribute('data-sheet-close'));});
+  });
+
+  /* ---------- 弹窗开关 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(el){
+    el.addEventListener('click',function(){$(el.getAttribute('data-close')).classList.remove('show');});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.mask'),function(m){
+    m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('show');});
+  });
+
+  /* ---------- ① 报修位置（写死选项） ---------- */
+  var POSITIONS=[
+    {name:'教学楼',sub:'各院系教室、阶梯教室'},
+    {name:'实验楼',sub:'实验室、实训场地'},
+    {name:'图书馆',sub:'阅览区、自习区'},
+    {name:'学生宿舍',sub:'宿舍楼、公共区域'},
+    {name:'食堂',sub:'就餐区、后厨区域'},
+    {name:'体育馆',sub:'场馆、运动设施'},
+    {name:'行政办公楼',sub:'各职能处室'},
+    {name:'校园公共区域',sub:'道路、绿化、照明'}
+  ];
+  var posBox=$('posOpts'),posValue='';
+  POSITIONS.forEach(function(p){
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="o-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><b>'+p.name+'</b><span class="o-sub">'+p.sub+'</span></span><span class="o-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 12.5 5 5L21.5 6"/></svg></span>';
+    b.addEventListener('click',function(){
+      posValue=p.name;
+      $('posTxt').textContent=p.name;
+      $('posTxt').classList.add('chosen');
+      $('posSel').classList.add('chosen');
+      $('posSel').classList.remove('err');
+      $('step1Lab').classList.add('ready');
+      Array.prototype.forEach.call(posBox.querySelectorAll('.opt'),function(o){o.classList.remove('on');});
+      b.classList.add('on');
+      closeSheet('posSheet');
+      /* 区域选定后自动引导填写详细位置 */
+      if(!$('detailInput').value.trim()){setTimeout(function(){$('detailInput').focus();},340);}
+    });
+    posBox.appendChild(b);
+  });
+  $('posSel').addEventListener('click',function(){openSheet('posSheet');});
+
+  /* ---------- ② 故障类型（预设五类） ---------- */
+  var TYPES=[
+    {name:'水电类',sub:'水管漏水 / 断电 / 灯具损坏',ic:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M12 15a2.5 2.5 0 0 0 2.5-2.5c0-1.5-2.5-4-2.5-4s-2.5 2.5-2.5 4A2.5 2.5 0 0 0 12 15Z"/>'},
+    {name:'土建类',sub:'墙面 / 地面 / 门窗损坏',ic:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 21v-5h4v5"/>'},
+    {name:'设备类',sub:'空调 / 桌椅 / 教学设备',ic:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'},
+    {name:'网络类',sub:'网络不通 / 信号故障',ic:'<path d="M2 8.8a14.5 14.5 0 0 1 20 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M9 16.2a4.8 4.8 0 0 1 6 0"/><path d="M12 20h.01"/>'},
+    {name:'其他',sub:'以上分类之外的故障',ic:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'}
+  ];
+  var typeBox=$('typeOpts'),typeValue='';
+  TYPES.forEach(function(t){
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="o-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+t.ic+'</svg></span><span><b>'+t.name+'</b><span class="o-sub">'+t.sub+'</span></span><span class="o-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 12.5 5 5L21.5 6"/></svg></span>';
+    b.addEventListener('click',function(){
+      typeValue=t.name;
+      $('typeTxt').textContent=t.name;
+      $('typeTxt').classList.add('chosen');
+      $('typeSel').classList.add('chosen');
+      $('typeSel').classList.remove('err');
+      Array.prototype.forEach.call(typeBox.querySelectorAll('.opt'),function(o){o.classList.remove('on');});
+      b.classList.add('on');
+      closeSheet('typeSheet');
+    });
+    typeBox.appendChild(b);
+  });
+  $('typeSel').addEventListener('click',function(){openSheet('typeSheet');});
+
+  /* ---------- ③ 故障描述计数 ---------- */
+  var ta=$('descTa'),taCount=$('taCount');
+  ta.addEventListener('input',function(){
+    var n=ta.value.length;
+    taCount.textContent=n+'/200';
+    taCount.classList.toggle('max',n>=200);
+  });
+
+  /* ---------- ④ 现场照片（最多 6 张） ---------- */
+  var phGrid=$('phGrid'),phAdd=$('phAdd'),phCount=$('phCount'),photoN=0;
+  function refreshPh(){
+    phCount.textContent=photoN+'/6';
+    phAdd.classList.toggle('full',photoN>=6);
+  }
+  function addPhoto(){
+    if(photoN>=6){showToast('最多上传 6 张现场照片');return;}
+    photoN++;
+    var d=document.createElement('div');
+    d.className='ph';
+    d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg><span>照片'+photoN+'</span><button class="ph-del" aria-label="删除照片">×</button>';
+    d.querySelector('.ph-del').addEventListener('click',function(e){
+      e.stopPropagation();
+      d.remove();photoN--;refreshPh();
+    });
+    phGrid.insertBefore(d,phAdd);
+    refreshPh();
+  }
+  $('phAdd').addEventListener('click',function(){openSheet('phSheet');});
+  $('shootBtn').addEventListener('click',function(){
+    closeSheet('phSheet');showToast('正在调用相机…');
+    setTimeout(addPhoto,600);
+  });
+  $('albumBtn').addEventListener('click',function(){
+    closeSheet('phSheet');showToast('正在打开相册…');
+    setTimeout(addPhoto,600);
+  });
+
+  /* ---------- ⑥ 期望时间 ---------- */
+  var DATES=[
+    {d:'08-25',w:'明天 · 周二'},{d:'08-26',w:'后天 · 周三'},{d:'08-27',w:'周四'},{d:'08-28',w:'周五'},{d:'08-29',w:'周六'},{d:'08-30',w:'周日'}
+  ];
+  var SLOTS=['09:00 ～ 12:00','14:00 ～ 17:00','18:00 ～ 20:30'];
+  var tpDate='',tpSlot='',timeValue='';
+  var dateBox=$('tpDates'),slotBox=$('tpSlots');
+  DATES.forEach(function(x,i){
+    var c=document.createElement('button');
+    c.className='tp-chip';c.textContent=x.w;
+    c.addEventListener('click',function(){
+      tpDate=x.d;
+      Array.prototype.forEach.call(dateBox.querySelectorAll('.tp-chip'),(function(o){o.classList.remove('on');}));
+      c.classList.add('on');
+    });
+    dateBox.appendChild(c);
+    if(i===0){tpDate=x.d;c.classList.add('on');}
+  });
+  SLOTS.forEach(function(s,i){
+    var c=document.createElement('button');
+    c.className='tp-chip';c.textContent=s;
+    c.addEventListener('click',function(){
+      tpSlot=s;
+      Array.prototype.forEach.call(slotBox.querySelectorAll('.tp-chip'),function(o){o.classList.remove('on');});
+      c.classList.add('on');
+    });
+    slotBox.appendChild(c);
+    if(i===1){tpSlot=s;c.classList.add('on');}
+  });
+  $('timeSel').addEventListener('click',function(){openSheet('timeSheet');});
+  $('tpOk').addEventListener('click',function(){
+    timeValue='2026-'+tpDate+'  '+tpSlot;
+    $('timeTxt').textContent=timeValue;
+    $('timeTxt').classList.add('chosen');
+    $('timeSel').classList.add('chosen');
+    closeSheet('timeSheet');
+  });
+
+  /* ---------- 表单校验 ---------- */
+  function validate(){
+    var ok=true,firstMsg='';
+    function miss(el,msg){
+      el.classList.add('err');ok=false;
+      if(!firstMsg){
+        firstMsg=msg;
+        el.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    }
+    if(!posValue){miss($('posSel'),'请选择报修位置');}
+    var detail=$('detailInput').value.trim();
+    if(!detail){miss($('detailInput'),'请填写详细位置，如：B座301教室');}
+    if(!typeValue){miss($('typeSel'),'请选择故障类型');}
+    var desc=$('descTa').value.trim();
+    if(!desc){miss($('descTa'),'请填写故障描述');}
+    var name=$('nameInput').value.trim();
+    if(!name){miss($('nameInput'),'请填写联系人姓名');}
+    var tel=$('telInput').value.trim();
+    if(!tel||!/^1\d{10}$/.test(tel)){miss($('telInput'),'请填写正确的 11 位联系电话');}
+    if(!ok){showToast(firstMsg);setTimeout(clearErr,1600);}
+    return ok;
+  }
+  function clearErr(){
+    $('posSel').classList.remove('err');
+    $('typeSel').classList.remove('err');
+    $('descTa').classList.remove('err');
+    $('detailInput').classList.remove('err');
+    $('nameInput').classList.remove('err');
+    $('telInput').classList.remove('err');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.field'),function(f){
+    f.addEventListener('input',function(){f.classList.remove('err');});
+  });
+
+  /* ---------- 提交（double confirm） ---------- */
+  $('submitBtn').addEventListener('click',function(){
+    if(!validate())return;
+    $('submitMask').classList.add('show');
+  });
+  $('submitOk').addEventListener('click',function(){
+    $('submitMask').classList.remove('show');
+    var btn=$('submitBtn');
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span>正在提交…';
+    setTimeout(function(){
+      var n='BX2026'+String(new Date().getMonth()+1).padStart(2,'0')+String(new Date().getDate()).padStart(2,'0')+String(Math.floor(Math.random()*900)+100);
+      $('doneNum').textContent=n;
+      $('doneMask').classList.add('show');
+      btn.disabled=false;
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 13 4 4L14 7"/><path d="m10 15.5 1.5 1.5L22 6.5"/></svg>提交报修';
+    },1100);
+  });
+  $('doneMine').addEventListener('click',function(){
+    showToast('「我的报修」页面开发中，敬请期待');
+  });
+  $('doneHome').addEventListener('click',function(){
+    location.href='../首页/首页.html';
+  });
+
+  /* ---------- 取消（double confirm） ---------- */
+  $('cancelBtn').addEventListener('click',function(){
+    $('cancelMask').classList.add('show');
+  });
+  $('cancelOk').addEventListener('click',function(){
+    $('cancelMask').classList.remove('show');
+    /* 清空表单 */
+    posValue='';typeValue='';timeValue='';
+    $('posTxt').textContent='请选择报修位置';$('posTxt').classList.remove('chosen');
+    $('posSel').classList.remove('chosen');
+    $('step1Lab').classList.remove('ready');
+    $('typeTxt').textContent='请选择故障类型';$('typeTxt').classList.remove('chosen');
+    $('typeSel').classList.remove('chosen');
+    $('timeTxt').textContent='请选择期望上门时间';$('timeTxt').classList.remove('chosen');
+    $('timeSel').classList.remove('chosen');
+    $('detailInput').value='';
+    $('descTa').value='';taCount.textContent='0/200';taCount.classList.remove('max');
+    $('nameInput').value='张三';
+    $('telInput').value='13800001234';
+    Array.prototype.forEach.call(phGrid.querySelectorAll('.ph'),function(p){p.remove();});
+    photoN=0;refreshPh();
+    Array.prototype.forEach.call(posBox.querySelectorAll('.opt'),function(o){o.classList.remove('on');});
+    Array.prototype.forEach.call(typeBox.querySelectorAll('.opt'),function(o){o.classList.remove('on');});
+    showToast('已取消报修，填写信息已清空');
+  });
+
+  /* ---------- 评审标注模式 ---------- */
+  var annoOn=false;
+  $('annoToggle').addEventListener('click',function(){
+    annoOn=!annoOn;
+    document.body.classList.toggle('anno-on',annoOn);
+    if(annoOn){openSheet('legendSheet');}
+    else{closeSheet('legendSheet');}
+  });
+  document.querySelector('.sheet-mask[data-sheet-close="legendSheet"]').addEventListener('click',function(){
+    annoOn=false;document.body.classList.remove('anno-on');
+  });
+  document.getElementById('legendSheet').querySelector('.sh-cancel').addEventListener('click',function(){
+    annoOn=false;document.body.classList.remove('anno-on');
+  });
+
+  refreshPh();
+})();
+</script>
+</body>
+</html>

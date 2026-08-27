@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公告详情 · 宇程致远物业报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;
+  width:100%;max-width:420px;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 导航栏 ---------- */
+.navbar{
+  position:sticky;top:0;z-index:10;flex:none;height:92px;
+  padding:44px 16px 0;
+  display:flex;align-items:center;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);
+  color:#fff;border-radius:0 0 22px 22px;
+  animation:headIn .7s cubic-bezier(.22,.9,.32,1) both;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .navbar{padding-top:calc(44px + env(safe-area-inset-top));height:calc(92px + env(safe-area-inset-top))}
+}
+@keyframes headIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.back{
+  width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s ease;
+}
+.back:active{transform:scale(.92)}
+.back svg{width:19px;height:19px}
+.nav-title{
+  position:absolute;left:0;right:0;text-align:center;pointer-events:none;
+  font-size:16.5px;font-weight:700;letter-spacing:2px;
+}
+.head-deco{position:absolute;top:0;left:0;right:0;height:92px;pointer-events:none;overflow:hidden}
+.head-deco .orb{position:absolute;border-radius:50%}
+.head-deco .o1{width:200px;height:200px;top:-120px;right:-80px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),rgba(255,255,255,0) 68%)}
+.head-deco .dots{
+  position:absolute;top:12px;right:64px;width:90px;height:56px;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:14px 14px;
+}
+/* 阅读进度条 */
+.read-progress{
+  position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:rgba(255,255,255,.14);border-radius:0 0 2px 2px;overflow:hidden;
+}
+.read-progress i{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#aee2ff,#fff);
+  transition:width .12s linear;
+}
+
+/* ---------- 正文容器 ---------- */
+main{position:relative;z-index:3;flex:1;padding:14px 16px 34px}
+.article{
+  background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  padding:26px 22px 22px;
+  animation:cardUp .8s .16s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes cardUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ---------- 头部信息层级：分类 → 标题 → 元信息 ---------- */
+.art-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:9px;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:11px;font-weight:700;letter-spacing:.6px;
+}
+.art-tag i{width:5px;height:5px;border-radius:50%;background:var(--blue-500);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.article h1{
+  margin-top:13px;font-size:20px;line-height:1.55;letter-spacing:.5px;color:var(--ink);
+  text-wrap:balance;
+}
+.art-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px;
+  font-size:12px;color:#93a1b4;letter-spacing:.4px;
+}
+.art-meta svg{width:13px;height:13px;flex:none}
+.art-meta .dot{width:3px;height:3px;border-radius:50%;background:#c6d0dd}
+.art-hr{
+  margin:18px 0 20px;height:1px;border:none;
+  background:linear-gradient(90deg,var(--blue-400),rgba(96,165,250,.06));
+  position:relative;
+}
+.art-hr::before{
+  content:"";position:absolute;left:0;top:-1.5px;width:34px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--blue-600),var(--blue-400));
+}
+
+/* ---------- 纯文本正文排版 ---------- */
+.art-body{font-size:15.5px;color:var(--ink-2);line-height:2.02;letter-spacing:.35px;word-break:break-word}
+.art-body p{margin:0 0 15px}
+.art-body p:last-child{margin-bottom:0}
+/* 称呼行（短句以冒号结尾，如"全校师生："） */
+.art-body p.salute{font-weight:600;color:var(--ink);letter-spacing:.6px}
+/* 序号行（"一、" "1." 开头）适度增强首字层级 */
+.art-body p.ordered{position:relative;padding-left:2px}
+.art-body p.ordered::first-letter{font-weight:700;color:var(--ink)}
+/* 正文中的电话号码自动转可拨打链接 */
+.art-body a.tel{
+  color:var(--blue-600);font-weight:600;text-decoration:none;
+  border-bottom:1px dashed var(--blue-400);
+}
+
+/* ---------- 签名区 ---------- */
+.art-sign{
+  margin-top:26px;padding-top:18px;border-top:1px dashed #e6ecf4;
+  display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+}
+.art-sign .unit{
+  display:flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:600;color:var(--ink-2);letter-spacing:.8px;
+}
+.art-sign .unit svg{width:14px;height:14px;color:var(--blue-600)}
+.art-sign .date{font-size:12px;color:#a3aeba;letter-spacing:.6px}
+
+/* ---------- 底部操作 ---------- */
+.art-actions{margin-top:22px;display:flex;gap:10px}
+.btn{
+  flex:1;height:44px;border:none;border-radius:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14px;font-weight:600;letter-spacing:1px;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn svg{width:16px;height:16px}
+.btn-ghost{
+  background:#f2f6fc;color:var(--muted);
+  border:1px solid #e3eaf4;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue-600),var(--blue-500));color:#fff;
+  box-shadow:0 8px 20px rgba(37,99,235,.28);
+}
+
+/* ---------- 加载中（骨架屏） ---------- */
+.state-view{
+  background:#fff;border-radius:20px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  padding:28px 22px 24px;
+  display:none;
+}
+.state-view.show{display:block;animation:cardUp .6s cubic-bezier(.22,.9,.32,1) both}
+.sk{border-radius:8px;background:linear-gradient(100deg,#eef2f8 30%,#f8fafd 45%,#eef2f8 60%);background-size:280% 100%;animation:shimmer 1.3s ease-in-out infinite}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+.sk-tag{width:82px;height:20px;border-radius:9px}
+.sk-title{margin-top:16px;height:24px}
+.sk-title2{margin-top:9px;width:62%;height:24px}
+.sk-meta{margin-top:14px;width:54%;height:13px;border-radius:6px}
+.sk-hr{margin:20px 0;height:1px;background:#f1f5f9}
+.sk-line{height:13px;margin-bottom:13px;border-radius:6px}
+.sk-line.w1{width:100%}
+.sk-line.w2{width:96%}
+.sk-line.w3{width:88%}
+.sk-line.w4{width:70%}
+.loading-hint{
+  margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:12.5px;color:#a9b4c4;letter-spacing:1px;
+}
+.spinner{
+  width:15px;height:15px;border-radius:50%;flex:none;
+  border:2px solid #dbe6f5;border-top-color:var(--blue-500);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 空状态 ---------- */
+.empty-ill{display:flex;justify-content:center;padding:14px 0 4px}
+.empty-ill svg{width:118px;height:100px}
+.empty-title{
+  margin-top:10px;text-align:center;
+  font-size:16px;font-weight:700;color:var(--ink);letter-spacing:1px;
+}
+.empty-sub{
+  margin-top:7px;text-align:center;
+  font-size:12.5px;color:#93a1b4;line-height:1.8;letter-spacing:.4px;
+  padding:0 10px;
+}
+.empty-actions{margin-top:22px}
+
+/* ---------- 响应式微调 ---------- */
+@media (max-width:360px){
+  main{padding:12px 12px 28px}
+  .article{padding:22px 17px 19px}
+  .article h1{font-size:18.5px}
+  .art-body{font-size:15px;line-height:2}
+}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="head-deco"><div class="orb o1"></div><div class="dots"></div></div>
+    <button class="back" id="backBtn" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <div class="nav-title">公告详情</div>
+    <div class="read-progress"><i id="readBar"></i></div>
+  </header>
+
+  <main>
+    <!-- 加载中：骨架屏 -->
+    <div class="state-view show" id="loadingView">
+      <div class="sk sk-tag"></div>
+      <div class="sk sk-title"></div>
+      <div class="sk sk-title2"></div>
+      <div class="sk sk-meta"></div>
+      <div class="sk-hr"></div>
+      <div class="sk sk-line w1"></div>
+      <div class="sk sk-line w2"></div>
+      <div class="sk sk-line w3"></div>
+      <div class="sk sk-line w1"></div>
+      <div class="sk sk-line w4"></div>
+      <p class="loading-hint"><span class="spinner"></span>正在加载公告内容…</p>
+    </div>
+
+    <!-- 内容为空 / 公告不存在 -->
+    <div class="state-view" id="emptyView">
+      <div class="empty-ill">
+        <svg viewBox="0 0 118 100" fill="none">
+          <rect x="9" y="18" width="100" height="72" rx="12" fill="#eff6ff"/>
+          <rect x="9" y="18" width="100" height="72" rx="12" stroke="#dbe7fb" stroke-width="1.5"/>
+          <rect x="30" y="8" width="58" height="20" rx="7" fill="#fff" stroke="#dbe7fb" stroke-width="1.5"/>
+          <circle cx="59" cy="8" r="6" fill="#fff" stroke="#dbe7fb" stroke-width="1.5"/>
+          <rect x="28" y="42" width="62" height="7" rx="3.5" fill="#e2ecfa"/>
+          <rect x="28" y="57" width="48" height="7" rx="3.5" fill="#e9f1fb"/>
+          <rect x="28" y="72" width="34" height="7" rx="3.5" fill="#f0f5fc"/>
+          <circle cx="92" cy="66" r="15" fill="#fff" stroke="#bcd3f7" stroke-width="2"/>
+          <path d="M86.5 66h11M92 60.5v11" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="empty-title">暂无公告内容</p>
+      <p class="empty-sub">该公告可能已下架或链接失效<br>您可以返回列表查看其他公告</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="emptyBackBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+          返回公告列表
+        </button>
+      </div>
+    </div>
+
+    <!-- 公告正文（由 JS 渲染） -->
+    <article class="article" id="articleView" style="display:none">
+      <span class="art-tag"><i></i><span id="aTag"></span></span>
+      <h1 id="aTitle"></h1>
+      <div class="art-meta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span id="aTime"></span>
+        <span class="dot"></span>
+        <span id="aUnit"></span>
+      </div>
+      <hr class="art-hr">
+      <div class="art-body" id="aBody"></div>
+      <div class="art-sign">
+        <span class="unit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10.5 21v-2.5h3V21"/></svg>
+          <span id="aSignUnit"></span>
+        </span>
+        <span class="date" id="aSignDate"></span>
+      </div>
+      <div class="art-actions">
+        <button class="btn btn-ghost" id="toListBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          返回列表
+        </button>
+        <button class="btn btn-primary" id="toHomeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+          回到首页
+        </button>
+      </div>
+    </article>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =====================================================
+   * 公告数据：content 为后台配置的纯文本（\n 分段，无富文本样式）
+   * 渲染层负责排版：称呼行加粗、序号行增强、电话自动转拨号链接
+   * ===================================================== */
+  var ANNOUNCEMENTS = [
+    {
+      id: 1, tag: '停水通知', title: '本周六全校停水检修通知',
+      date: '2026-08-28 10:00', unit: '物业工程部', signUnit: '宇程致远物业工程部', signDate: '2026年8月28日',
+      content: '全校师生：\n为保障校园供水安全，物业工程部计划于本周六（8月28日）对全校供水系统进行年度检修维护，届时全校将暂停供水，现将有关事项通知如下：\n一、停水时间：2026年8月28日 08:00 - 17:00。\n二、停水范围：全校所有区域，含教学楼、学生宿舍、食堂、图书馆及室外公共区域。\n三、温馨提示：\n1. 请各位师生提前做好储水准备，满足当日基本用水需求；\n2. 停水期间请关闭水龙头，避免来水后跑水造成不必要的损失；\n3. 检修结束后将逐步恢复供水，初期水中可能出现短暂浑浊，属正常现象，放水片刻即可澄清；\n4. 如遇特殊情况，恢复供水时间可能适当延迟，敬请谅解。\n如有疑问，请拨打物业服务中心电话：0632-8888888。'
+    },
+    {
+      id: 2, tag: '流程调整', title: '关于校园设施报修流程调整的通知',
+      date: '2026-08-25 15:30', unit: '物业服务中心', signUnit: '宇程致远物业服务中心', signDate: '2026年8月25日',
+      content: '全校师生：\n为进一步提升报修响应效率，缩短工单处理时长，物业服务中心对校园设施报修流程进行如下调整，自2026年9月1日起执行：\n一、报修入口统一：所有设施报修统一通过本平台"新建报修"入口提交，不再受理电话口头报修（紧急情况除外）。\n二、响应时限调整：一般报修 2 小时内响应，24 小时内处理完毕；水电类紧急报修 30 分钟内到场。\n三、进度实时可查：报修提交后可在"我的报修"中实时查看处理进度，接单、处理中、已完成各环节均有状态提示。\n四、评价机制：工单完成后可对服务进行满意度评价，评价结果将纳入维修人员月度考核。\n感谢广大师生对物业工作的理解与支持。如有疑问，请拨打服务中心电话：0632-8888888。'
+    },
+    {
+      id: 3, tag: '检修完毕', title: '食堂空调已全面检修完毕，恢复正常使用',
+      date: '2026-08-20 09:00', unit: '物业工程部', signUnit: '宇程致远物业工程部', signDate: '2026年8月20日',
+      content: '全校师生：\n食堂中央空调系统年度检修工作已全部完成，现已恢复正常使用。\n本次检修涵盖主机清洗、滤网更换、管路排查及制冷效果测试，各项指标均已达到运行标准。\n一至三层就餐区域空调均已开放，如个别区域出现制冷异常，请及时通过平台提交报修，我们将第一时间安排人员处理。\n感谢大家在检修期间的理解与配合。'
+    },
+    {
+      id: 4, tag: '维护安排', title: '暑期校园设施维护安排通知',
+      date: '2026-08-15 14:00', unit: '物业工程部', signUnit: '宇程致远物业工程部', signDate: '2026年8月15日',
+      content: '全校师生：\n为保障秋季开学后各类设施设备正常运转，物业工程部将于 8 月中下旬集中开展校园设施维护工作，具体安排如下：\n一、维护时间：2026年8月16日至8月30日（每日 08:00 - 18:00）。\n二、维护内容：教学楼门窗五金更换、教室照明灯管检查更换、宿舍楼水压测试、室外路灯线路检修及运动器材加固。\n三、影响说明：维护作业期间，相关区域可能出现短时停水、停电或噪音，我们将分区域错峰施工，尽量减少对大家的影响。\n四、注意事项：施工区域已设置安全围挡与提示标识，请勿进入围挡范围，注意脚下安全。\n如有疑问或发现设施隐患，欢迎通过平台"新建报修"提交，或拨打值班电话：0632-8888888。'
+    },
+    {
+      id: 5, tag: '使用规范', title: '关于校园电动车充电桩使用规范的公告',
+      date: '2026-08-10 11:20', unit: '物业服务中心', signUnit: '宇程致远物业服务中心', signDate: '2026年8月10日',
+      content: '全校师生：\n为规范校园电动车充电秩序，消除消防安全隐患，现就充电桩使用规范公告如下：\n一、充电位置：校园东西两处集中充电区（东区宿舍楼北侧、西区食堂东侧），严禁在楼道、宿舍内私拉电线充电。\n二、充电时长：单次充电不超过 8 小时，充满后请及时挪车，方便他人使用；长期占位车辆将统一挪至指定停放区。\n三、安全要求：充电时请使用原装充电器，禁止覆盖充电设备；发现充电桩故障、冒烟、异味等异常情况，请立即停止使用并拨打值班电话：0632-8888888。\n四、监督处理：对于违规充电行为，物业将进行劝导并登记，屡次违规的将上报学校相关部门处理。\n安全无小事，感谢大家的理解与配合。'
+    }
+  ];
+
+  var $ = function(id){return document.getElementById(id);};
+
+  /* ---------- 纯文本 → 结构化段落渲染 ---------- */
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function linkTel(s){
+    return s.replace(/(0\d{2,3}-\d{7,8})/g,'<a class="tel" href="tel:$1">$1</a>');
+  }
+  function classify(p){
+    var t = p.trim();
+    if(/^[^，。！？]{1,14}：$/.test(t)) return 'salute';          /* 称呼行：全校师生： */
+    if(/^([一二三四五六七八九十]+、|\d+[.、])[^\n]{0,4}[:：]/.test(t)) return 'ordered'; /* 序号行：一、xxx： */
+    return '';
+  }
+  function renderBody(text){
+    var paras = text.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    var html = '';
+    for(var i=0;i<paras.length;i++){
+      var cls = classify(paras[i]);
+      /* 序号行下挂的子项（1. 2. 3.）保持原样，仅做电话链接 */
+      html += '<p' + (cls ? ' class="'+cls+'"' : '') + '>' + linkTel(esc(paras[i])) + '</p>';
+    }
+    return html;
+  }
+
+  /* ---------- 状态切换 ---------- */
+  function show(view){
+    ['loadingView','emptyView'].forEach(function(id){$(id).classList.remove('show');});
+    $('articleView').style.display = 'none';
+    if(view === 'article'){ $('articleView').style.display = 'block'; }
+    else{ $(view).classList.add('show'); }
+  }
+
+  /* ---------- 主流程：解析 id → 模拟加载 → 渲染 ---------- */
+  function findItem(id){
+    for(var i=0;i<ANNOUNCEMENTS.length;i++){
+      if(String(ANNOUNCEMENTS[i].id) === String(id)) return ANNOUNCEMENTS[i];
+    }
+    return null;
+  }
+
+  var qs = {};
+  location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function(m,k,v){qs[k]=decodeURIComponent(v);});
+  var item = qs.id !== undefined ? findItem(qs.id) : findItem(1);
+
+  /* 骨架屏最短展示 800ms，模拟接口请求 */
+  setTimeout(function(){
+    if(!item){ show('emptyView'); return; }
+    $('aTag').textContent = item.tag;
+    $('aTitle').textContent = item.title;
+    $('aTime').textContent = '发布时间：' + item.date;
+    $('aUnit').textContent = item.unit;
+    $('aBody').innerHTML = renderBody(item.content);
+    $('aSignUnit').textContent = item.signUnit;
+    $('aSignDate').textContent = item.signDate;
+    document.title = item.title + ' · 宇程致远物业报修平台';
+    show('article');
+    updateProgress();
+  }, 800);
+
+  /* ---------- 阅读进度条 ---------- */
+  var readBar = $('readBar');
+  function updateProgress(){
+    var doc = document.documentElement;
+    var total = doc.scrollHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+    readBar.style.width = (p * 100).toFixed(1) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+
+  /* ---------- 导航 ---------- */
+  function goBack(){
+    if(history.length > 1){ history.back(); }
+    else{ location.href = '公告列表页面.html'; }
+  }
+  $('backBtn').addEventListener('click', goBack);
+  $('emptyBackBtn').addEventListener('click', function(){ location.href = '公告列表页面.html'; });
+  $('toListBtn').addEventListener('click', function(){ location.href = '公告列表页面.html'; });
+  $('toHomeBtn').addEventListener('click', function(){ location.href = '首页.html'; });
+})();
+</script>
+</div>
+</body>
+</html>

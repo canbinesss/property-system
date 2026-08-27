@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>登录 · 枣庄应用技术职业学院报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --wechat:#07c160;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:stretch;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;overflow:hidden;
+  background:linear-gradient(168deg,#16337e 0%,#1d4ed8 38%,#3b82f6 76%,#5ea2f8 100%);
+  color:#fff;display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  flex:none;height:44px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;letter-spacing:.2px;position:relative;z-index:5;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 背景装饰 ---------- */
+.deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(2px)}
+.orb-1{width:340px;height:340px;top:-140px;right:-120px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.orb-2{width:260px;height:260px;bottom:12%;left:-140px;background:radial-gradient(circle at 60% 40%,rgba(255,255,255,.1),rgba(255,255,255,0) 70%)}
+.orb-3{width:120px;height:120px;top:26%;left:16%;border:1px solid rgba(255,255,255,.18);background:none;filter:none}
+.orb-4{width:10px;height:10px;top:34%;right:22%;background:rgba(255,255,255,.5);filter:none}
+.orb-5{width:6px;height:6px;top:20%;left:34%;background:rgba(255,255,255,.35);filter:none}
+.dots{
+  position:absolute;top:16%;right:8%;width:150px;height:110px;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);
+  background-size:16px 16px;
+}
+.wave{position:absolute;left:0;right:0;bottom:150px;opacity:.5}
+.float-a{animation:float 9s ease-in-out infinite alternate}
+.float-b{animation:float 12s ease-in-out infinite alternate-reverse}
+@keyframes float{from{transform:translateY(-8px)}to{transform:translateY(10px)}}
+
+/* ---------- 主内容 ---------- */
+.hero{
+  position:relative;z-index:2;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px 30px 40px;text-align:center;
+}
+.badge-wrap{position:relative;margin-bottom:30px;animation:fadeUp .8s cubic-bezier(.22,.9,.32,1) both}
+.badge-ring{
+  position:absolute;inset:-16px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);
+  animation:pulse 3.2s ease-in-out infinite;
+}
+.badge-ring::after{
+  content:"";position:absolute;inset:10px;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.22);
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:.45}}
+.badge{
+  width:92px;height:92px;border-radius:50%;
+  background:linear-gradient(160deg,#ffffff 0%,#e8f0fe 100%);
+  display:grid;place-items:center;color:var(--blue-700);
+  box-shadow:0 14px 36px rgba(10,25,80,.4),inset 0 -3px 8px rgba(30,58,138,.12);
+}
+.badge svg{width:48px;height:48px}
+
+.hero h1{
+  font-size:23px;font-weight:700;letter-spacing:2.5px;line-height:1.45;
+  text-shadow:0 2px 12px rgba(10,25,80,.35);
+  animation:fadeUp .8s .12s cubic-bezier(.22,.9,.32,1) both;
+}
+.sub{
+  display:flex;align-items:center;gap:14px;margin-top:16px;
+  animation:fadeUp .8s .22s cubic-bezier(.22,.9,.32,1) both;
+}
+.sub i{display:block;width:44px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75))}
+.sub i:last-child{background:linear-gradient(90deg,rgba(255,255,255,.75),transparent)}
+.sub span{font-size:15px;letter-spacing:7px;text-indent:7px;font-weight:500;color:rgba(255,255,255,.96)}
+.slogan{
+  margin-top:20px;font-size:12.5px;letter-spacing:1.5px;color:rgba(255,255,255,.72);
+  animation:fadeUp .8s .32s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- 登录按钮 ---------- */
+.actions{position:relative;z-index:2;padding:0 34px;animation:fadeUp .9s .48s cubic-bezier(.22,.9,.32,1) both}
+.btn-login{
+  width:100%;height:52px;border:none;border-radius:26px;cursor:pointer;
+  background:linear-gradient(180deg,#ffffff,#f3f7ff);
+  color:var(--blue-900);font-size:16px;font-weight:700;letter-spacing:2px;
+  font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 12px 30px rgba(9,22,66,.42),inset 0 -2px 0 rgba(30,58,138,.08);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.btn-login:active{transform:scale(.965);box-shadow:0 6px 16px rgba(9,22,66,.4)}
+.btn-icon{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:var(--wechat);color:#fff;flex:none;
+  box-shadow:0 3px 8px rgba(7,193,96,.4);
+}
+.btn-icon svg{width:16px;height:16px}
+.spinner{
+  width:18px;height:18px;border-radius:50%;flex:none;
+  border:2.5px solid rgba(29,78,216,.18);border-top-color:var(--blue-600);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-login.loading{pointer-events:none;opacity:.92}
+
+/* ---------- 页脚 ---------- */
+.footer{
+  position:relative;z-index:2;flex:none;
+  padding:34px 24px calc(26px + env(safe-area-inset-bottom));
+  text-align:center;animation:fadeUp .9s .62s cubic-bezier(.22,.9,.32,1) both;
+}
+.footer .co{font-size:12px;letter-spacing:1px;color:rgba(255,255,255,.82)}
+.footer .cp{margin-top:5px;font-size:10.5px;letter-spacing:.5px;color:rgba(255,255,255,.5)}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="deco">
+    <div class="orb orb-1 float-a"></div>
+    <div class="orb orb-2 float-b"></div>
+    <div class="orb orb-3 float-b"></div>
+    <div class="orb orb-4"></div>
+    <div class="orb orb-5"></div>
+    <div class="dots"></div>
+    <svg class="wave" viewBox="0 0 420 90" preserveAspectRatio="none" height="90">
+      <path d="M0 52 C 90 12 180 88 280 52 S 380 20 420 44" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+      <path d="M0 68 C 110 34 200 96 300 62 S 390 40 420 60" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <main class="hero">
+    <div class="badge-wrap">
+      <div class="badge-ring"></div>
+      <div class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/>
+          <path d="M5 21V7.5L12 3l7 4.5V21"/>
+          <path d="M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01M9 17h.01M15 17h.01"/>
+          <path d="M12 6.2v.01"/>
+          <path d="M10.5 21v-2.5h3V21"/>
+        </svg>
+      </div>
+    </div>
+    <h1>枣庄应用技术职业学院</h1>
+    <div class="sub"><i></i><span>报修平台</span><i></i></div>
+    <p class="slogan">一键报修 · 进度实时可查 · 服务全程留痕</p>
+  </main>
+
+  <div class="actions">
+    <button class="btn-login" id="loginBtn">
+      <span class="btn-icon" id="btnIcon">
+        <svg viewBox="0 0 28 28" fill="currentColor">
+          <path d="M10.4 4C5.8 4 2 7 2 10.9c0 2.2 1.2 4.1 3.1 5.4l-.7 2.3 2.7-1.4c.9.3 1.9.4 2.8.4h.5c-.2-.6-.3-1.2-.3-1.8 0-3.6 3.4-6.5 7.5-6.5h.6C17.4 6.1 14.2 4 10.4 4z"/>
+          <path d="M18 11.5c-3.8 0-6.9 2.6-6.9 5.9 0 3.2 3.1 5.9 6.9 5.9.9 0 1.7-.1 2.5-.4l2.6 1.3-.7-2.4c1.6-1.1 2.6-2.7 2.6-4.4 0-3.3-3.1-5.9-7-5.9z"/>
+          <circle cx="8.2" cy="10.4" r="1" fill="#fff"/>
+          <circle cx="12.9" cy="10.4" r="1" fill="#fff"/>
+          <circle cx="15.7" cy="16.9" r=".9" fill="#fff"/>
+          <circle cx="20.3" cy="16.9" r=".9" fill="#fff"/>
+        </svg>
+      </span>
+      <span id="btnText">微信一键登录</span>
+    </button>
+  </div>
+
+  <footer class="footer">
+    <p class="co">山东枣庄宇程致远物业管理服务有限公司</p>
+    <p class="cp">Copyright © 2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('loginBtn'),
+      icon=document.getElementById('btnIcon'),
+      text=document.getElementById('btnText'),
+      loading=false;
+  btn.addEventListener('click',function(){
+    if(loading)return;
+    loading=true;
+    btn.classList.add('loading');
+    icon.innerHTML='<span class="spinner"></span>';
+    text.textContent='正在登录…';
+    /* 模拟微信授权：首次登录检测到未绑定信息，跳转绑定页 */
+    setTimeout(function(){location.href='首次登陆绑定页面.html';},1400);
+  });
+})();
+</script>
+</body>
+</html>

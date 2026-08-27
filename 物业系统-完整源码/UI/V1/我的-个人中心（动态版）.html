@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的 · 个人中心（动态版） · 学校报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+  --error:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:12;
+  width:100%;max-width:420px;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;pointer-events:none;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 导航栏（子页带返回键，主页隐藏） ---------- */
+.navbar{
+  position:sticky;top:0;z-index:10;flex:none;height:92px;
+  padding:44px 16px 0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 52%,#3b82f6 100%);
+  color:#fff;border-radius:0 0 22px 22px;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .navbar{padding-top:calc(44px + env(safe-area-inset-top));height:calc(92px + env(safe-area-inset-top))}
+}
+.head-deco{position:absolute;top:0;left:0;right:0;height:92px;pointer-events:none;overflow:hidden}
+.head-deco .orb{position:absolute;border-radius:50%}
+.head-deco .o1{width:200px;height:200px;top:-120px;right:-80px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),rgba(255,255,255,0) 68%)}
+.head-deco .dots{
+  position:absolute;top:12px;right:64px;width:90px;height:56px;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:14px 14px;
+}
+.back{
+  position:absolute;left:16px;top:44px;
+  width:38px;height:38px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .16s ease;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .back{top:calc(44px + env(safe-area-inset-top))}
+}
+.screen.mode-sub .back{opacity:1;pointer-events:auto}
+.back:active{transform:scale(.9)}
+.back svg{width:18px;height:18px}
+.nav-title{
+  position:absolute;top:44px;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;letter-spacing:3px;pointer-events:none;
+}
+@supports (padding-top: env(safe-area-inset-top)){
+  .nav-title{top:calc(44px + env(safe-area-inset-top))}
+}
+.nav-title span{display:inline-block;animation:titleIn .32s ease both}
+@keyframes titleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 视图切换 ---------- */
+main{position:relative;z-index:3;flex:1;padding:14px 16px calc(76px + env(safe-area-inset-bottom))}
+.screen.mode-sub main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.view{display:none}
+.view.active{display:block;animation:viewIn .34s cubic-bezier(.22,.9,.32,1) both}
+.view.active.from-back{animation-name:viewBack}
+@keyframes viewIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes viewBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes cardUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ================= 我的（主页） ================= */
+.user-card{
+  background:#fff;border-radius:20px;padding:18px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  display:flex;align-items:center;gap:16px;
+  animation:cardUp .8s .16s cubic-bezier(.22,.9,.32,1) both;
+}
+.avatar{
+  position:relative;flex:none;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(145deg,#1d4ed8,#3b82f6);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 10px 22px rgba(37,99,235,.32),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.avatar::before{
+  content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:1.5px solid rgba(37,99,235,.22);
+}
+.avatar svg{width:32px;height:32px}
+.u-info{flex:1;min-width:0}
+.u-name{font-size:18px;font-weight:700;letter-spacing:1px;color:var(--ink)}
+.u-meta{
+  margin-top:6px;display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--muted);letter-spacing:.4px;
+}
+.u-meta svg{width:12px;height:12px;flex:none}
+.u-role{
+  flex:none;padding:5px 11px;border-radius:9px;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:11px;font-weight:700;letter-spacing:1px;
+}
+.menu-card{
+  margin-top:14px;background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  animation:cardUp .8s .26s cubic-bezier(.22,.9,.32,1) both;
+}
+.menu-item{
+  display:flex;align-items:center;gap:13px;
+  padding:16px 18px;border-bottom:1px solid #f1f5f9;cursor:pointer;
+  transition:background .15s ease;
+  background:none;width:100%;border-left:none;border-right:none;border-top:none;
+  font-family:inherit;line-height:1.6;text-align:left;
+}
+.menu-item:last-of-type{border-bottom:none}
+.menu-item:active{background:#f8fafd}
+.m-ic{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.m-ic svg{width:17px;height:17px}
+.menu-item b{
+  flex:1;font-size:15px;font-weight:600;color:var(--ink);letter-spacing:.8px;
+}
+.menu-item .arrow{flex:none;color:#c2cddb;transition:transform .18s ease}
+.menu-item .arrow svg{width:16px;height:16px;display:block}
+.menu-item:active .arrow{transform:translateX(3px)}
+.logout-btn{
+  margin-top:30px;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  height:46px;padding:0;border-radius:16px;cursor:pointer;
+  background:rgba(253,245,245,.55);border:1px solid rgba(194,106,106,.22);color:#c05c5c;
+  font-family:inherit;font-size:14px;font-weight:600;line-height:1.6;letter-spacing:2px;
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  animation:cardUp .8s .36s cubic-bezier(.22,.9,.32,1) both;
+}
+.logout-btn:active{transform:scale(.98);background:rgba(252,238,238,.85);border-color:rgba(194,106,106,.4)}
+.logout-btn svg{width:16px;height:16px}
+.ver-tip{
+  padding:18px 0 4px;text-align:center;
+  font-size:11px;color:#a9b4c4;letter-spacing:.8px;
+}
+
+/* ================= 帮助与反馈 ================= */
+.card{
+  background:#fff;border-radius:20px;padding:17px 18px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  margin-bottom:14px;
+}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.ch-ic{
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.ch-ic svg{width:16px;height:16px}
+.card-head b{font-size:15px;letter-spacing:.5px}
+.card-head .hint{margin-left:auto;font-size:11px;color:#a3aeba;letter-spacing:.4px}
+.faq-item{
+  border:1px solid #eef2f8;border-radius:14px;
+  margin-bottom:10px;overflow:hidden;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.faq-item:last-child{margin-bottom:0}
+.faq-item.open{border-color:rgba(59,130,246,.35);box-shadow:0 6px 18px rgba(37,99,235,.08)}
+.faq-q{
+  width:100%;border:none;background:none;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:9px;text-align:left;
+  padding:13px 14px;
+  font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:.3px;line-height:1.5;
+}
+.faq-q:active{background:#f8fafd}
+.faq-q .q-tag{
+  flex:none;width:20px;height:20px;border-radius:7px;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:11px;font-weight:800;
+  display:grid;place-items:center;
+}
+.faq-q span{flex:1;min-width:0}
+.faq-q .chev{flex:none;color:#c2cddb;transition:transform .28s cubic-bezier(.22,.9,.32,1),color .2s ease}
+.faq-q .chev svg{width:15px;height:15px;display:block}
+.faq-item.open .chev{transform:rotate(90deg);color:var(--blue-600)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s cubic-bezier(.22,.9,.32,1)}
+.faq-item.open .faq-a{max-height:260px}
+.faq-a p{padding:0 14px 13px 43px;font-size:13px;line-height:1.8;color:var(--muted);letter-spacing:.2px}
+.faq-a p b{color:var(--ink-2);font-weight:600}
+.fb-label{
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+  font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:.3px;
+}
+.fb-label svg{width:15px;height:15px;color:var(--blue-600);flex:none}
+.fb-box{position:relative}
+textarea{
+  width:100%;height:110px;padding:13px 14px 30px;
+  border:1.5px solid #e6ecf4;border-radius:14px;resize:none;outline:none;
+  background:#f9fbfe;
+  font-family:inherit;font-size:14px;line-height:1.7;color:var(--ink);letter-spacing:.2px;
+  transition:border-color .2s ease,background .2s ease;
+}
+textarea::placeholder{color:#aab6c6;font-weight:400}
+textarea:focus{border-color:var(--blue-400);background:#fff}
+.fb-count{
+  position:absolute;right:12px;bottom:9px;
+  font-size:11px;color:#a3aeba;letter-spacing:.5px;pointer-events:none;
+}
+.fb-count.warn{color:#d97706}
+.fb-field{
+  margin-top:12px;border:1.5px solid #e6ecf4;border-radius:14px;
+  background:#f9fbfe;padding:0 14px;
+  display:flex;align-items:center;gap:9px;
+  transition:border-color .2s ease,background .2s ease;
+}
+.fb-field:focus-within{border-color:var(--blue-400);background:#fff}
+.fb-field svg{width:15px;height:15px;color:var(--blue-600);flex:none}
+.fb-field input{
+  flex:1;height:46px;border:none;outline:none;background:none;
+  font-family:inherit;font-size:14px;color:var(--ink);letter-spacing:.5px;
+}
+.fb-field input::placeholder{color:#aab6c6;font-weight:400}
+.fb-submit{
+  margin-top:16px;width:100%;height:48px;border:none;border-radius:14px;cursor:pointer;
+  background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;
+  font-family:inherit;font-size:15px;font-weight:700;letter-spacing:3px;
+  box-shadow:0 10px 22px rgba(37,99,235,.3);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s ease,opacity .15s ease;
+}
+.fb-submit:active{transform:scale(.97)}
+.fb-submit:disabled{opacity:.6;cursor:default}
+.fb-submit .spinner{
+  width:14px;height:14px;border-radius:50%;flex:none;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+.contact-card{padding:15px 18px;display:flex;flex-direction:column;gap:7px}
+.c-row{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);letter-spacing:.3px}
+.c-row svg{width:14px;height:14px;color:var(--blue-600);flex:none}
+.c-row b{color:var(--ink-2);font-weight:600}
+.c-row a{color:var(--blue-600);font-weight:600;text-decoration:none;border-bottom:1px dashed rgba(37,99,235,.4)}
+
+/* ================= 关于我们 ================= */
+.brand-card{
+  background:#fff;border-radius:22px;padding:26px 18px 22px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  text-align:center;
+}
+.brand-badge{
+  position:relative;width:74px;height:74px;margin:0 auto 14px;border-radius:24px;
+  background:linear-gradient(150deg,#16337e,#1d4ed8 55%,#3b82f6);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 14px 30px rgba(29,78,216,.35),inset 0 1px 0 rgba(255,255,255,.28);
+  animation:breath 3.2s ease-in-out infinite;
+}
+@keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.brand-badge::before{
+  content:"";position:absolute;inset:-7px;border-radius:28px;
+  border:1.5px solid rgba(37,99,235,.2);
+}
+.brand-badge svg{width:36px;height:36px}
+.brand-name{font-size:18px;font-weight:700;letter-spacing:2px;color:var(--ink)}
+.brand-ver{
+  margin-top:7px;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:10px;
+  background:var(--blue-50);color:var(--blue-600);
+  font-size:11px;font-weight:700;letter-spacing:1px;
+}
+.brand-slogan{margin-top:13px;font-size:13px;color:var(--muted);letter-spacing:.4px}
+.info-card{
+  margin-top:14px;background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+}
+.i-row{
+  display:flex;align-items:center;gap:13px;
+  padding:15px 18px;border-bottom:1px solid #f1f5f9;
+}
+.i-row:last-child{border-bottom:none}
+.i-ic{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.i-ic svg{width:17px;height:17px}
+.i-body{flex:1;min-width:0}
+.i-title{font-size:11px;font-weight:500;color:#9aa7b8;letter-spacing:1px;margin-bottom:2px}
+.i-value{font-size:14px;font-weight:500;color:var(--ink);letter-spacing:.4px;line-height:1.6}
+.i-value.addr .city{
+  font-size:12px;font-weight:400;color:#9aa7b8;letter-spacing:.5px;
+  margin-right:7px;
+}
+.i-value.addr .city::after{content:"·";margin-left:7px;color:#c2cddb}
+.i-value a{color:var(--blue-600);text-decoration:none;border-bottom:1px dashed rgba(37,99,235,.4)}
+.i-sub{font-size:12px;color:var(--muted);margin-top:2px;letter-spacing:.4px}
+.i-row.link{cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;font-family:inherit;text-align:left;transition:background .15s ease}
+.i-row.link:active{background:#f8fafd}
+.i-row.link .i-value{display:flex;align-items:center}
+.i-row.link .arrow{flex:none;margin-left:auto;color:#c2cddb;transition:transform .18s ease}
+.i-row.link .arrow svg{width:15px;height:15px;display:block}
+.i-row.link:active .arrow{transform:translateX(3px)}
+.copyright{
+  margin-top:18px;text-align:center;
+}
+.copyright .corp{
+  display:block;font-size:12px;font-weight:500;
+  letter-spacing:.6px;color:#94a0b2;line-height:1.6;
+}
+.copyright .cr{
+  display:block;margin-top:5px;font-size:11px;font-weight:400;
+  letter-spacing:.4px;color:#b4bdca;line-height:1.5;
+}
+
+/* ================= 设置 ================= */
+.form-card{
+  background:#fff;border-radius:20px;padding:5px 18px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+}
+.f-row{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 0;border-bottom:1px solid #f1f5f9;
+}
+.f-row:last-child{border-bottom:none}
+.f-label{flex:none;width:64px;font-size:14px;font-weight:600;color:var(--ink);letter-spacing:.5px}
+.f-label i{color:var(--error);font-style:normal;margin-right:2px}
+.f-input{
+  flex:1;min-width:0;height:28px;border:none;outline:none;background:none;
+  font-family:inherit;font-size:15px;color:var(--ink);letter-spacing:.3px;
+}
+.f-input::placeholder{color:#aab6c6;font-size:13.5px;font-weight:400;letter-spacing:.2px}
+.f-input::-webkit-input-placeholder{color:#aab6c6;font-size:13.5px;font-weight:400}
+.f-clear{
+  flex:none;width:20px;height:20px;border:none;border-radius:50%;cursor:pointer;
+  background:#eef2f8;color:#93a1b4;display:none;place-items:center;
+  transition:background .15s ease;
+}
+.f-row.filled .f-clear{display:grid}
+.f-clear:active{background:#e2e9f2}
+.f-clear svg{width:11px;height:11px}
+/* 短信验证行（修改手机号时滑出） */
+#rowCode{display:none}
+#rowCode.show{display:flex;animation:rowIn .3s ease both}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#rowCode .f-input{letter-spacing:2.5px}
+.code-btn{
+  flex:none;height:34px;padding:0 13px;border-radius:10px;cursor:pointer;
+  border:1.5px solid var(--blue-500);background:var(--blue-50);color:var(--blue-600);
+  font-size:12px;font-weight:600;font-family:inherit;letter-spacing:.3px;white-space:nowrap;
+  transition:all .2s ease;
+}
+.code-btn:active{transform:scale(.96)}
+.code-btn:disabled{border-color:#dbe4f0;background:#f1f5f9;color:#a3aeba;cursor:default;transform:none}
+.tip-card{
+  margin-top:14px;padding:14px 16px;
+  background:#f0f6ff;border:1px solid #dbe9fd;border-radius:16px;
+  display:flex;gap:10px;
+}
+.tip-card svg{width:16px;height:16px;color:var(--blue-600);flex:none;margin-top:2px}
+.tip-card p{font-size:12px;line-height:1.8;color:var(--muted);letter-spacing:.3px}
+.tip-card b{color:var(--ink-2);font-weight:600}
+.save-btn{
+  margin-top:20px;width:100%;height:50px;border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;
+  font-family:inherit;font-size:15px;font-weight:700;letter-spacing:4px;
+  box-shadow:0 12px 26px rgba(37,99,235,.32);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s ease,opacity .15s ease;
+}
+.save-btn:active{transform:scale(.97)}
+.save-btn:disabled{opacity:.6;cursor:default}
+.save-btn .spinner{
+  width:14px;height:14px;border-radius:50%;flex:none;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+
+/* ---------- 底部导航（子页滑出屏幕） ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+  transition:transform .32s cubic-bezier(.22,.9,.32,1);
+}
+.screen.mode-sub .tabbar{transform:translate(-50%,120%)}
+.tab{
+  flex:1;background:none;border:none;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 0;border-radius:12px;
+  color:#93a1b4;transition:color .2s ease,transform .15s ease;
+  position:relative;
+}
+.tab:active{transform:scale(.94)}
+.tab svg{width:23px;height:23px}
+.tab span{font-size:10.5px;letter-spacing:.5px;font-weight:500}
+.tab.active{color:var(--blue-600)}
+.tab.active span{font-weight:700}
+.tab.active::before{
+  content:"";position:absolute;top:-9px;width:26px;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--blue-600),var(--blue-400));
+}
+
+/* ---------- 通用弹窗 ---------- */
+.mask{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);
+  display:flex;align-items:center;justify-content:center;padding:28px;
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.mask.show{opacity:1;pointer-events:auto}
+.modal{
+  position:relative;width:100%;max-width:320px;background:#fff;border-radius:22px;
+  padding:26px 22px 20px;text-align:center;
+  transform:scale(.86);opacity:0;transition:all .3s cubic-bezier(.22,.9,.32,1);
+}
+.mask.show .modal{transform:scale(1);opacity:1}
+.md-close{
+  position:absolute;top:12px;right:12px;width:28px;height:28px;
+  border:none;border-radius:50%;cursor:pointer;
+  background:#f1f5fa;color:#93a1b4;
+  display:grid;place-items:center;
+  transition:background .16s ease,transform .15s ease;
+}
+.md-close:active{transform:scale(.9)}
+.md-close svg{width:14px;height:14px}
+.md-ic{
+  width:56px;height:56px;border-radius:18px;margin:0 auto 14px;
+  display:grid;place-items:center;
+  background:#fdecec;color:var(--error);
+}
+.md-ic svg{width:27px;height:27px}
+.md-title{font-size:16.5px;font-weight:700;letter-spacing:1px;margin-bottom:9px}
+.md-text{font-size:13px;color:var(--muted);line-height:1.8;letter-spacing:.2px}
+.md-btns{display:flex;gap:10px;margin-top:20px}
+.md-btn{
+  flex:1;height:42px;border:none;border-radius:12px;cursor:pointer;
+  font-size:13.5px;font-weight:700;letter-spacing:1.5px;font-family:inherit;
+  transition:transform .15s ease;
+}
+.md-btn:active{transform:scale(.96)}
+.md-cancel{background:#f1f5fa;color:var(--muted);box-shadow:inset 0 0 0 1.5px #dfe7f0}
+.md-ok{background:linear-gradient(120deg,#ef4444,#f05252);color:#fff;box-shadow:0 8px 18px rgba(239,68,68,.32)}
+.md-ok:disabled{opacity:.6;cursor:default}
+.md-ok .spinner{
+  display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:6px;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+/* 反馈提交成功弹窗 */
+.ok-modal{
+  width:100%;max-width:300px;background:#fff;border-radius:22px;
+  padding:30px 22px 24px;text-align:center;
+  transform:scale(.86);opacity:0;transition:all .3s cubic-bezier(.22,.9,.32,1);
+}
+.mask.show .ok-modal{transform:scale(1);opacity:1}
+.ok-ic{
+  width:64px;height:64px;border-radius:50%;margin:0 auto 14px;
+  background:linear-gradient(145deg,#34b37a,#3ec98c);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 12px 26px rgba(52,179,122,.35);
+  animation:okPop .5s .1s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes okPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.ok-ic svg{width:30px;height:30px}
+.ok-modal b{display:block;font-size:17px;font-weight:700;letter-spacing:1px}
+.ok-modal p{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.8;letter-spacing:.2px}
+.ok-modal button{
+  margin-top:18px;height:42px;padding:0 34px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;
+  font-family:inherit;font-size:14px;font-weight:700;letter-spacing:2px;
+  box-shadow:0 8px 18px rgba(37,99,235,.3);
+  transition:transform .15s ease;
+}
+.ok-modal button:active{transform:scale(.95)}
+
+/* ---------- 协议底部弹层 ---------- */
+.sheet-mask{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;bottom:0;left:50%;transform:translate(-50%,105%);z-index:61;
+  width:100%;max-width:420px;max-height:82vh;
+  background:#fff;border-radius:22px 22px 0 0;
+  padding:14px 18px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;
+  transition:transform .34s cubic-bezier(.22,.9,.32,1);
+}
+.sheet.show{transform:translate(-50%,0)}
+.s-grab{width:38px;height:4px;border-radius:2px;background:#dfe7f0;margin:0 auto 12px;flex:none}
+.s-head{flex:none;display:flex;align-items:center;gap:9px;padding:0 2px 12px;border-bottom:1px solid #f1f5f9}
+.s-head b{flex:1;font-size:16px;font-weight:700;letter-spacing:1px}
+.s-close{
+  flex:none;width:28px;height:28px;border:none;border-radius:50%;cursor:pointer;
+  background:#f1f5fa;color:#93a1b4;display:grid;place-items:center;
+  transition:background .16s ease,transform .15s ease;
+}
+.s-close:active{transform:scale(.9)}
+.s-close svg{width:14px;height:14px}
+.s-body{
+  flex:1;overflow-y:auto;padding:14px 2px 4px;
+  font-size:13px;line-height:2;color:var(--ink-2);letter-spacing:.4px;
+}
+.s-body h4{margin:14px 0 6px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.4px}
+.s-body h4:first-child{margin-top:0}
+.s-body p{color:var(--muted)}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translate(-50%,-12px);z-index:70;
+  max-width:82%;padding:11px 18px;border-radius:12px;
+  background:rgba(15,23,42,.9);color:#fff;font-size:13px;line-height:1.5;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:all .28s cubic-bezier(.22,.9,.32,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="navbar">
+    <div class="head-deco"><div class="orb o1"></div><div class="dots"></div></div>
+    <button class="back" id="backBtn" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <div class="nav-title" id="navTitle"><span>我的</span></div>
+  </header>
+
+  <main>
+    <!-- ================= 视图：我的（主页） ================= -->
+    <section class="view active" data-view="home">
+      <div class="user-card">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </div>
+        <div class="u-info">
+          <div class="u-name" id="homeName">张三</div>
+          <div class="u-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+            <span id="homePhone">138****5678</span>
+          </div>
+        </div>
+        <span class="u-role">已认证</span>
+      </div>
+
+      <div class="menu-card">
+        <button class="menu-item" data-nav="help">
+          <span class="m-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </span>
+          <b>帮助与反馈</b>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <button class="menu-item" data-nav="set">
+          <span class="m-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.3a2 2 0 0 1-2.9 1.8l-.3-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7 2 2 0 0 1 0 3.4 2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.3-.1a2 2 0 0 1 2.9 1.8V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.3a2 2 0 0 1 2.9-1.8l.3.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7 2 2 0 0 1 0-3.4 2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.3.1a2 2 0 0 1-2.9-1.8V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <b>设置</b>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <button class="menu-item" data-nav="about">
+          <span class="m-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <b>关于我们</b>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <button class="logout-btn" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        退出登录
+      </button>
+
+      <p class="ver-tip">学校报修平台 V1.0.0</p>
+    </section>
+
+    <!-- ================= 视图：帮助与反馈 ================= -->
+    <section class="view" data-view="help">
+      <div class="card">
+        <div class="card-head">
+          <span class="ch-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <b>常见问题</b>
+          <span class="hint">点击展开</span>
+        </div>
+        <div>
+          <div class="faq-item">
+            <button class="faq-q">
+              <span class="q-tag">Q1</span>
+              <span>报修后多久能上门维修？</span>
+              <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </button>
+            <div class="faq-a"><p>普通报修工单一般在 <b>24 小时内</b> 接单并安排上门；影响正常教学、生活的紧急故障（如停电停水、水管爆裂）会在 <b>2 小时内</b> 响应处理。可在「我的报修」中随时查看工单进度。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">
+              <span class="q-tag">Q2</span>
+              <span>如何查看报修进度？</span>
+              <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </button>
+            <div class="faq-a"><p>进入首页点击<b>「我的报修」</b>，或点击底部「消息」查看进度通知。工单状态分为<b>待接单、处理中、已完成、已取消</b>四种，状态变化时会通过消息自动提醒您。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">
+              <span class="q-tag">Q3</span>
+              <span>哪些问题属于物业维修范围？</span>
+              <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </button>
+            <div class="faq-a"><p>包括教室及公共区域的<b>水电设施、照明灯具、门窗五金、桌椅家具、门锁、下水管道</b>等损坏问题。个人物品、实验室精密仪器等不在维修范围内，请联系相关归口部门处理。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">
+              <span class="q-tag">Q4</span>
+              <span>提交报修后还能修改或取消吗？</span>
+              <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </button>
+            <div class="faq-a"><p>工单处于<b>「待接单」</b>状态时，可在「我的报修」详情页中修改报修信息或取消工单；维修人员接单进入<b>「处理中」</b>后，工单将无法自行修改或取消，如确有需要请拨打物业服务中心电话协助处理。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">
+              <span class="q-tag">Q5</span>
+              <span>紧急情况如何联系物业？</span>
+              <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+            </button>
+            <div class="faq-a"><p>紧急情况请直接拨打物业服务中心电话 <b>0632-XXXXXXX</b>（服务时间 08:00 - 20:00），值班人员会第一时间响应；夜间突发情况可联系学校保卫处协助转接。</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="ch-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <b>意见反馈</b>
+        </div>
+        <div class="fb-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          问题和建议
+        </div>
+        <div class="fb-box">
+          <textarea id="fbText" maxlength="200" placeholder="请详细描述您遇到的问题或改进建议"></textarea>
+          <span class="fb-count" id="fbCount">0/200</span>
+        </div>
+        <div class="fb-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+          <input id="fbPhone" type="tel" maxlength="11" placeholder="联系方式（选填，方便我们联系您）">
+        </div>
+        <button class="fb-submit" id="fbSubmit">提交反馈</button>
+      </div>
+
+      <div class="card contact-card">
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+          <span>物业服务中心电话：<a href="tel:0632XXXXXXX"><b>0632-XXXXXXX</b></a></span>
+        </div>
+        <div class="c-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span>服务时间：08:00 - 20:00（周一至周日）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 视图：关于我们 ================= -->
+    <section class="view" data-view="about">
+      <div class="brand-card">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 11h.01M15 11h.01M12 11h.01"/></svg>
+        </div>
+        <div class="brand-name">宇程致远物业</div>
+        <div class="brand-ver">V 1.0.0</div>
+        <p class="brand-slogan">为师生提供优质便捷的报修服务</p>
+      </div>
+
+      <div class="info-card">
+        <div class="i-row">
+          <span class="i-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+          </span>
+          <div class="i-body">
+            <div class="i-title">客服电话</div>
+            <div class="i-value"><a href="tel:0632XXXXXXX">0632-XXXXXXX</a></div>
+            <div class="i-sub">工作时间：08:00 - 20:00（周一至周日）</div>
+          </div>
+        </div>
+        <div class="i-row">
+          <span class="i-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <div class="i-body">
+            <div class="i-title">服务地址</div>
+            <div class="i-value addr"><span class="city">枣庄市</span>枣庄应用技术职业学院物业服务中心</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <button class="i-row link" data-doc="agreement">
+          <span class="i-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <div class="i-body"><div class="i-value">用户协议</div></div>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <button class="i-row link" data-doc="privacy">
+          <span class="i-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.3 3.4 9.4 8 11 4.6-1.6 8-5.7 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div class="i-body"><div class="i-value">隐私政策</div></div>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <p class="copyright">
+        <span class="corp">山东枣庄宇程致远物业管理服务有限公司</span>
+        <span class="cr">Copyright © 2026 All Rights Reserved.</span>
+      </p>
+    </section>
+
+    <!-- ================= 视图：设置（修改手机号需短信验证） ================= -->
+    <section class="view" data-view="set">
+      <div class="form-card">
+        <div class="f-row filled" id="rowName">
+          <div class="f-label"><i>*</i>姓名</div>
+          <input class="f-input" id="inName" type="text" maxlength="10" placeholder="请输入姓名">
+          <button class="f-clear" data-clear="inName" aria-label="清空">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="f-row filled" id="rowPhone">
+          <div class="f-label"><i>*</i>手机号</div>
+          <input class="f-input" id="inPhone" type="tel" maxlength="11" placeholder="请输入手机号">
+          <button class="f-clear" data-clear="inPhone" aria-label="清空">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="f-row" id="rowCode">
+          <div class="f-label"><i>*</i>验证码</div>
+          <input class="f-input" id="inCode" type="text" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="6 位短信验证码">
+          <button class="code-btn" id="codeBtn" type="button">获取验证码</button>
+        </div>
+      </div>
+
+      <div class="tip-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <p>姓名与手机号用于维修人员上门前与您取得联系，请确保信息真实有效。<b>修改手机号需短信验证</b>，验证通过后立即生效，将同步用于后续报修工单。</p>
+      </div>
+
+      <button class="save-btn" id="saveBtn">保存修改</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab" data-goto="../首页/首页.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-tab="服务指南">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>服务指南</span>
+    </button>
+    <button class="tab" data-goto="../消息/消息通知列表.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span>消息</span>
+    </button>
+    <button class="tab active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 退出登录确认弹窗 -->
+  <div class="mask" id="logoutMask">
+    <div class="modal">
+      <button class="md-close" id="logoutClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="md-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </div>
+      <div class="md-title">您是否确定退出登录？</div>
+      <p class="md-text">退出后需重新验证手机号才能使用报修服务</p>
+      <div class="md-btns">
+        <button class="md-btn md-cancel" id="logoutNo">再想想</button>
+        <button class="md-btn md-ok" id="logoutYes">确认退出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反馈提交成功弹窗 -->
+  <div class="mask" id="okMask">
+    <div class="ok-modal">
+      <div class="ok-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+      </div>
+      <b>提交成功</b>
+      <p>感谢您的反馈，我们会尽快处理<br>并持续改进服务体验</p>
+      <button id="okBtn">我知道了</button>
+    </div>
+  </div>
+
+  <!-- 协议底部弹层 -->
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="sheet" id="sheet">
+    <div class="s-grab"></div>
+    <div class="s-head">
+      <b id="sheetTitle">用户协议</b>
+      <button class="s-close" id="sheetClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="s-body" id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var toast=$('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+
+  /* ================= 用户数据（单一数据源） ================= */
+  var USER={name:'张三',phone:'13812345678'};
+  function maskPhone(p){return p.slice(0,3)+'****'+p.slice(7);}
+  function renderHome(){
+    $('homeName').textContent=USER.name;
+    $('homePhone').textContent=maskPhone(USER.phone);
+  }
+  renderHome();
+
+  /* ================= 视图切换 ================= */
+  var screen=$('screen'),navTitle=$('navTitle');
+  var TITLES={home:'我的',help:'帮助与反馈',about:'关于我们',set:'设置'};
+  var curView='home',homeScroll=0;
+  function goView(name,isBack){
+    if(name===curView)return;
+    if(curView==='home'){homeScroll=window.pageYOffset;}
+    var cur=document.querySelector('.view[data-view="'+curView+'"]');
+    var next=document.querySelector('.view[data-view="'+name+'"]');
+    if(!next)return;
+    cur.classList.remove('active','from-back');
+    next.classList.remove('active','from-back');
+    void next.offsetWidth;
+    if(isBack){next.classList.add('from-back');}
+    next.classList.add('active');
+    /* 进入设置页：表单重置为当前用户数据，原手机号基准同步 */
+    if(name==='set'){enterSettings();}
+    navTitle.innerHTML='<span>'+TITLES[name]+'</span>';
+    screen.classList.toggle('mode-sub',name!=='home');
+    curView=name;
+    history.replaceState(null,'','#view='+name);
+    if(name==='home'&&isBack){window.scrollTo(0,homeScroll);}
+    else{window.scrollTo(0,0);}
+  }
+  /* 主页功能列表 → 子视图 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'),function(el){
+    el.addEventListener('click',function(){goView(el.getAttribute('data-nav'),false);});
+  });
+  /* 子视图返回 → 主页 */
+  $('backBtn').addEventListener('click',function(){goView('home',true);});
+  /* 浏览器返回键（hash 变化）同步视图 */
+  window.addEventListener('hashchange',function(){
+    var m=(location.hash||'').match(/view=(\w+)/);
+    var name=m&&TITLES[m[1]]?m[1]:'home';
+    goView(name,name==='home');
+  });
+  /* 深链：#view=set 直接打开设置页 */
+  (function(){
+    var m=(location.hash||'').match(/view=(\w+)/);
+    if(m&&TITLES[m[1]]&&m[1]!=='home'){goView(m[1],false);}
+  })();
+
+  /* ================= 底部导航 ================= */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-goto]'),function(el){
+    el.addEventListener('click',function(){location.href=el.getAttribute('data-goto');});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'),function(tab){
+    tab.addEventListener('click',function(){
+      showToast('「'+tab.getAttribute('data-tab')+'」页面开发中，敬请期待');
+    });
+  });
+
+  /* ================= 设置：表单 + 短信验证 ================= */
+  var inName=$('inName'),inPhone=$('inPhone'),inCode=$('inCode');
+  var codeBtn=$('codeBtn'),rowCode=$('rowCode'),saveBtn=$('saveBtn');
+  var origPhone=USER.phone,codeSent=false,countTimer=null;
+
+  function syncRow(input){
+    input.closest('.f-row').classList.toggle('filled',input.value.length>0);
+  }
+  function resetCodeBtn(){
+    if(countTimer){clearInterval(countTimer);countTimer=null;}
+    codeBtn.disabled=false;codeBtn.textContent='获取验证码';
+  }
+  /* 手机号与原号不一致 → 滑出验证行；改回原号 → 收起并重置 */
+  function syncCodeRow(){
+    var changed=inPhone.value.trim()!==origPhone;
+    if(changed&&!rowCode.classList.contains('show')){rowCode.classList.add('show');}
+    if(!changed&&rowCode.classList.contains('show')){
+      rowCode.classList.remove('show');
+      inCode.value='';codeSent=false;resetCodeBtn();
+    }
+  }
+  function enterSettings(){
+    origPhone=USER.phone;
+    inName.value=USER.name;inPhone.value=USER.phone;inCode.value='';
+    codeSent=false;resetCodeBtn();
+    rowCode.classList.remove('show');
+    syncRow(inName);syncRow(inPhone);
+    saveBtn.disabled=false;saveBtn.textContent='保存修改';
+  }
+  [inName,inPhone].forEach(function(input){
+    input.addEventListener('input',function(){
+      if(input===inPhone){input.value=input.value.replace(/\D/g,'');}
+      syncRow(input);
+      if(input===inPhone){syncCodeRow();}
+    });
+  });
+  inCode.addEventListener('input',function(){
+    inCode.value=inCode.value.replace(/\D/g,'');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.f-clear'),function(btn){
+    btn.addEventListener('click',function(){
+      var input=$(btn.getAttribute('data-clear'));
+      input.value='';input.focus();syncRow(input);
+      if(input===inPhone){syncCodeRow();}
+    });
+  });
+
+  /* 获取验证码：校验新手机号 + 60s 倒计时 */
+  codeBtn.addEventListener('click',function(){
+    var phone=inPhone.value.trim();
+    if(!/^1[3-9]\d{9}$/.test(phone)){showToast('请先输入正确的 11 位手机号');inPhone.focus();return;}
+    showToast('验证码已发送至 '+maskPhone(phone));
+    codeSent=true;
+    var left=60;
+    codeBtn.disabled=true;
+    codeBtn.textContent='重新获取('+left+'s)';
+    countTimer=setInterval(function(){
+      left--;
+      if(left<=0){resetCodeBtn();}
+      else{codeBtn.textContent='重新获取('+left+'s)';}
+    },1000);
+  });
+
+  /* 保存：手机号变更时强制短信验证 */
+  saveBtn.addEventListener('click',function(){
+    var name=inName.value.trim();
+    var phone=inPhone.value.trim();
+    if(!name){showToast('请输入姓名');inName.focus();return;}
+    if(!phone){showToast('请输入手机号');inPhone.focus();return;}
+    if(!/^1[3-9]\d{9}$/.test(phone)){showToast('请输入正确的手机号');inPhone.focus();return;}
+    if(phone!==origPhone){
+      if(!codeSent){showToast('请先获取短信验证码');inCode.focus();return;}
+      if(inCode.value.trim().length<6){showToast('请输入 6 位短信验证码');inCode.focus();return;}
+    }
+    if(saveBtn.disabled)return;
+    saveBtn.disabled=true;
+    saveBtn.innerHTML='<span class="spinner"></span>保存中…';
+    setTimeout(function(){
+      USER.name=name;USER.phone=phone;
+      renderHome();
+      saveBtn.disabled=false;saveBtn.textContent='保存修改';
+      showToast('资料修改已保存');
+      setTimeout(function(){goView('home',true);},900);
+    },800);
+  });
+
+  /* ================= 帮助与反馈 ================= */
+  /* FAQ 手风琴（单开模式） */
+  Array.prototype.forEach.call(document.querySelectorAll('.faq-item'),function(item){
+    item.querySelector('.faq-q').addEventListener('click',function(){
+      var wasOpen=item.classList.contains('open');
+      Array.prototype.forEach.call(document.querySelectorAll('.faq-item'),function(o){o.classList.remove('open');});
+      if(!wasOpen){item.classList.add('open');}
+    });
+  });
+  /* 字数统计 */
+  var fbText=$('fbText'),fbCount=$('fbCount'),fbPhone=$('fbPhone');
+  fbText.addEventListener('input',function(){
+    var n=fbText.value.length;
+    fbCount.textContent=n+'/200';
+    fbCount.classList.toggle('warn',n>=180);
+  });
+  /* 提交反馈 */
+  fbPhone.addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'');
+  });
+  $('fbSubmit').addEventListener('click',function(){
+    var btn=this;
+    var txt=fbText.value.trim();
+    var phone=fbPhone.value.trim();
+    if(!txt){showToast('请先填写反馈内容');fbText.focus();return;}
+    if(phone&&!/^1[3-9]\d{9}$/.test(phone)){showToast('请填写正确的手机号');fbPhone.focus();return;}
+    if(btn.disabled)return;
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span>提交中…';
+    setTimeout(function(){
+      btn.disabled=false;btn.textContent='提交反馈';
+      fbText.value='';fbCount.textContent='0/200';fbCount.classList.remove('warn');
+      fbPhone.value='';
+      $('okMask').classList.add('show');
+    },900);
+  });
+  $('okBtn').addEventListener('click',function(){
+    $('okMask').classList.remove('show');
+  });
+
+  /* ================= 关于我们：协议弹层 ================= */
+  var DOCS={
+    agreement:{
+      title:'用户协议',
+      html:''
+      +'<h4>一、服务说明</h4>'
+      +'<p>本平台由山东枣庄宇程致远物业管理服务有限公司（以下简称"我们"）运营，为学校师生提供在线报修、进度查询、消息通知等服务。使用本平台即表示您已阅读并同意本协议全部内容。</p>'
+      +'<h4>二、账号与使用规范</h4>'
+      +'<p>1. 您应使用真实姓名与手机号完成注册认证，确保报修信息可追溯；</p>'
+      +'<p>2. 不得提交虚假报修信息，或利用平台发布与报修无关的内容；</p>'
+      +'<p>3. 因恶意提交、重复提交造成的维修资源浪费，我们有权限制账号使用。</p>'
+      +'<h4>三、服务范围</h4>'
+      +'<p>维修范围以平台「帮助与反馈」中公示的内容为准。超出范围的问题，我们将在核实后告知您联系相关归口部门。</p>'
+      +'<h4>四、协议变更</h4>'
+      +'<p>我们可能根据服务调整不时更新本协议，更新后将在平台内公示。若您继续使用服务，即视为接受更新后的协议。</p>'
+      +'<h4>五、联系方式</h4>'
+      +'<p>如对本协议有任何疑问，请拨打客服电话 0632-XXXXXXX（08:00 - 20:00）与我们联系。</p>'
+    },
+    privacy:{
+      title:'隐私政策',
+      html:''
+      +'<h4>一、我们收集的信息</h4>'
+      +'<p>为提供报修服务，我们会收集您的姓名、手机号、报修位置、故障描述及照片等信息。这些信息仅用于身份核验、工单处理与进度通知。</p>'
+      +'<h4>二、信息的使用</h4>'
+      +'<p>1. 将报修信息派发给对应维修人员，完成上门维修服务；</p>'
+      +'<p>2. 通过消息通知向您推送工单进度；</p>'
+      +'<p>3. 在法律法规允许范围内用于服务质量统计分析。</p>'
+      +'<h4>三、信息的保护</h4>'
+      +'<p>我们采用加密传输与访问控制等安全措施保护您的个人信息，未经您的授权不会向任何无关第三方披露。维修完成后，工单信息将按学校档案管理要求留存。</p>'
+      +'<h4>四、您的权利</h4>'
+      +'<p>您可在「设置」中修改姓名与联系电话；如需注销账号或删除个人信息，请联系物业服务中心处理。</p>'
+      +'<h4>五、政策更新</h4>'
+      +'<p>本政策如有更新，将在平台内公示。继续使用即表示您同意更新后的隐私政策。</p>'
+    }
+  };
+  var sheetMask=$('sheetMask'),sheet=$('sheet');
+  function openSheet(doc){
+    $('sheetTitle').textContent=DOCS[doc].title;
+    $('sheetBody').innerHTML=DOCS[doc].html;
+    $('sheetBody').scrollTop=0;
+    sheetMask.classList.add('show');sheet.classList.add('show');
+  }
+  function closeSheet(){
+    sheetMask.classList.remove('show');sheet.classList.remove('show');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.i-row.link'),function(row){
+    row.addEventListener('click',function(){openSheet(row.getAttribute('data-doc'));});
+  });
+  $('sheetClose').addEventListener('click',closeSheet);
+  sheetMask.addEventListener('click',closeSheet);
+
+  /* ================= 退出登录 double confirm ================= */
+  var logoutMask=$('logoutMask');
+  $('logoutBtn').addEventListener('click',function(){
+    logoutMask.classList.add('show');
+  });
+  $('logoutClose').addEventListener('click',function(){
+    logoutMask.classList.remove('show');
+  });
+  $('logoutNo').addEventListener('click',function(){
+    logoutMask.classList.remove('show');
+  });
+  logoutMask.addEventListener('click',function(e){
+    if(e.target===this){this.classList.remove('show');}
+  });
+  $('logoutYes').addEventListener('click',function(){
+    var btn=this;
+    if(btn.disabled)return;
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner"></span>正在退出…';
+    setTimeout(function(){
+      showToast('已退出登录');
+      setTimeout(function(){
+        location.href='../登录页/登陆页.html';
+      },700);
+    },800);
+  });
+})();
+</script>
+</body>
+</html>

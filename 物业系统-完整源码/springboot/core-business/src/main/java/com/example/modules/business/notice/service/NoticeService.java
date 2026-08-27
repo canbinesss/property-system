@@ -166,8 +166,13 @@ public class NoticeService {
 
     public void markAsRead(Long noticeId, Long userId) {
         User user = loginRegisterService.selectUserData(userId);
-        if (user != null && user.getResidenceId() != null) {
-            noticeMapper.insertReadRecord(noticeId, user.getResidenceId());
+        if (user != null) {
+            String residenceId = user.getResidenceId();
+            // 测试账号或尚未绑定住户的账号仍需拥有独立的已读状态。
+            if (residenceId == null || residenceId.trim().isEmpty()) {
+                residenceId = "USER:" + userId;
+            }
+            noticeMapper.insertReadRecord(noticeId, residenceId);
             // Clear cache to reflect read status change
             clearNoticeListCache();
         }

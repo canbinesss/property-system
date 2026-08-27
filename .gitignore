@@ -8,7 +8,9 @@
 **/target/
 springboot/.mvn/timing.properties
 springboot/logs/
+**/logs/
 *.log
+.session-*.json
 
 # Node / Vite
 **/node_modules/
@@ -29,4 +31,3 @@ springboot/logs/
 uploads/
 **/uploads/
 workspace/
-

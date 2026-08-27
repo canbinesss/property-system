@@ -4,7 +4,8 @@ Page({
     notices: [],
     noticeTotal: 0,
     unreadCount: 0,
-    defaultAvatar: ''
+    defaultAvatar: '',
+    navigating: false
   },
 
   onShow() {
@@ -52,15 +53,17 @@ Page({
 
   navigateTo(e) {
     const url = e.currentTarget.dataset.url
-    if (url) {
-      wx.navigateTo({ url })
-    }
+    if (!url || this.data.navigating) return
+    this.setData({ navigating: true })
+    const replace = ['/pages/notice/list/list', '/pages/notification/list/list', '/pages/profile/index/index', '/pages/repair/list/list']
+    const fn = replace.includes(url) ? wx.redirectTo : wx.navigateTo
+    fn({ url, complete: () => this.setData({ navigating: false }) })
   },
 
   switchTab(e) {
     const url = e.currentTarget.dataset.url
     if (url) {
-      wx.switchTab({ url })
+      wx.redirectTo({ url })
     }
   },
 
@@ -69,6 +72,6 @@ Page({
   },
 
   goGuide() {
-    wx.navigateTo({ url: '/pages/guide/index' })
+    wx.redirectTo({ url: '/pages/guide/index' })
   }
 })

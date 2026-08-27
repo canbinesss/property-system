@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>首页 · 宇程致远物业报修平台</title>
+<style>
+:root{
+  --blue-900:#1e3a8a; --blue-700:#1d4ed8; --blue-600:#2563eb;
+  --blue-500:#3b82f6; --blue-400:#60a5fa; --blue-50:#eff6ff;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+  --success:#10b981; --error:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dbe4f2;
+  display:flex;justify-content:center;align-items:stretch;
+}
+.screen{
+  position:relative;width:100%;max-width:420px;min-height:100vh;overflow:hidden;
+  background:#f5f7fb;color:var(--ink);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 80px rgba(15,23,42,.3);
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:absolute;top:0;left:0;right:0;z-index:6;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:600;color:#fff;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 头部 ---------- */
+.head{
+  position:relative;flex:none;padding:78px 26px 96px;color:#fff;
+  background:linear-gradient(155deg,#16337e 0%,#1d4ed8 46%,#3b82f6 100%);
+  animation:headIn .8s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes headIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.head .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.head .orb{position:absolute;border-radius:50%}
+.head .o1{width:280px;height:280px;top:-150px;right:-110px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.head .o2{width:150px;height:150px;bottom:-70px;left:-60px;background:radial-gradient(circle at 60% 40%,rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+.head .dots{
+  position:absolute;top:20px;right:26px;width:120px;height:80px;opacity:.32;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);background-size:15px 15px;
+}
+.brand{position:relative;z-index:2;display:flex;align-items:center;gap:11px}
+.brand-logo{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.brand-logo svg{width:24px;height:24px}
+.brand b{font-size:16px;letter-spacing:1px}
+.head h1{position:relative;z-index:2;margin-top:26px;font-size:22px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 10px rgba(10,25,80,.3)}
+.head .desc{position:relative;z-index:2;margin-top:8px;font-size:13px;color:rgba(255,255,255,.82);letter-spacing:.5px}
+.head .curve{position:absolute;left:-1px;right:-1px;bottom:-1px;display:block}
+
+/* ---------- 主内容 ---------- */
+main{
+  position:relative;z-index:3;flex:1;
+  padding:0 16px 24px;margin-top:-58px;
+}
+.card{
+  background:#fff;border-radius:20px;
+  box-shadow:0 14px 40px rgba(22,51,126,.1);
+  animation:cardUp .8s .16s cubic-bezier(.22,.9,.32,1) both;
+}
+@keyframes cardUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.card.d2{animation-delay:.28s}
+.card.d3{animation-delay:.4s}
+
+/* 快捷入口 */
+.quick{display:flex;gap:12px;padding:18px 16px}
+.q-item{
+  flex:1;min-width:0;border-radius:16px;padding:16px 14px 14px;cursor:pointer;
+  display:flex;flex-direction:column;border:none;font-family:inherit;text-align:left;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.q-item:active{transform:scale(.965)}
+.q-item.repair{
+  background:linear-gradient(150deg,#2563eb 0%,#3b82f6 62%,#5b9cf7 100%);
+  color:#fff;box-shadow:0 12px 26px rgba(37,99,235,.36);
+}
+.q-item.mine{
+  background:linear-gradient(160deg,#f4f8ff 0%,#e8f0fe 100%);
+  color:var(--ink);border:1px solid #dbe7fb;
+}
+.q-icon{
+  position:relative;
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;
+}
+.q-icon svg{width:22px;height:22px}
+.q-plus{
+  position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;color:var(--blue-600);display:grid;place-items:center;flex:none;
+  box-shadow:0 2px 6px rgba(9,22,66,.35),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.q-plus svg{width:9px;height:9px}
+.repair .q-icon{background:rgba(255,255,255,.2);color:#fff}
+.mine .q-icon{background:#fff;color:var(--blue-600);box-shadow:0 4px 10px rgba(37,99,235,.14)}
+.q-item b{margin-top:12px;font-size:15.5px;letter-spacing:.5px}
+.q-item p{margin-top:3px;font-size:11.5px;line-height:1.5;opacity:.85}
+.q-btn{
+  margin-top:13px;align-self:flex-start;
+  height:30px;padding:0 15px;border-radius:15px;border:none;cursor:pointer;
+  font-size:12px;font-weight:600;letter-spacing:1px;font-family:inherit;
+  display:inline-flex;align-items:center;gap:5px;
+  transition:transform .15s ease;
+}
+.q-btn:active{transform:scale(.94)}
+.repair .q-btn{background:#fff;color:var(--blue-700);box-shadow:0 4px 10px rgba(9,22,66,.25)}
+.mine .q-btn{background:var(--blue-600);color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.3)}
+.q-btn svg{width:12px;height:12px}
+
+/* 公告模块 */
+.notice{margin-top:14px;padding:18px 18px 8px}
+.n-head{display:flex;align-items:center;gap:9px}
+.n-title-ic{
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:var(--blue-50);color:var(--blue-600);display:grid;place-items:center;
+}
+.n-title-ic svg{width:16px;height:16px}
+.n-head b{font-size:15.5px;letter-spacing:.5px;color:var(--ink)}
+.n-more{
+  margin-left:auto;background:none;border:none;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:2px;
+  font-size:12.5px;color:var(--blue-600);font-weight:600;letter-spacing:.3px;
+  padding:4px 2px;border-radius:8px;transition:opacity .15s ease;
+}
+.n-more:active{opacity:.6}
+.n-more svg{width:13px;height:13px}
+.n-list{margin-top:6px}
+.n-item{
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  padding:14px 2px;border-bottom:1px solid #f1f5f9;
+  transition:background .15s ease;
+}
+.n-item:last-child{border-bottom:none}
+.n-item:active{background:#f8fafd}
+.n-ic{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  background:#fef6ec;color:#e8965a;display:grid;place-items:center;
+}
+.n-ic svg{width:16px;height:16px}
+.n-body{flex:1;min-width:0}
+.n-date{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;color:#93a1b4;letter-spacing:.4px;
+}
+.n-date svg{width:11px;height:11px}
+.n-title{
+  margin-top:2px;font-size:13.5px;font-weight:500;color:var(--ink-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.n-chev{flex:none;color:#c2cbda}
+.n-chev svg{width:15px;height:15px}
+.n-tag{
+  display:inline-flex;align-items:center;height:17px;padding:0 6px;margin-left:7px;
+  border-radius:5px;font-size:9.5px;font-weight:700;letter-spacing:.5px;flex:none;font-style:normal;
+  vertical-align:1px;
+}
+.n-tag.top{background:#fee9e9;color:#dc2626}
+.n-tag.cat{background:var(--blue-50);color:var(--blue-600)}
+.n-ic.blue{background:#e8f1fe;color:#3b82f6}
+.n-ic.green{background:#e6f7ef;color:#10b981}
+.n-ic.violet{background:#f0edfd;color:#8b5cf6}
+.n-ic.indigo{background:#eaecfd;color:#6366f1}
+.n-foot{
+  display:block;width:100%;margin-top:4px;padding:13px 0 14px;border:none;
+  border-top:1px solid #f1f5f9;background:none;cursor:pointer;font-family:inherit;
+  font-size:12.5px;color:var(--blue-600);font-weight:600;letter-spacing:.5px;
+  transition:opacity .15s ease;
+}
+.n-foot:active{opacity:.6}
+
+/* 温馨提示 */
+.tip{
+  margin-top:14px;padding:15px 17px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(140deg,#fffdf6 0%,#fdf8ea 100%);
+  border:1px solid #f5e9c8;border-radius:18px;
+  box-shadow:0 10px 26px rgba(180,140,50,.08);
+}
+.tip-ic{
+  width:38px;height:38px;border-radius:12px;flex:none;
+  background:#fbeed0;color:#c9862e;display:grid;place-items:center;
+}
+.tip-ic svg{width:19px;height:19px}
+.tip b{font-size:13px;color:#8a6420;letter-spacing:.5px}
+.tip p{margin-top:2px;font-size:12.5px;color:#a07c37}
+.tip p a{color:var(--blue-700);font-weight:700;text-decoration:none;letter-spacing:.3px}
+
+/* ---------- 底部占位 ---------- */
+.spacer{flex:1;min-height:calc(76px + env(safe-area-inset-bottom))}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:20;
+  width:100%;max-width:420px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;
+  box-shadow:0 -8px 30px rgba(15,23,42,.06);
+}
+.tab{
+  flex:1;background:none;border:none;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 0;border-radius:12px;
+  color:#93a1b4;transition:color .2s ease,transform .15s ease;
+  position:relative;
+}
+.tab:active{transform:scale(.94)}
+.tab svg{width:23px;height:23px}
+.tab span{font-size:10.5px;letter-spacing:.5px;font-weight:500}
+.tab.active{color:var(--blue-600)}
+.tab.active span{font-weight:700}
+.tab.active::before{
+  content:"";position:absolute;top:-9px;width:26px;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--blue-600),var(--blue-400));
+}
+.tab .badge{
+  position:absolute;top:1px;right:calc(50% - 20px);
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--error);color:#fff;font-size:9.5px;font-weight:700;
+  display:grid;place-items:center;box-shadow:0 2px 6px rgba(239,68,68,.4);
+}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translate(-50%,-12px);z-index:60;
+  max-width:82%;padding:11px 18px;border-radius:12px;
+  background:rgba(15,23,42,.9);color:#fff;font-size:13px;line-height:1.5;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:all .28s cubic-bezier(.22,.9,.32,1);
+  box-shadow:0 10px 28px rgba(15,23,42,.3);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0"/><path d="M3.4 6.9a6 6 0 0 1 8.2 0"/><path d="M7.5 9.6h.01"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="currentColor"><rect x=".6" y=".6" width="19" height="9.8" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="2.4" y="2.4" width="12.5" height="6.2" rx="1.6"/><rect x="21" y="3.5" width="2" height="4" rx="1" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="head">
+    <div class="deco">
+      <div class="orb o1"></div><div class="orb o2"></div><div class="dots"></div>
+    </div>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/>
+          <path d="M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01M9 17h.01M15 17h.01"/>
+          <path d="M10.5 21v-2.5h3V21"/>
+        </svg>
+      </div>
+      <b>宇程致远物业</b>
+    </div>
+    <h1>您好，欢迎回来</h1>
+    <p class="desc">为师生提供优质便捷的报修服务</p>
+    <svg class="curve" viewBox="0 0 420 46" preserveAspectRatio="none" height="46">
+      <path d="M0 46 C 100 8 320 8 420 46 Z" fill="#f5f7fb"/>
+    </svg>
+  </header>
+
+  <main>
+    <!-- 快捷入口 -->
+    <section class="card quick">
+      <button class="q-item repair" id="newRepair">
+        <span class="q-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <i class="q-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </i>
+        </span>
+        <b>新建报修</b>
+        <p>提交新的维修申请</p>
+        <span class="q-btn">立即报修
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
+      </button>
+      <button class="q-item mine" id="myRepair">
+        <span class="q-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+        </span>
+        <b>我的报修</b>
+        <p>查看报修进度与历史</p>
+        <span class="q-btn">查看记录
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- 物业公告 -->
+    <section class="card notice">
+      <div class="n-head">
+        <span class="n-title-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 11 15-7v16L3 13z"/>
+            <path d="M7 12v5a2 2 0 0 0 4 .5"/>
+            <path d="M18 9a3 3 0 0 1 0 6"/>
+          </svg>
+        </span>
+        <b>物业公告</b>
+        <button class="n-more" id="moreBtn">查看更多
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="n-list">
+        <div class="n-item" data-detail="1">
+          <span class="n-ic blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.7s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/>
+            </svg>
+          </span>
+          <div class="n-body">
+            <span class="n-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-28
+            </span><i class="n-tag top">置顶</i>
+            <p class="n-title">本周六全校停水检修，请提前做好储水准备</p>
+          </div>
+          <span class="n-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="n-item" data-detail="2">
+          <span class="n-ic indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/>
+              <path d="M1.5 14h5M9.5 8h5M17.5 16h5"/>
+            </svg>
+          </span>
+          <div class="n-body">
+            <span class="n-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-25
+            </span><i class="n-tag cat">流程</i>
+            <p class="n-title">关于校园设施报修流程调整的通知</p>
+          </div>
+          <span class="n-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="n-item" data-detail="3">
+          <span class="n-ic green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/>
+              <path d="m9 11 3 3L22 4"/>
+            </svg>
+          </span>
+          <div class="n-body">
+            <span class="n-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-20
+            </span><i class="n-tag cat">检修</i>
+            <p class="n-title">食堂空调已全面检修完毕，恢复正常使用</p>
+          </div>
+          <span class="n-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="n-item" data-detail="4">
+          <span class="n-ic violet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </span>
+          <div class="n-body">
+            <span class="n-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-15
+            </span><i class="n-tag cat">维护</i>
+            <p class="n-title">暑期校园设施维护安排通知</p>
+          </div>
+          <span class="n-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="n-item" data-detail="5">
+          <span class="n-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 3 14h8l-1 8 11-13h-8l0-7z"/>
+            </svg>
+          </span>
+          <div class="n-body">
+            <span class="n-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              2026-08-10
+            </span><i class="n-tag cat">规范</i>
+            <p class="n-title">关于校园电动车充电桩使用规范的公告</p>
+          </div>
+          <span class="n-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+      </div>
+      <button class="n-foot" id="allBtn">查看全部 5 条公告</button>
+    </section>
+
+    <!-- 温馨提示 -->
+    <section class="card tip d3">
+      <span class="tip-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+        </svg>
+      </span>
+      <div>
+        <b>温馨提示</b>
+        <p>紧急情况请拨打物业电话：<a href="tel:0632XXXXXXX">0632-XXXXXXX</a></p>
+      </div>
+    </section>
+    <div class="spacer"></div>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-tab="服务指南">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>服务指南</span>
+    </button>
+    <button class="tab" data-tab="消息">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span>消息</span>
+      <i class="badge">3</i>
+    </button>
+    <button class="tab" data-tab="我的">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+
+  /* 新建报修 / 我的报修：本模块页面待后续生成 */
+  document.getElementById('newRepair').addEventListener('click',function(){
+    showToast('「新建报修」页面开发中，敬请期待');
+  });
+  document.getElementById('myRepair').addEventListener('click',function(){
+    showToast('「我的报修」页面开发中，敬请期待');
+  });
+
+  /* 查看更多 → 公告列表 */
+  document.getElementById('moreBtn').addEventListener('click',function(){
+    location.href='公告列表页面.html';
+  });
+  document.getElementById('allBtn').addEventListener('click',function(){
+    location.href='公告列表页面.html';
+  });
+
+  /* 点击公告条目 → 公告详情 */
+  Array.prototype.forEach.call(document.querySelectorAll('.n-item'),function(item){
+    item.addEventListener('click',function(){
+      location.href='公告详情页.html';
+    });
+  });
+
+  /* 其余 Tab：待开发提示 */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'),function(tab){
+    tab.addEventListener('click',function(){
+      showToast('「'+tab.getAttribute('data-tab')+'」页面开发中，敬请期待');
+    });
+  });
+})();
+</script>
+</body>
+</html>

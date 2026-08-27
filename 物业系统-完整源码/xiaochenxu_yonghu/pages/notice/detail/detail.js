@@ -50,7 +50,13 @@ Page({
       }).then(res => {
         if (res.code === '200') {
           console.log('标记已读成功')
-          // Optional: Update global event bus or previous page data if needed
+          const pages = getCurrentPages()
+          const previousPage = pages[pages.length - 2]
+          if (previousPage && previousPage.route === 'pages/notice/list/list') {
+            // 从详情返回时，立即重新按上一页的筛选条件加载。
+            previousPage.setData({ list: [], page: 1, hasMore: true })
+            previousPage.loadData()
+          }
         }
       })
     }
@@ -101,4 +107,6 @@ Page({
       }
     })
   }
+  ,goBack() { wx.navigateBack({ delta: 1 }) }
+  ,goHome() { wx.redirectTo({ url: '/pages/index/index' }) }
 })
