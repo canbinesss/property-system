@@ -53,6 +53,12 @@
                 clearable
               >
                 <el-option label="全员可见" value="" />
+                <el-option
+                  v-for="user in residenceOptions"
+                  :key="user.value"
+                  :label="user.label"
+                  :value="user.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -129,7 +135,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, shallowRef, onBeforeUnmount, computed } from "vue";
+import { reactive, ref, shallowRef, onBeforeUnmount, computed, onMounted } from "vue";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import "@wangeditor/editor/dist/css/style.css";
 import request from "@/api/request.js";
@@ -142,6 +148,7 @@ const loading = ref(false);
 const formRef = ref(null);
 const fileList = ref([]);
 const attachments = ref([]);
+const residenceOptions = ref([]);
 
 const uploadUrl = buildApiUrl('/files/upload');
 
@@ -163,6 +170,22 @@ const form = reactive({
 const rules = {
   title: [{ required: true, message: "请输入公告标题", trigger: "blur" }],
   content: [{ required: true, message: "请输入公告内容", trigger: "blur" }],
+};
+
+const loadResidenceOptions = async () => {
+  try {
+    const res = await request.get("/LoginRegister/selectAllUser", { params: { pageNum: 1, pageSize: 1000 } });
+    const users = res.code === "200" && Array.isArray(res.data?.list) ? res.data.list : [];
+    residenceOptions.value = users.map((user) => {
+      const value = user.residenceId || `USER:${user.userId}`;
+      const name = user.nickname || user.username || `用户${user.userId}`;
+      const room = user.buildingNo != null && user.unitNo != null && user.roomNo != null
+        ? `${user.buildingNo}栋${user.unitNo}单元${user.roomNo}室` : "";
+      return { value, label: room ? `${name}（${room}）` : `${name}（${value}）` };
+    });
+  } catch (error) {
+    console.error("加载公告可见范围失败", error);
+  }
 };
 
 
@@ -196,6 +219,7 @@ onBeforeUnmount(() => {
   if (editor == null) return;
   editor.destroy();
 });
+onMounted(loadResidenceOptions);
 
 const handleCreated = (editor) => {
   editorRef.value = editor;

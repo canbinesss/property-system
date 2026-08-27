@@ -5,13 +5,13 @@
 
 <mapper namespace="com.example.modules.business.notice.mapper.NoticeMapper">
     <insert id="publish" parameterType="com.example.entity.notice.Notice" useGeneratedKeys="true" keyProperty="noticeId">
-        INSERT INTO notice (title, content, publish_time, publisher_id, publisher_name, remark, status, publisher_type)
-        VALUES (#{title}, #{content}, COALESCE(NULLIF(#{publishTime}, ''), NOW()), #{publisherId}, #{publisherName}, #{remark}, #{status}, #{publisherType})
+        INSERT INTO notice (title, content, publish_time, publisher_id, publisher_name, target_residence_id, remark, status, publisher_type)
+        VALUES (#{title}, #{content}, COALESCE(NULLIF(#{publishTime}, ''), NOW()), #{publisherId}, #{publisherName}, #{targetResidenceId}, #{remark}, #{status}, #{publisherType})
     </insert>
 
     <insert id="saveDraft" parameterType="com.example.entity.notice.Notice" useGeneratedKeys="true" keyProperty="noticeId">
-        INSERT INTO notice (title, content, publish_time, publisher_id, publisher_name, remark, status, publisher_type)
-        VALUES (#{title}, #{content}, COALESCE(NULLIF(#{publishTime}, ''), NOW()), #{publisherId}, #{publisherName}, #{remark}, 0, #{publisherType})
+        INSERT INTO notice (title, content, publish_time, publisher_id, publisher_name, target_residence_id, remark, status, publisher_type)
+        VALUES (#{title}, #{content}, COALESCE(NULLIF(#{publishTime}, ''), NOW()), #{publisherId}, #{publisherName}, #{targetResidenceId}, #{remark}, 0, #{publisherType})
     </insert>
 
 
