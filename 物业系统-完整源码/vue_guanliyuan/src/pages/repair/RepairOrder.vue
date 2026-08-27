@@ -303,9 +303,11 @@ const toBackendPriority = (priority) => {
 };
 
 const toBackendStatus = (status) => {
-  if (status === "未分配") return "待处理";
-  if (status === "已分配") return "已指派";
-  return status;
+  if (status === "未分配") return "PENDING_ASSIGNMENT";
+  if (status === "已分配") return "ASSIGNED";
+  if (status === "维修中") return "PROCESSING";
+  if (status === "已完成") return "CLOSED";
+  return status || undefined;
 };
 
 const priorityTagType = (priority) => {
@@ -350,11 +352,13 @@ const loadOrders = async () => {
     status: statusFilter.value ? toBackendStatus(statusFilter.value) : undefined,
     priority: priorityFilter.value ? toBackendPriority(priorityFilter.value) : undefined
   };
-  const res = await request.get("/repair/allRepair", { params });
+  const res = await request.get("/work-orders/admin", { params });
   if (res.code === "200") {
-    const list = res.data.list.map((o) => {
-      const category = categories.value.find((c) => c.categoryId === o.categoryId);
-      return { ...o, categoryName: category ? category.categoryName : "未知类别" };
+    const rawList = Array.isArray(res.data) ? res.data : [];
+    const statusLabels = { PENDING_ASSIGNMENT: "待处理", ASSIGNED: "已指派", ACCEPTED: "已接单", PROCESSING: "维修中", PENDING_REVIEW: "待审核", CLOSED: "已完成", CANCELLED: "已取消", REJECTED: "已驳回" };
+    const list = rawList.map((o) => {
+      const category = categories.value.find((c) => String(c.categoryId) === String(o.categoryId));
+      return { ...o, orderId: o.orderId || o.workOrderId, userId: o.userId || o.reporterUserId, description: o.description || o.faultDescription || o.summary, status: statusLabels[o.status] || o.status, categoryName: o.categoryName || (category ? category.categoryName : "未知类别"), createdTime: o.createdTime || o.createdAt, updatedTime: o.updatedTime || o.updatedAt };
     });
     if (sortOrder.value) {
       const factor = sortOrder.value === "asc" ? 1 : -1;
@@ -365,16 +369,17 @@ const loadOrders = async () => {
       });
     }
     orders.value = list;
-    total.value = res.data.total;
+    total.value = list.length;
   }
 };
 
 // 打开详情
 const openDetail = async (row) => {
-  const res = await request.get(`/repair/detail/${row.orderId}`);
+  const res = await request.get(`/work-orders/admin/${row.orderId}`);
   if (res.code === "200") {
     const category = categories.value.find(c => c.categoryId === res.data.categoryId);
-    const data = { ...res.data, categoryName: category ? category.categoryName : "未知类别" };
+    const statusLabels = { PENDING_ASSIGNMENT: "待处理", ASSIGNED: "已指派", ACCEPTED: "已接单", PROCESSING: "维修中", PENDING_REVIEW: "待审核", CLOSED: "已完成", CANCELLED: "已取消", REJECTED: "已驳回" };
+    const data = { ...res.data, orderId: res.data.orderId || res.data.workOrderId, userId: res.data.userId || res.data.reporterUserId, description: res.data.description || res.data.faultDescription || res.data.summary, status: statusLabels[res.data.status] || res.data.status, categoryName: res.data.categoryName || (category ? category.categoryName : "未知类别"), createdTime: res.data.createdTime || res.data.createdAt, updatedTime: res.data.updatedTime || res.data.updatedAt };
     const ownerId = data.userId == null ? null : String(data.userId);
     const workerId = data.assignedWorker == null ? null : String(data.assignedWorker);
     const files = Array.isArray(data.files) ? data.files : [];
