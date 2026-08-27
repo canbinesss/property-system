@@ -39,6 +39,7 @@ Page({
           description: raw.faultDescription || raw.summary || raw.description || '',
           phone: raw.contactPhone || raw.phone || '',
           appointmentTime: raw.appointmentTime || raw.appointment_time || '',
+          rawStatus: raw.status || '',
           status,
           statusClass: status === '待接单' ? 'pending' : (status === '已完成' ? 'done' : (status === '已取消' ? 'cancelled' : 'processing')),
           statusDesc: status === '待接单' ? '等待管理员派单处理' : (status === '已完成' ? '工单已完成' : (status === '已取消' ? '工单已取消' : '工单正在处理中')),
@@ -57,6 +58,22 @@ Page({
   callUser(e) {
     const phone = e.currentTarget.dataset.phone
     if (phone) wx.makePhoneCall({ phoneNumber: String(phone) })
+  },
+
+  acceptOrder() {
+    const id = this.data.order && this.data.order.orderId
+    if (!id) return
+    wx.showModal({ title: '确认接单', content: '确认接收该报修工单吗？', success: result => {
+      if (!result.confirm) return
+      wx.showLoading({ title: '接单中...' })
+      app.request({ url: `/work-orders/${id}/accept`, method: 'POST' }).then(res => {
+        wx.hideLoading()
+        if (res && (res.code === '200' || res.code === 200)) {
+          wx.showToast({ title: '接单成功' })
+          this.loadDetail(id)
+        } else wx.showToast({ title: (res && res.msg) || '接单失败', icon: 'none' })
+      }).catch(() => { wx.hideLoading(); wx.showToast({ title: '网络异常', icon: 'none' }) })
+    } })
   },
 
   previewImage(e) {

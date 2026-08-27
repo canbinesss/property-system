@@ -113,6 +113,32 @@ public class UnifiedWorkOrderService {
     }
 
     @Transactional
+    public void acceptPendingRepair(Long workOrderId, Long workerId, String role) {
+        if (!WorkOrderStatusMachine.ROLE_WORKER.equals(role)) {
+            throw new CustomException("403", "仅维修人员可接单");
+        }
+        WorkOrder order = mapper.selectById(workOrderId);
+        if (order == null) throw new CustomException("404", "工单不存在");
+        if (!WorkOrderStatusMachine.SOURCE_REPAIR.equals(order.getSourceType())
+                || !WorkOrderStatusMachine.PENDING_ASSIGNMENT.equals(order.getStatus())) {
+            throw new CustomException("400", "该工单已被接单或当前不可接单");
+        }
+        if (mapper.acceptPendingRepair(workOrderId, workerId, order.getVersion()) != 1) {
+            throw new CustomException("409", "工单已被其他人员接单，请刷新后重试");
+        }
+        String oldStatus = order.getStatus();
+        recordAssignment(order, workerId, workerId, "维修人员自主接单");
+        order.setCurrentAssigneeUserId(workerId);
+        order.setStatus(WorkOrderStatusMachine.ACCEPTED);
+        WorkOrderStatusHistory history = new WorkOrderStatusHistory();
+        history.setWorkOrderId(workOrderId); history.setOldStatus(oldStatus);
+        history.setNewStatus(WorkOrderStatusMachine.ACCEPTED); history.setOperatedBy(workerId);
+        history.setOperatedAt(LocalDateTime.now()); history.setComment("维修人员自主接单");
+        if (historyMapper.insertHistory(history) != 1) throw new CustomException("500", "工单状态历史保存失败");
+        publish(order, workerId, "WORK_ORDER_ACCEPTED", oldStatus + " -> " + WorkOrderStatusMachine.ACCEPTED);
+    }
+
+    @Transactional
     public void assign(Long workOrderId, Long assigneeId, Long operatorId, String role, String reason) {
         requireManager(role); if (assigneeId == null) throw new CustomException("400", "维修人员不能为空");
         WorkOrder order = mapper.selectById(workOrderId); if (order == null) throw new CustomException("404", "工单不存在");

@@ -1,5 +1,5 @@
 <view class="screen">
-  <view class="navbar"><view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><text class="nav-title">工单大厅</text></view>
+  <view class="navbar"><view class="head-deco"><view class="orb"></view><view class="dots"></view></view><view class="statusbar"><text>9:41</text><text>▮▮▮ ᯤ 100% ▰</text></view><view class="back" bindtap="goBack"><image class="svg-icon" src="/assets/icons/back-white.svg" mode="aspectFit"/></view><text class="nav-title">工单大厅</text></view>
   <view class="main">
     <view class="filters">
       <view class="filter {{status === 'PENDING_ASSIGNMENT' ? 'on' : ''}}" bindtap="switchTab" data-status="PENDING_ASSIGNMENT">待接单</view>
@@ -17,7 +17,7 @@
             <view class="row"><text class="row-icon">⌖</text><text class="label">报修位置</text><text class="value">{{item.location || '未填写'}}</text></view>
             <view class="row"><text class="row-icon">i</text><text class="label">故障描述</text><text class="value">{{item.description || '暂无描述'}}</text></view>
           </view>
-          <view class="order-foot"><text>点击查看工单完整信息</text><view>查看详情 ›</view></view>
+          <view class="order-foot"><text>点击查看工单完整信息</text><view class="actions"><button wx:if="{{item.status === '待接单'}}" class="accept-btn" catchtap="acceptOrder" data-id="{{item.orderId}}">接单</button><text>查看详情 ›</text></view></view>
         </view>
       </block>
       <view class="loading" wx:if="{{loading}}">加载中...</view>

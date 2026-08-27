@@ -29,6 +29,11 @@ public interface WorkOrderMapper {
     @Update("update work_order set current_assignee_user_id = #{assigneeId}, status = 'ASSIGNED', version = version + 1 where work_order_id = #{id} and version = #{version} and deleted = 0")
     int assign(@Param("id") Long id, @Param("assigneeId") Long assigneeId, @Param("version") Long version);
 
+    @Update("update work_order set current_assignee_user_id = #{workerId}, status = 'ACCEPTED', accepted_at = now(), " +
+            "updated_at = now(), version = version + 1 where work_order_id = #{id} and status = 'PENDING_ASSIGNMENT' " +
+            "and deleted = 0 and version = #{version}")
+    int acceptPendingRepair(@Param("id") Long id, @Param("workerId") Long workerId, @Param("version") Long version);
+
     @Update("update work_order set current_assignee_user_id = #{assigneeId}, version = version + 1 where work_order_id = #{id} and version = #{version} and deleted = 0")
     int reassign(@Param("id") Long id, @Param("assigneeId") Long assigneeId, @Param("version") Long version);
 

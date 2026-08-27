@@ -84,6 +84,24 @@ Page({
     }
   },
 
+  goBack() { wx.navigateBack({ delta: 1 }) },
+
+  acceptOrder(e) {
+    const id = e.currentTarget.dataset.id
+    wx.showModal({ title: '确认接单', content: '确认接收该报修工单吗？', success: result => {
+      if (!result.confirm) return
+      wx.showLoading({ title: '接单中...' })
+      app.request({ url: `/work-orders/${id}/accept`, method: 'POST' }).then(res => {
+        wx.hideLoading()
+        if (res && (res.code === '200' || res.code === 200)) {
+          wx.showToast({ title: '接单成功' })
+          this.setData({ list: [], page: 1, hasMore: true })
+          this.loadData()
+        } else wx.showToast({ title: (res && res.msg) || '接单失败', icon: 'none' })
+      }).catch(() => { wx.hideLoading(); wx.showToast({ title: '网络异常', icon: 'none' }) })
+    } })
+  },
+
   goToDetail(e) {
     const id = e.currentTarget.dataset.id
     const status = e.currentTarget.dataset.status || ''

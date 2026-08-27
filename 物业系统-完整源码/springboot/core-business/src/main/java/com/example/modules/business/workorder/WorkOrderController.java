@@ -66,6 +66,15 @@ public class WorkOrderController {
         return Result.success(service.updateRepair(id, reporterId, request.title(), request.summary(), request.priority(),
                 request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
     }
+    @PostMapping("/{id}/accept")
+    public Result acceptPendingRepair(@PathVariable Long id, @RequestHeader("X-User-Id") Long workerId,
+                                      @RequestHeader("X-Role") String role) {
+        if (!permissions.hasPermission(workerId, role, "WORK_ORDER:ACCEPT")) {
+            return Result.error("403", "无权接单");
+        }
+        service.acceptPendingRepair(id, workerId, role);
+        return Result.success();
+    }
     @PostMapping("/{id}/transition")
     public Result transition(@PathVariable Long id, @RequestHeader("X-User-Id") Long operatorId,
                              @RequestHeader("X-Role") String role, @RequestBody TransitionRequest request) {
