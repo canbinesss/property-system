@@ -9,6 +9,9 @@ import java.util.Map;
 
 @Mapper
 public interface WorkOrderQueryMapper {
+    @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.status, w.priority, w.title, w.summary, w.current_assignee_user_id as currentAssigneeUserId, e.inspection_task_id as inspectionTaskId, e.inspection_task_item_id as inspectionTaskItemId, e.severity, e.abnormal_description as abnormalDescription, e.temporary_measure as temporaryMeasure, e.responsible_department as responsibleDepartment, e.deadline_at as deadlineAt, e.created_at as createdAt from work_order w join work_order_exception e on e.work_order_id = w.work_order_id and e.deleted = 0 where w.source_type = 'INSPECTION_EXCEPTION' and w.deleted = 0 order by w.created_at desc")
+    List<Map<String, Object>> findInspectionExceptions();
+
     @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +

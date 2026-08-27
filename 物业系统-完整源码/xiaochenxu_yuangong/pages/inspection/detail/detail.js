@@ -18,8 +18,10 @@ Page({
   bindAbnormal(e) { const v = Object.assign({}, this.data.abnormalDescriptions, { [e.currentTarget.dataset.id]: e.detail.value }); this.setData({ abnormalDescriptions: v }) },
   bindMeasure(e) { const v = Object.assign({}, this.data.temporaryMeasures, { [e.currentTarget.dataset.id]: e.detail.value }); this.setData({ temporaryMeasures: v }) },
   submit() {
+    if (!this.data.items.length) { wx.showToast({ title: '暂无检查项，无法提交', icon: 'none' }); return }
+    if (this.data.task && ['COMPLETED', 'ABNORMAL_COMPLETED', 'MISSED'].indexOf(this.data.task.status) >= 0) { wx.showToast({ title: '当前任务不可重复提交', icon: 'none' }); return }
     const itemResults = this.data.items.map(item => ({ taskItemId: item.taskItemId, resultCode: this.data.results[item.taskItemId] || 'NORMAL', abnormalDescription: this.data.abnormalDescriptions[item.taskItemId] || '', severity: 'MEDIUM', temporaryMeasure: this.data.temporaryMeasures[item.taskItemId] || '', responsibleDepartment: '待分派', deadlineAt: null }))
-    app.request({ url: `/inspection/tasks/${this.taskId}/submit`, method: 'POST', data: { submissionNo: 1, remark: this.data.remark, resultCodes: itemResults.map(v => v.resultCode), itemResults } }).then(res => {
+    app.request({ url: `/inspection/tasks/${this.taskId}/submit`, method: 'POST', data: { submissionNo: 0, remark: this.data.remark, resultCodes: itemResults.map(v => v.resultCode), itemResults } }).then(res => {
       if (res && (res.code === '200' || res.code === 200)) { wx.showToast({ title: '提交成功' }); setTimeout(() => wx.navigateBack(), 1000) }
       else wx.showToast({ title: res.msg || '提交失败', icon: 'none' })
     })

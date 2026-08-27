@@ -39,7 +39,7 @@ public class InspectionTaskApplicationService {
         InspectionTask task = mapper.selectById(taskId);
         String taskStatus = submissionService.validateAndResolveStatus(task, operatorId, submittedAt, resultCodes);
         InspectionTaskSubmission submission = new InspectionTaskSubmission();
-        submission.setTaskId(taskId); submission.setSubmissionNo(submissionNo);
+        submission.setTaskId(taskId); submission.setSubmissionNo(mapper.nextSubmissionNo(taskId));
         submission.setSubmittedBy(operatorId); submission.setSubmittedAt(submittedAt);
         submission.setSubmissionStatus("SUBMITTED"); submission.setTaskStatus(taskStatus); submission.setRemark(remark);
         if (mapper.insertSubmission(submission) != 1) throw new CustomException("500", "巡检提交保存失败");

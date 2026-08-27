@@ -2,6 +2,9 @@ package com.example.modules.business.inspection;
 
 import com.example.common.Result;
 import com.example.entity.inspection.InspectionTaskItemResult;
+import com.example.entity.inspection.InspectionPoint;
+import com.example.modules.auth.service.RbacPermissionService;
+import com.example.modules.business.workorder.WorkOrderQueryMapper;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -12,9 +15,11 @@ import java.util.List;
 public class InspectionController {
     private final InspectionTaskMapper mapper;
     private final InspectionTaskApplicationService service;
+    private final RbacPermissionService permissions;
+    private final WorkOrderQueryMapper workOrderQueryMapper;
 
-    public InspectionController(InspectionTaskMapper mapper, InspectionTaskApplicationService service) {
-        this.mapper = mapper; this.service = service;
+    public InspectionController(InspectionTaskMapper mapper, InspectionTaskApplicationService service, RbacPermissionService permissions, WorkOrderQueryMapper workOrderQueryMapper) {
+        this.mapper = mapper; this.service = service; this.permissions = permissions; this.workOrderQueryMapper = workOrderQueryMapper;
     }
 
     @GetMapping("/mine")
@@ -23,8 +28,53 @@ public class InspectionController {
     }
 
     @GetMapping("/admin")
-    public Result admin() {
+    public Result admin(@RequestHeader(value = "X-User-Id", required = false) Long userId,
+                        @RequestHeader(value = "X-Role", required = false) String role) {
+        if (userId != null && role != null && !permissions.hasPermission(userId, role, "INSPECTION:READ_ALL")) return Result.error("403", "无权查看全部巡检任务");
         return Result.success(mapper.selectAll());
+    }
+
+    @GetMapping("/admin/overview")
+    public Result overview(@RequestHeader("X-User-Id") Long userId, @RequestHeader("X-Role") String role) {
+        if (!permissions.hasPermission(userId, role, "INSPECTION:READ_ALL")) return Result.error("403", "无权查看巡检数据");
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
+        data.put("tasks", mapper.selectAll()); data.put("points", mapper.selectPoints());
+        data.put("plans", mapper.selectPlans()); data.put("templates", mapper.selectTemplates());
+        data.put("records", mapper.selectRecords());
+        data.put("exceptions", workOrderQueryMapper.findInspectionExceptions());
+        return Result.success(data);
+    }
+
+    @PostMapping("/points")
+    public Result createPoint(@RequestHeader("X-User-Id") Long userId, @RequestHeader("X-Role") String role,
+                              @RequestBody InspectionPoint point) {
+        if (!permissions.hasPermission(userId, role, "INSPECTION:READ_ALL")) return Result.error("403", "无权维护巡检点位");
+        if (point.getPointCode() == null || point.getPointCode().isBlank() || point.getPointName() == null || point.getPointName().isBlank()) return Result.error("400", "点位编号和名称不能为空");
+        mapper.insertPoint(point); return Result.success(point);
+    }
+
+    @PutMapping("/points/{pointId}")
+    public Result updatePoint(@PathVariable Long pointId, @RequestHeader("X-User-Id") Long userId, @RequestHeader("X-Role") String role,
+                              @RequestBody InspectionPoint point) {
+        if (!permissions.hasPermission(userId, role, "INSPECTION:READ_ALL")) return Result.error("403", "无权维护巡检点位");
+        point.setPointId(pointId); if (mapper.updatePoint(point) != 1) return Result.error("409", "点位已被其他操作更新或不存在"); return Result.success(point);
+    }
+
+    @PostMapping("/points/{pointId}/toggle")
+    public Result togglePoint(@PathVariable Long pointId, @RequestHeader("X-User-Id") Long userId, @RequestHeader("X-Role") String role,
+                              @RequestBody ToggleRequest request) {
+        if (!permissions.hasPermission(userId, role, "INSPECTION:READ_ALL")) return Result.error("403", "无权维护巡检点位");
+        if (mapper.updatePointEnabled(pointId, request.enabled(), request.version()) != 1) return Result.error("409", "点位已被其他操作更新或不存在"); return Result.success();
+    }
+
+    @GetMapping("/analytics")
+    public Result analytics() {
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
+        data.put("status", mapper.analyticsStatus());
+        data.put("coverage", mapper.analyticsCoverage());
+        data.put("points", mapper.analyticsPoints());
+        data.put("people", mapper.analyticsPeople());
+        return Result.success(data);
     }
 
     @GetMapping("/{taskId}")
@@ -59,4 +109,5 @@ public class InspectionController {
     public record SubmitRequest(LocalDateTime submittedAt, int submissionNo, String remark,
                                 List<String> resultCodes, List<InspectionTaskItemResult> itemResults) {}
     public record TransferRequest(Long newAssigneeUserId, String reason) {}
+    public record ToggleRequest(Boolean enabled, Long version) {}
 }
