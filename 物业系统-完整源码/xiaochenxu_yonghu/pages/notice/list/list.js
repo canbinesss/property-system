@@ -25,7 +25,8 @@ Page({
     const params = {
       page: this.data.page,
       size: this.data.size,
-      status: 1 // Only show published notices
+      status: 1,
+      currentUserId: (wx.getStorageSync('user') || {}).userId || '' // 用于回显当前账号阅读状态
     }
     
     app.request({

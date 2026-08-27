@@ -32,7 +32,7 @@
         FROM notice n
         LEFT JOIN user u ON u.user_id = #{currentUserId}
         LEFT JOIN notice_read nr ON n.notice_id = nr.notice_id
-            AND nr.residence_id = COALESCE(NULLIF(u.residence_id, ''), CONCAT('USER:', u.user_id))
+            AND nr.residence_id = COALESCE(NULLIF(u.residence_id, ''), CONCAT('USER:', #{currentUserId}))
         <where>
             <if test="title != null and title != ''">
                 AND n.title LIKE CONCAT('%', #{title}, '%')
