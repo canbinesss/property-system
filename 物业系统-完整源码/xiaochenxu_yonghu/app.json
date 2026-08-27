@@ -7,6 +7,7 @@
     "pages/profile/index/index",
     "pages/profile/edit/edit",
     "pages/profile/change-password/change-password",
+    "pages/help/index",
     "pages/notice/list/list",
     "pages/notice/detail/detail",
     "pages/notification/list/list",
