@@ -27,6 +27,19 @@ public class WorkOrderController {
         return Result.success(list);
     }
 
+    @GetMapping("/assigned-to-me")
+    public Result assignedToMe(@RequestHeader("X-Role") String role, @RequestHeader("X-User-Id") Long workerId,
+                               @RequestParam(defaultValue = "1") int page,
+                               @RequestParam(defaultValue = "10") int size,
+                               @RequestParam(required = false) String status) {
+        if (!permissions.hasPermission(workerId, role, "WORK_ORDER:ACCEPT")) {
+            return Result.error("403", "无权查看个人工单");
+        }
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        return Result.success(queryMapper.findAssignedToMe(workerId, (safePage - 1) * safeSize, safeSize, status));
+    }
+
     @GetMapping("/admin")
     public Result admin(@RequestHeader("X-Role") String role, @RequestHeader("X-User-Id") Long userId,
                         @RequestParam(defaultValue = "1") int page,

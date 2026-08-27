@@ -17,7 +17,8 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ mine: options && options.mine === '1' })
+    const mine = options && options.mine === '1'
+    this.setData({ mine, status: mine ? 'PROCESSING' : 'PENDING_ASSIGNMENT' })
   },
 
   onShow() {
@@ -42,7 +43,7 @@ Page({
     this.setData({ loading: true })
 
     const status = this.data.status
-    const url = '/work-orders/admin'
+    const url = this.data.mine ? '/work-orders/assigned-to-me' : '/work-orders/admin'
     const params = { page: this.data.page, size: this.data.size, status }
     app.request({ url, data: params }).then(res => {
       this.setData({ loading: false })
@@ -94,7 +95,7 @@ Page({
       app.request({ url: `/work-orders/${id}/accept`, method: 'POST' }).then(res => {
         wx.hideLoading()
         if (res && (res.code === '200' || res.code === 200)) {
-          wx.showToast({ title: '接单成功' })
+          wx.showToast({ title: '接单成功，请在我的工单中查看' })
           this.setData({ list: [], page: 1, hasMore: true })
           this.loadData()
         } else wx.showToast({ title: (res && res.msg) || '接单失败', icon: 'none' })
