@@ -17,8 +17,10 @@ Page({
     videoPreviewVisible: false,
     videoPreviewSrc: '',
     priority: 'normal', // 优先级，默认为普通
-    date: '',
-    time: '',
+    date: '', time: '', appointmentTimeRange: '',
+    dateOptions: [],
+    timeSlots: [{ value: '09:00-12:00', label: '09:00 ～ 12:00' }, { value: '14:00-17:00', label: '14:00 ～ 17:00' }, { value: '18:00-20:30', label: '18:00 ～ 20:30' }],
+    selectedDateIndex: 0, selectedTimeIndex: null,
     dateText: '',
     startDate: '', // 可选日期开始
     endDate: '' // 可选日期结束
@@ -62,11 +64,18 @@ Page({
     }
     
     const initialDate = formatDate(now)
-    const initialTime = formatTime(now)
+    const initialTime = '09:00'
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+    const dateOptions = Array.from({ length: 7 }, (_, index) => {
+      const valueDate = new Date(now); valueDate.setDate(now.getDate() + index)
+      const value = formatDate(valueDate)
+      const label = index === 0 ? `今天·${weekdays[valueDate.getDay()]}` : index === 1 ? `明天·${weekdays[valueDate.getDay()]}` : `${index}天后·${weekdays[valueDate.getDay()]}`
+      return { value, label }
+    })
 
     this.setData({
-      date: initialDate,
-      time: initialTime,
+      date: initialDate, time: initialTime, dateOptions,
+      selectedDateIndex: 0, selectedTimeIndex: null,
       dateText: `${initialDate} ${initialTime}`,
       startDate: formatDate(now),
       endDate: formatDate(endDate)
@@ -88,6 +97,7 @@ Page({
       const categoryName = order.categoryName || order.category || ''
       const categoryIndex = this.data.categories.findIndex(item => String(item.categoryId) === String(categoryId) || item.categoryName === categoryName)
       const appointment = String(order.appointmentTime || order.appointment_time || '')
+      const appointmentRange = String(order.appointmentTimeRange || order.appointment_time_range || '')
       const parts = appointment.split(/[ T]/)
       this.setData({
         locationIndex: locationIndex >= 0 ? locationIndex : null,
@@ -97,7 +107,10 @@ Page({
         phone: order.contactPhone || order.phone || this.data.phone,
         date: parts[0] || this.data.date,
         time: (parts[1] || this.data.time).slice(0, 5),
-        dateText: appointment || this.data.dateText
+        appointmentTimeRange: appointmentRange,
+        selectedDateIndex: this.data.dateOptions.findIndex(item => item.value === (parts[0] || this.data.date)),
+        selectedTimeIndex: this.data.timeSlots.findIndex(item => appointmentRange.indexOf(item.value) >= 0),
+        dateText: appointmentRange || appointment || this.data.dateText
       })
     })
   },
@@ -303,23 +316,8 @@ Page({
     this.setData({ priority: e.detail.value })
   },
 
-  bindDateChange(e) {
-    const date = e.detail.value
-    const time = this.data.time || '00:00'
-    this.setData({
-      date,
-      dateText: `${date} ${time}`
-    })
-  },
-
-  bindTimeChange(e) {
-    const time = e.detail.value
-    const date = this.data.date || ''
-    this.setData({
-      time,
-      dateText: date ? `${date} ${time}` : time
-    })
-  },
+  selectDate(e) { const index = Number(e.currentTarget.dataset.index); const date = this.data.dateOptions[index].value; const slot = this.data.selectedTimeIndex === null ? null : this.data.timeSlots[this.data.selectedTimeIndex]; this.setData({ selectedDateIndex: index, date, appointmentTimeRange: slot ? `${date} ${slot.label}` : '', dateText: slot ? `${date} ${slot.label}` : date }) },
+  selectTime(e) { const index = Number(e.currentTarget.dataset.index); const slot = this.data.timeSlots[index]; const date = this.data.date || this.data.dateOptions[0].value; this.setData({ selectedTimeIndex: index, time: slot.value.split('-')[0], appointmentTimeRange: `${date} ${slot.label}`, dateText: `${date} ${slot.label}` }) },
 
   submit() {
     // 检查表单数据
@@ -335,7 +333,7 @@ Page({
       wx.showToast({ title: '请选择报修位置', icon: 'none' })
       return
     }
-    if (!this.data.date || !this.data.time) {
+    if (!this.data.date || this.data.selectedTimeIndex === null) {
       wx.showToast({ title: '请选择预约上门时间', icon: 'none' })
       return
     }
@@ -393,6 +391,7 @@ Page({
       roomNo: parseInt(this.data.roomNo) || 0,
       priority: this.data.priority,
       appointmentTime: `${this.data.date} ${this.data.time}:00`,
+      appointmentTimeRange: this.data.appointmentTimeRange,
       status: '待处理',
       fileUrls: fileUrls // Pass URLs to backend
     }
@@ -409,7 +408,8 @@ Page({
         faultDescription: data.description,
       location: `${data.location} ${this.data.detailLocation}`,
         contactPhone: data.phone,
-        appointmentTime: data.appointmentTime
+        appointmentTime: data.appointmentTime,
+        appointmentTimeRange: data.appointmentTimeRange
       }
     }).then(res => {
       wx.hideLoading()

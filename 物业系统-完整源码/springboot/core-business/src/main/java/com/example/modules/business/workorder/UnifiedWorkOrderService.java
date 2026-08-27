@@ -47,6 +47,11 @@ public class UnifiedWorkOrderService {
     @Transactional
     public WorkOrder createRepair(Long reporterId, String title, String summary, String priority,
                                   Long categoryId, String faultDescription, String location, String contactPhone, String appointmentTime) {
+        return createRepair(reporterId, title, summary, priority, categoryId, faultDescription, location, contactPhone, appointmentTime, null);
+    }
+    @Transactional
+    public WorkOrder createRepair(Long reporterId, String title, String summary, String priority,
+                                  Long categoryId, String faultDescription, String location, String contactPhone, String appointmentTime, String appointmentTimeRange) {
         WorkOrder order = new WorkOrder(); order.setWorkOrderNo("WO-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
         order.setSourceType(WorkOrderStatusMachine.SOURCE_REPAIR); order.setTitle(title);
         order.setSummary(summary == null || summary.isBlank() ? title : summary);
@@ -61,6 +66,7 @@ public class UnifiedWorkOrderService {
         if (appointmentTime != null && !appointmentTime.isBlank()) {
             repair.setAppointmentTime(LocalDateTime.parse(appointmentTime.replace(' ', 'T')));
         }
+        repair.setAppointmentTimeRange(appointmentTimeRange);
         if (repairMapper.insert(repair) != 1) throw new CustomException("500", "报修工单详情保存失败");
         publish(order, reporterId, "WORK_ORDER_CREATED", "您的报修工单已提交，请等待维修人员接单");
         return order;
@@ -70,6 +76,12 @@ public class UnifiedWorkOrderService {
     public WorkOrder updateRepair(Long workOrderId, Long reporterId, String title, String summary, String priority,
                                   Long categoryId, String faultDescription, String location, String contactPhone,
                                   String appointmentTime) {
+        return updateRepair(workOrderId, reporterId, title, summary, priority, categoryId, faultDescription, location, contactPhone, appointmentTime, null);
+    }
+    @Transactional
+    public WorkOrder updateRepair(Long workOrderId, Long reporterId, String title, String summary, String priority,
+                                  Long categoryId, String faultDescription, String location, String contactPhone,
+                                  String appointmentTime, String appointmentTimeRange) {
         WorkOrder order = mapper.selectById(workOrderId);
         if (order == null || !reporterId.equals(order.getReporterUserId())) {
             throw new CustomException("404", "工单不存在");
@@ -95,6 +107,7 @@ public class UnifiedWorkOrderService {
         if (appointmentTime != null && !appointmentTime.isBlank()) {
             repair.setAppointmentTime(LocalDateTime.parse(appointmentTime.replace(' ', 'T')));
         }
+        repair.setAppointmentTimeRange(appointmentTimeRange);
         if (repairMapper.updateByWorkOrderId(repair) != 1) {
             throw new CustomException("500", "报修工单详情更新失败");
         }

@@ -13,7 +13,7 @@ public interface WorkOrderQueryMapper {
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +
             "c.category_name as categoryName, r.fault_description as faultDescription, r.location, " +
-            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, w.created_at as createdAt " +
+            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, r.appointment_time_range as appointmentTimeRange, w.created_at as createdAt " +
             "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 " +
             "left join repair_category c on c.category_id = r.category_id " +
             "where w.deleted = 0 and (#{status} is null or w.status = #{status}) " +
@@ -25,14 +25,14 @@ public interface WorkOrderQueryMapper {
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +
             "c.category_name as categoryName, r.fault_description as faultDescription, r.location, " +
-            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, w.created_at as createdAt " +
+            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, r.appointment_time_range as appointmentTimeRange, w.created_at as createdAt " +
             "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 " +
             "left join repair_category c on c.category_id = r.category_id " +
             "where w.work_order_id = #{id} and w.deleted = 0")
     Map<String, Object> findAdminById(@Param("id") Long id);
     @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
-            "r.category_id as categoryId, c.category_name as categoryName, r.location, r.contact_phone as contactPhone, r.appointment_time as appointmentTime, " +
+            "r.category_id as categoryId, c.category_name as categoryName, r.location, r.contact_phone as contactPhone, r.appointment_time as appointmentTime, r.appointment_time_range as appointmentTimeRange, " +
             "w.created_at as createdAt, w.updated_at as updatedAt " +
             "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 left join repair_category c on c.category_id = r.category_id " +
             "where w.reporter_user_id = #{userId} and w.deleted = 0 " +
@@ -44,7 +44,7 @@ public interface WorkOrderQueryMapper {
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +
             "c.category_name as categoryName, r.fault_description as faultDescription, r.location, " +
-            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, w.created_at as createdAt " +
+            "r.contact_phone as contactPhone, r.appointment_time as appointmentTime, r.appointment_time_range as appointmentTimeRange, w.created_at as createdAt " +
             "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 " +
             "left join repair_category c on c.category_id = r.category_id " +
             "where w.current_assignee_user_id = #{workerId} and w.deleted = 0 " +
@@ -56,7 +56,7 @@ public interface WorkOrderQueryMapper {
     @Select("select w.work_order_id as workOrderId, w.work_order_no as workOrderNo, w.source_type as sourceType, " +
             "w.title, w.summary, w.priority, w.status, w.reporter_user_id as reporterUserId, " +
             "w.current_assignee_user_id as currentAssigneeUserId, r.category_id as categoryId, " +
-            "c.category_name as categoryName, r.fault_description as faultDescription, r.location, r.contact_phone as contactPhone, r.appointment_time as appointmentTime, " +
+            "c.category_name as categoryName, r.fault_description as faultDescription, r.location, r.contact_phone as contactPhone, r.appointment_time as appointmentTime, r.appointment_time_range as appointmentTimeRange, " +
             "r.is_urgent as urgent, r.evaluation_score as evaluationScore, r.evaluation_content as evaluationContent, " +
             "w.created_at as createdAt, w.updated_at as updatedAt " +
             "from work_order w left join work_order_repair r on r.work_order_id = w.work_order_id and r.deleted = 0 left join repair_category c on c.category_id = r.category_id " +

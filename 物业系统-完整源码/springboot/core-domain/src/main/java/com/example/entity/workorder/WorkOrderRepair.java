@@ -16,6 +16,7 @@ public class WorkOrderRepair {
     private String location;
     private String contactPhone;
     private LocalDateTime appointmentTime;
+    private String appointmentTimeRange;
     private Boolean isUrgent;
     private Integer evaluationScore;
     private String evaluationContent;

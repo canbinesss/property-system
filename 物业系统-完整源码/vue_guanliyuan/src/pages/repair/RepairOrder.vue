@@ -58,8 +58,8 @@
       </el-table-column>
 
       <!-- 预约上门时间 -->
-      <el-table-column prop="appointmentTime" label="预约上门时间" width="180">
-        <template #default="scope">{{ formatTime(scope.row.appointmentTime) }}</template>
+      <el-table-column prop="appointmentTimeRange" label="预约上门时间" width="180">
+        <template #default="scope">{{ scope.row.appointmentTimeRange || formatTime(scope.row.appointmentTime) }}</template>
       </el-table-column>
 
       <el-table-column prop="createdTime" label="报修时间" width="180">

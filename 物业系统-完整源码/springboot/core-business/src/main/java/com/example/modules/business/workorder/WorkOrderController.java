@@ -71,13 +71,13 @@ public class WorkOrderController {
     @PostMapping("/repair")
     public Result createRepair(@RequestHeader("X-User-Id") Long reporterId, @RequestBody RepairRequest request) {
         return Result.success(service.createRepair(reporterId, request.title(), request.summary(), request.priority(),
-                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
+                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime(), request.appointmentTimeRange()));
     }
     @PutMapping("/{id}/repair")
     public Result updateRepair(@PathVariable Long id, @RequestHeader("X-User-Id") Long reporterId,
                                @RequestBody RepairRequest request) {
         return Result.success(service.updateRepair(id, reporterId, request.title(), request.summary(), request.priority(),
-                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
+                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime(), request.appointmentTimeRange()));
     }
     @PostMapping("/{id}/accept")
     public Result acceptPendingRepair(@PathVariable Long id, @RequestHeader("X-User-Id") Long workerId,
@@ -101,7 +101,7 @@ public class WorkOrderController {
     @PostMapping("/{id}/review")
     public Result review(@PathVariable Long id, @RequestHeader("X-User-Id") Long reviewerId, @RequestHeader("X-Role") String role, @RequestBody ReviewRequest request) { service.review(id, reviewerId, request.result(), request.comment(), role); return Result.success(); }
     public record RepairRequest(String title, String summary, String priority, Long categoryId,
-                                String faultDescription, String location, String contactPhone, String appointmentTime) {}
+                                String faultDescription, String location, String contactPhone, String appointmentTime, String appointmentTimeRange) {}
     public record TransitionRequest(String targetStatus, boolean actorIsReporter, String comment) {}
     public record AssignmentRequest(Long assigneeUserId, String reason) {}
     public record ReviewRequest(String result, String comment) {}

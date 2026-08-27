@@ -38,7 +38,7 @@ Page({
           createdTime: raw.createdAt || raw.createdTime || '',
           description: raw.faultDescription || raw.summary || raw.description || '',
           phone: raw.contactPhone || raw.phone || '',
-          appointmentTime: raw.appointmentTime || raw.appointment_time || '',
+          appointmentTime: raw.appointmentTimeRange || raw.appointment_time_range || raw.appointmentTime || raw.appointment_time || '',
           rawStatus: raw.status || '',
           status,
           statusClass: status === '待接单' ? 'pending' : (status === '已完成' ? 'done' : (status === '已取消' ? 'cancelled' : 'processing')),

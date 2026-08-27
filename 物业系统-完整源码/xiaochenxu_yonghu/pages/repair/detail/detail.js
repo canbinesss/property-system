@@ -104,7 +104,7 @@ Page({
         const raw = res.data || {}
         const statusText = { PENDING_ASSIGNMENT: '待接单', ASSIGNED: '待接单', IN_PROGRESS: '处理中', PENDING_REVIEW: '处理中', COMPLETED: '已完成', CANCELLED: '已取消', REJECTED: '已取消' }
         const categoryName = raw.categoryName || raw.category || raw.faultTypeName || raw.typeName || '维修'
-        const appointmentTime = raw.appointmentTime || raw.appointment_time || raw.expectedRepairTime || raw.expectRepairTime || raw.repairTime || ''
+        const appointmentTime = raw.appointmentTimeRange || raw.appointment_time_range || raw.appointmentTime || raw.appointment_time || raw.expectedRepairTime || raw.expectRepairTime || raw.repairTime || ''
         const order = { ...raw,
           orderId: raw.orderId || raw.workOrderId,
           orderNo: raw.orderNo || raw.workOrderNo,
