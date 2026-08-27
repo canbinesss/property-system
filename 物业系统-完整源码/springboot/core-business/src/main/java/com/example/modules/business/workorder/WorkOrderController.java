@@ -47,7 +47,7 @@ public class WorkOrderController {
     @PostMapping("/repair")
     public Result createRepair(@RequestHeader("X-User-Id") Long reporterId, @RequestBody RepairRequest request) {
         return Result.success(service.createRepair(reporterId, request.title(), request.summary(), request.priority(),
-                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone()));
+                request.categoryId(), request.faultDescription(), request.location(), request.contactPhone(), request.appointmentTime()));
     }
     @PostMapping("/{id}/transition")
     public Result transition(@PathVariable Long id, @RequestHeader("X-User-Id") Long operatorId,
@@ -62,7 +62,7 @@ public class WorkOrderController {
     @PostMapping("/{id}/review")
     public Result review(@PathVariable Long id, @RequestHeader("X-User-Id") Long reviewerId, @RequestHeader("X-Role") String role, @RequestBody ReviewRequest request) { service.review(id, reviewerId, request.result(), request.comment(), role); return Result.success(); }
     public record RepairRequest(String title, String summary, String priority, Long categoryId,
-                                String faultDescription, String location, String contactPhone) {}
+                                String faultDescription, String location, String contactPhone, String appointmentTime) {}
     public record TransitionRequest(String targetStatus, boolean actorIsReporter, String comment) {}
     public record AssignmentRequest(Long assigneeUserId, String reason) {}
     public record ReviewRequest(String result, String comment) {}

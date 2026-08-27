@@ -20,6 +20,10 @@ Page({
   goBack() { wx.navigateBack() },
   retry() { const pages = getCurrentPages(); const current = pages[pages.length - 1]; const id = current && current.options && current.options.id; if (id) this.loadDetail(id) },
   callProperty() { wx.makePhoneCall({ phoneNumber: '06321234567' }) },
+  editOrder() {
+    const id = this.data.order && (this.data.order.orderId || this.data.order.workOrderId)
+    if (id) wx.navigateTo({ url: `/pages/repair/submit/submit?editId=${id}` })
+  },
 
   setRating(e) {
     this.setData({ rating: e.currentTarget.dataset.score })
@@ -98,7 +102,9 @@ Page({
       wx.hideLoading()
       if (res && (res.code === '200' || res.code === 200)) {
         const raw = res.data || {}
-        const statusText = { PENDING_ASSIGNMENT: '待处理', ASSIGNED: '待接单', IN_PROGRESS: '处理中', PENDING_REVIEW: '待验收', COMPLETED: '已完成', CANCELLED: '已取消', REJECTED: '已驳回' }
+        const statusText = { PENDING_ASSIGNMENT: '待接单', ASSIGNED: '待接单', IN_PROGRESS: '处理中', PENDING_REVIEW: '处理中', COMPLETED: '已完成', CANCELLED: '已取消', REJECTED: '已取消' }
+        const categoryName = raw.categoryName || raw.category || raw.faultTypeName || raw.typeName || '维修'
+        const appointmentTime = raw.appointmentTime || raw.appointment_time || raw.expectedRepairTime || raw.expectRepairTime || raw.repairTime || ''
         const order = { ...raw,
           orderId: raw.orderId || raw.workOrderId,
           orderNo: raw.orderNo || raw.workOrderNo,
@@ -106,6 +112,8 @@ Page({
           description: raw.description || raw.faultDescription || raw.summary,
           evaluation: raw.evaluation || raw.evaluationContent,
           rating: raw.rating || raw.evaluationScore,
+          categoryName,
+          appointmentTime,
           userFiles: Array.isArray(raw.userFiles) ? raw.userFiles : [],
           maintenanceFiles: Array.isArray(raw.maintenanceFiles) ? raw.maintenanceFiles : [],
           status: statusText[raw.status] || raw.status || '待处理'

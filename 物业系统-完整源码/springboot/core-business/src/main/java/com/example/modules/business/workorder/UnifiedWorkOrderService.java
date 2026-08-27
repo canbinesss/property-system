@@ -34,12 +34,19 @@ public class UnifiedWorkOrderService {
     }
 
     public WorkOrder createRepair(Long reporterId, String title, String summary, String priority) {
-        return createRepair(reporterId, title, summary, priority, null, summary, "其他", null);
+        return createRepair(reporterId, title, summary, priority, null, summary, "其他", null, null);
+    }
+
+    /** 保留旧调用方兼容性，预约时间为空时按原流程创建报修。 */
+    public WorkOrder createRepair(Long reporterId, String title, String summary, String priority,
+                                  Long categoryId, String faultDescription, String location, String contactPhone) {
+        return createRepair(reporterId, title, summary, priority, categoryId, faultDescription,
+                location, contactPhone, null);
     }
 
     @Transactional
     public WorkOrder createRepair(Long reporterId, String title, String summary, String priority,
-                                  Long categoryId, String faultDescription, String location, String contactPhone) {
+                                  Long categoryId, String faultDescription, String location, String contactPhone, String appointmentTime) {
         WorkOrder order = new WorkOrder(); order.setWorkOrderNo("WO-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
         order.setSourceType(WorkOrderStatusMachine.SOURCE_REPAIR); order.setTitle(title);
         order.setSummary(summary == null || summary.isBlank() ? title : summary);
@@ -51,6 +58,9 @@ public class UnifiedWorkOrderService {
         repair.setFaultDescription(faultDescription == null || faultDescription.isBlank() ? order.getSummary() : faultDescription);
         repair.setLocation(location == null || location.isBlank() ? "其他" : location);
         repair.setContactPhone(contactPhone); repair.setIsUrgent("URGENT".equals(order.getPriority()));
+        if (appointmentTime != null && !appointmentTime.isBlank()) {
+            repair.setAppointmentTime(LocalDateTime.parse(appointmentTime.replace(' ', 'T')));
+        }
         if (repairMapper.insert(repair) != 1) throw new CustomException("500", "报修工单详情保存失败");
         return order;
     }

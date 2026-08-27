@@ -22,7 +22,7 @@ Page({
     dateText: '',
     startDate: '', // 可选日期开始
     endDate: '' // 可选日期结束
-    ,confirmType: '', submitting: false, successOrder: ''
+    ,confirmType: '', submitting: false, successOrder: '', editId: ''
   },
 
   onLoad(options) {
@@ -36,6 +36,7 @@ Page({
     const unitNo = user?.unitNo || '1'
     const roomNo = user?.roomNo || '101'
     this.setData({
+      editId: options && options.editId || '',
       phone: user?.phone || '',
       contactName: user?.nickname || user?.name || '',
       buildingNo,
@@ -74,6 +75,31 @@ Page({
 
   onShow() {
     this.loadCategories()
+  },
+
+  loadEditOrder() {
+    if (!this.data.editId) return
+    app.request({ url: `/work-orders/${this.data.editId}`, method: 'GET' }).then(res => {
+      if (!res || (res.code !== '200' && res.code !== 200)) return
+      const order = res.data || {}
+      const location = String(order.location || '')
+      const locationIndex = this.data.locations.findIndex(item => location.indexOf(item) >= 0)
+      const categoryId = order.categoryId || order.category_id
+      const categoryName = order.categoryName || order.category || ''
+      const categoryIndex = this.data.categories.findIndex(item => String(item.categoryId) === String(categoryId) || item.categoryName === categoryName)
+      const appointment = String(order.appointmentTime || order.appointment_time || '')
+      const parts = appointment.split(/[ T]/)
+      this.setData({
+        locationIndex: locationIndex >= 0 ? locationIndex : null,
+        categoryIndex: categoryIndex >= 0 ? categoryIndex : null,
+        detailLocation: location.replace(locationIndex >= 0 ? this.data.locations[locationIndex] : '', '').trim(),
+        description: order.description || order.faultDescription || order.summary || '',
+        phone: order.contactPhone || order.phone || this.data.phone,
+        date: parts[0] || this.data.date,
+        time: (parts[1] || this.data.time).slice(0, 5),
+        dateText: appointment || this.data.dateText
+      })
+    })
   },
 
   chooseMedia() {
@@ -221,7 +247,7 @@ Page({
       method: 'GET'
     }).then(res => {
       const categories = Array.isArray(res) ? res : res && res.data
-      this.setData({ categories: Array.isArray(categories) ? categories : [] })
+      this.setData({ categories: Array.isArray(categories) ? categories : [] }, () => this.loadEditOrder())
     }).catch(() => {
       this.setData({ categories: [] })
     })
@@ -254,7 +280,7 @@ Page({
   },
   callProperty() { wx.makePhoneCall({ phoneNumber: '06321234567' }) },
   viewMine() { this.setData({ successOrder: '' }); wx.navigateTo({ url: '/pages/repair/list/list' }) },
-  goHome() { this.setData({ successOrder: '' }); wx.switchTab({ url: '/pages/index/index' }) },
+  goHome() { this.setData({ successOrder: '' }); wx.navigateTo({ url: '/pages/index/index' }) },
 
   bindPhoneInput(e) {
     this.setData({ phone: e.detail.value })
@@ -381,7 +407,8 @@ Page({
         categoryId: data.categoryId,
         faultDescription: data.description,
       location: `${data.location} ${this.data.detailLocation}`,
-        contactPhone: data.phone
+        contactPhone: data.phone,
+        appointmentTime: data.appointmentTime
       }
     }).then(res => {
       wx.hideLoading()
