@@ -74,6 +74,7 @@ Page({
     })
   },
   goHome() { wx.navigateTo({ url: '/pages/index/index' }) },
+  goGuide() { wx.redirectTo({ url: '/pages/guide/index' }) },
   goNotices() { wx.navigateTo({ url: '/pages/notice/list/list' }) },
   goNotifications() { wx.navigateTo({ url: '/pages/notification/list/list' }) }
 })

@@ -55,6 +55,7 @@ Page({
     app.request({ url: `/notifications/${id}/read`, method: 'POST' }).then(finish).catch(finish)
   },
   goHome() { wx.navigateTo({ url: '/pages/index/index' }) },
+  goGuide() { wx.redirectTo({ url: '/pages/guide/index' }) },
   goNotices() { wx.navigateTo({ url: '/pages/notice/list/list' }) },
   goProfile() { wx.navigateTo({ url: '/pages/profile/index/index' }) }
 })

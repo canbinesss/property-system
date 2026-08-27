@@ -52,5 +52,5 @@
   </view>
   
   <view class="footer-version">当前版本 v1.0.0</view>
-  <view class="page-tabbar"><view class="page-tab" bindtap="goHome"><text>⌂</text><text>首页</text></view><view class="page-tab" bindtap="goNotices"><text>▣</text><text>公告</text></view><view class="page-tab" bindtap="goNotifications"><text>♧</text><text>消息</text></view><view class="page-tab active"><text>♙</text><text>我的</text></view></view>
+  <view class="tabbar"><view class="tab" bindtap="goHome"><view class="tab-icon"><image class="svg-icon" src="/assets/icons/home.svg" mode="aspectFit"/></view><text>首页</text></view><view class="tab" bindtap="goGuide"><view class="tab-icon"><image class="svg-icon" src="/assets/icons/guide.svg" mode="aspectFit"/></view><text>服务指南</text></view><view class="tab" bindtap="goNotifications"><view class="tab-icon"><image class="svg-icon" src="/assets/icons/bell.svg" mode="aspectFit"/></view><text>消息</text></view><view class="tab active"><view class="tab-icon"><image class="svg-icon" src="/assets/icons/user.svg" mode="aspectFit"/></view><text>我的</text></view></view>
 </view>
