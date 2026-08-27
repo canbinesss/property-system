@@ -57,6 +57,10 @@ Page({
     wx.navigateTo({ url: '/pages/help/index' })
   },
 
+  goAbout() {
+    wx.navigateTo({ url: '/pages/about/index' })
+  },
+
   logout() {
     wx.showModal({
       title: '提示',
