@@ -42,7 +42,7 @@ Page({
           rawStatus: raw.status || '',
           status,
           statusClass: status === '待接单' ? 'pending' : (status === '已完成' ? 'done' : (status === '已取消' ? 'cancelled' : 'processing')),
-          statusDesc: status === '待接单' ? '等待管理员派单处理' : (status === '已完成' ? '工单已完成' : (status === '已取消' ? '工单已取消' : '工单正在处理中')),
+          statusDesc: status === '待接单' ? '等待维修人员接单处理' : (status === '已完成' ? '工单已完成' : (status === '已取消' ? '工单已取消' : '工单正在处理中')),
           contactInitial: '业'
         }
         this.setData({ order: merged, loading: false })
@@ -58,6 +58,10 @@ Page({
   callUser(e) {
     const phone = e.currentTarget.dataset.phone
     if (phone) wx.makePhoneCall({ phoneNumber: String(phone) })
+  },
+
+  goBack() {
+    wx.navigateBack({ delta: 1 })
   },
 
   acceptOrder() {
