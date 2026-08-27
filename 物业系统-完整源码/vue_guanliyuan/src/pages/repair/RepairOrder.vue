@@ -240,9 +240,9 @@
           <el-select v-model="assignForm.workerId" placeholder="请选择维修人员" style="width: 300px">
             <el-option
               v-for="worker in availableWorkers"
-              :key="worker.employeeId"
-              :label="`${worker.nickname || worker.username} (${worker.specialty})`"
-              :value="String(worker.employeeId)"
+              :key="worker.employeeId || worker.userId || worker.id"
+              :label="worker.displayName || worker.nickname || worker.name || worker.username || `员工${worker.employeeId || worker.userId || worker.id}`"
+              :value="String(worker.employeeId || worker.userId || worker.id)"
             />
           </el-select>
         </el-form-item>
@@ -404,10 +404,11 @@ const openDetail = async (row) => {
 const openAssign = async (row) => {
   assignForm.value = { workerId: row.assignedWorker ? String(row.assignedWorker) : "", orderId: row.orderId, visitingTime: row.appointmentTime };
   assignDialogTitle.value = row.status === "待处理" ? "分配维修人员" : "更换维修人员";
-  const res = await request.get("/repair/findWorkers", {
-    params: { categoryId: row.categoryId, appointmentTime: row.appointmentTime }
-  });
-  availableWorkers.value = res.code === "200" ? res.data : [];
+  const res = await request.get("/employee/selectAll");
+  const workers = res.code === "200" && Array.isArray(res.data) ? res.data : [];
+  availableWorkers.value = workers
+    .filter((worker) => worker.status == null || Number(worker.status) === 1)
+    .map((worker) => ({ ...worker, displayName: worker.nickname || worker.name || worker.username }));
   assignVisible.value = true;
 };
 
