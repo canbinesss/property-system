@@ -2,3 +2,5 @@ page{background:#f5f7fb;color:#0f172a}.screen{min-height:100vh;background:#f5f7f
 .accept-btn{height:48rpx;line-height:48rpx;padding:0 16rpx;border-radius:14rpx;font-size:20rpx}
 .navbar-status{height:76rpx;padding:0 44rpx;display:flex;align-items:center;justify-content:space-between;font-size:24rpx;font-weight:600}.navbar-main{height:108rpx;padding:0 32rpx;display:flex;align-items:center;position:relative}.navbar-main .back{position:static;width:72rpx;height:72rpx;border-radius:22rpx}.navbar-main .nav-title{position:absolute;top:auto;left:0;right:0;text-align:center}
 .navbar{height:108rpx}.navbar-main{height:108rpx}.main{padding-top:28rpx}
+.navbar{height:184rpx}.navbar-main{height:108rpx;margin-top:76rpx;display:flex;align-items:center;position:relative}.nav-title{top:76rpx;height:108rpx;display:flex;align-items:center;justify-content:center}
+.navbar,.topbar,.header{background:#2563eb!important;background-image:none!important}

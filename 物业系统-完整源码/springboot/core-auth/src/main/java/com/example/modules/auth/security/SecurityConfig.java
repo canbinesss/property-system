@@ -86,6 +86,8 @@ public class SecurityConfig {
                                 "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         .requestMatchers("/inspection/tasks/admin").hasAnyRole(
                                 "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
+                        .requestMatchers("/inspection/tasks/analytics").hasAnyRole(
+                                "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         .requestMatchers("/repair/analytics").hasAnyRole(
                                 "ADMIN", "SUPER_ADMIN", "OPERATOR", "PROPERTY_MANAGER", "ENGINEERING_MANAGER")
                         .requestMatchers(

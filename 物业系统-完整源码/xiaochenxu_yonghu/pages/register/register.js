@@ -1,6 +1,7 @@
 const app = getApp()
 
 Page({
+  goBack() { wx.navigateBack({ delta: 1 }) },
   data: {
     password: '',
     confirmPassword: '',

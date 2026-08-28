@@ -325,4 +325,18 @@
         SELECT count(*) FROM repair_order
         WHERE status = #{status}
     </select>
+    <select id="analyticsPriority" resultType="map">
+        SELECT COALESCE(priority, '未设置') AS name, COUNT(*) AS value
+        FROM repair_order GROUP BY COALESCE(priority, '未设置') ORDER BY value DESC
+    </select>
+    <select id="analyticsTrend" resultType="map">
+        SELECT DATE(created_time) AS date, COUNT(*) AS value
+        FROM repair_order WHERE created_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY DATE(created_time) ORDER BY date
+    </select>
+    <select id="analyticsCategory" resultType="map">
+        SELECT COALESCE(rc.category_name, '未分类') AS name, COUNT(*) AS value
+        FROM repair_order ro LEFT JOIN repair_category rc ON rc.category_id = ro.category_id
+        GROUP BY COALESCE(rc.category_name, '未分类') ORDER BY value DESC
+    </select>
 </mapper>

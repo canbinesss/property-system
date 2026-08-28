@@ -118,3 +118,22 @@ page {
 .skeleton{height:28rpx;border-radius:14rpx;background:linear-gradient(90deg,#eef1f6 25%,#f8fafc 37%,#eef1f6 63%);background-size:400% 100%;animation:skeleton-loading 1.4s ease infinite}.skeleton + .skeleton{margin-top:18rpx}@keyframes skeleton-loading{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;z-index:99}.modal-panel{width:100%;background:#fff;border-radius:28rpx 28rpx 0 0;padding:36rpx var(--page-padding) calc(36rpx + env(safe-area-inset-bottom))}.bottom-tab{height:100rpx;background:#fff;border-top:1rpx solid var(--border-color);display:flex;align-items:center;justify-content:space-around}
 .page-tabbar,.tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* All custom headers reserve the native status-bar area; WeChat owns the time, battery and capsule buttons. */
+.header,.navbar,.topbar,.header-section,.head{background:var(--primary-gradient)!important;background-image:var(--primary-gradient)!important}
+.header::before{content:"";display:block;height:76rpx}
+.header{height:184rpx!important;box-sizing:border-box}
+.header-row{height:108rpx!important;margin-top:0!important;display:flex;align-items:center}
+.header .body{height:calc(100vh - 184rpx)!important}
+
+/* 统一头部视觉：状态栏占位、渐变、圆角与点阵装饰 */
+.header,.navbar,.topbar{position:relative;overflow:hidden;border-radius:0 0 44rpx 44rpx!important;color:#fff!important}
+.header::after,.navbar::after,.topbar::after,.header-section::after{content:"";position:absolute;top:24rpx;right:96rpx;width:180rpx;height:112rpx;opacity:.3;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.55) 2rpx,transparent 3rpx);background-size:28rpx 28rpx}
+.header-row,.navbar-main,.nav-main,.topbar-title,.nav-title,.page-title,.page-desc{position:relative;z-index:2}
+.header .back,.navbar .back,.topbar .back,.header-section .back{position:relative;z-index:3;width:72rpx;height:72rpx;border-radius:22rpx;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#fff}
+page .header,page .navbar,page .topbar,page .header-section,page .head{background:var(--primary-gradient)!important;background-image:var(--primary-gradient)!important}
+page .header-section{position:relative;min-height:184rpx!important;box-sizing:border-box;padding:76rpx 44rpx 0!important;border-radius:0 0 44rpx 44rpx!important;color:#fff!important;display:flex;flex-direction:column;justify-content:center}
+page .header-section .page-title{width:100%;text-align:center!important;font-size:36rpx!important;font-weight:700!important;letter-spacing:6rpx}
+page .header-section .page-desc{width:100%;text-align:center!important;margin-top:8rpx}
+page .header-section .back{position:absolute;left:32rpx;top:94rpx}
+page .header .back,page .navbar .back,page .topbar .back{width:72rpx!important;height:72rpx!important;border-radius:22rpx!important;background:rgba(255,255,255,.16)!important;color:#fff!important}

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface RepairMapper {
@@ -65,4 +66,8 @@ public interface RepairMapper {
 
     // 统计各状态数量
     Long countByStatus(@Param("status") String status);
+
+    List<Map<String, Object>> analyticsPriority();
+    List<Map<String, Object>> analyticsTrend();
+    List<Map<String, Object>> analyticsCategory();
 }

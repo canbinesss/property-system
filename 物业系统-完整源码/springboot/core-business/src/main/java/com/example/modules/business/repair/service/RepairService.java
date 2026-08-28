@@ -46,6 +46,9 @@ public class RepairService {
                 "维修中", countByStatus("维修中"),
                 "已完成", countByStatus("已完成"),
                 "已取消", countByStatus("已取消")));
+        result.put("priority", repairMapper.analyticsPriority());
+        result.put("trend", repairMapper.analyticsTrend());
+        result.put("category", repairMapper.analyticsCategory());
         return result;
     }
 
