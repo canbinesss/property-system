@@ -163,7 +163,7 @@ const pageNum = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
 const loading = ref(false);
-const defaultAvatar = "http://localhost:8080/files/download/img.jpg";
+const defaultAvatar = "/files/download/img.jpg";
 const addDialogVisible = ref(false);
 const addLoading = ref(false);
 const addFormRef = ref();
@@ -221,7 +221,7 @@ const getAvatarUrl = (row) => {
   if (!row) return defaultAvatar;
   const url = row.avatarUrl || row.avatar;
   if (!url) return defaultAvatar;
-  return url.startsWith("http") ? url : `http://localhost:8080/files/${url}`;
+  return url.startsWith("http") ? url : `/files/${url}`;
 };
 
 const confirmDelete = (row) => {

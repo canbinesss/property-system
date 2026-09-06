@@ -1,6 +1,9 @@
 App({
   globalData: {
-    // 本地 Docker 后端；真机调试时请替换为可访问的 HTTPS API 域名
+    // ⚙️ 后端 API 地址 —— 全项目唯一配置点
+    // - 本地开发：http://localhost:8080（仅模拟器可用）
+    // - 真机调试/预览：需改为可被手机访问的地址，如局域网 IP 或 HTTPS 隧道域名
+    // - 正式发布：必须使用已备案的 HTTPS 域名（需在微信公众平台配置 request 合法域名）
     baseUrl: 'http://localhost:8080',
     token: '',
     scanHandled: false

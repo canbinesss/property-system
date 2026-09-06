@@ -139,7 +139,7 @@
         <el-form-item label="上传图片">
           <el-upload
             class="upload-demo"
-            action="http://localhost:8080/files/upload"
+            action="/files/upload"
             :data="{ folder: 'notice' }"
             name="file"
             list-type="picture-card"
@@ -376,7 +376,7 @@ const getFileName = (url, attachment) => {
   
   if (!url) return '未知文件';
   
-  // URL格式: http://localhost:8080/files/download/时间戳_文件�?
+  // URL格式: /files/download/时间戳_文件�?
   // 提取最后一部分
   const parts = url.split('/');
   const lastPart = parts[parts.length - 1];

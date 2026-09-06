@@ -49,14 +49,23 @@
 重点文件：
 - springboot/core-auth/src/main/java/com/example/modules/auth/controller/UserAdminController.java
 
-[待处理] 本地、测试和生产地址混用
+[已完成] 本地、测试和生产地址混用
 风险：管理端存在大量 http://localhost:8080；小程序使用临时 trycloudflare 地址；上线后上传、头像、附件可能访问失败。
-建议：统一使用环境变量管理地址。本地使用 http://localhost:8080，生产使用 https://api.实际域名；清理 Vue 页面中的硬编码地址。
-重点文件：
-- vue_guanliyuan/src/
+处理：
+- Vue 管理端：所有 http://localhost:8080 改为相对路径（/files/...），vite.config.js 添加 /files 代理，生产由 nginx 代理 /files。
+- 后端 application.yml：file.access-url 改为 ${FILE_ACCESS_URL:http://localhost:8080/files/download}。
+- 后端 EmployeeController：头像 URL 从请求头 X-Forwarded-Host/Host 动态构建，不再硬编码。
+- 小程序：baseUrl 已集中在 app.js globalData，补充明确注释说明本地/真机/生产的配置要求；WXML 默认头像改为 baseUrl 拼接。
+- vite 代理目标支持 VITE_PROXY_TARGET 环境变量覆盖。
+涉及文件：
+- springboot/core-api/src/main/resources/resources/application.yml
+- springboot/core-system/src/main/java/com/example/modules/system/employee/controller/EmployeeController.java
+- vue_guanliyuan/vite.config.js
+- vue_guanliyuan/src/（17 处 .vue 文件）
 - xiaochenxu_yonghu/app.js
 - xiaochenxu_yuangong/app.js
-- springboot/core-api/src/main/resources/resources/application.yml
+- xiaochenxu_yonghu/pages/profile/edit/edit.js
+- xiaochenxu_yonghu/pages/profile/edit/edit.wxml
 
 [待处理] 文件存储路径配置未统一
 风险：文件控制器和员工头像上传直接拼接 user.dir/files，未使用 FILE_UPLOAD_PATH；后续迁移对象存储或调整目录容易遗漏。

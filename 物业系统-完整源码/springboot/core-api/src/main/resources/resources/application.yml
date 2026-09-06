@@ -37,7 +37,7 @@ jwt:
 # 文件上传配置
 file:
   upload-path: ${FILE_UPLOAD_PATH:${user.dir}/files}
-  access-url: http://localhost:8080/files/download  # 文件访问URL前缀
+  access-url: ${FILE_ACCESS_URL:http://localhost:8080/files/download}  # 文件访问URL前缀，生产环境通过环境变量配置
 logging:
   file:
     name: logs/app.log

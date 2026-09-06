@@ -122,7 +122,7 @@
           <el-avatar :size="80" :src="detailForm.avatarUrl || defaultAvatar" class="profile-avatar" />
           <el-upload
             class="avatar-edit-trigger"
-            action="http://localhost:8080/files/upload"
+            action="/files/upload"
             :data="{ folder: 'avatar' }"
             :show-file-list="false"
             :on-success="handleAvatarSuccess"
@@ -260,7 +260,7 @@ const getImageUrl = (url) => {
     if (url.startsWith('http')) {
        return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
   } catch {
     return defaultAvatar;
   }

@@ -1,7 +1,7 @@
 <view class="container">
   <view class="form-group avatar-group" bindtap="changeAvatar">
     <view class="label">头像</view>
-    <image class="avatar" src="{{user.avatarUrl || 'http://localhost:8080/files/download/img.jpg'}}"></image>
+    <image class="avatar" src="{{user.avatarUrl || defaultAvatar}}"></image>
     <text class="arrow">></text>
   </view>
 

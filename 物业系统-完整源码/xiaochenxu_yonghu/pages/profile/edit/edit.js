@@ -4,7 +4,8 @@ Page({
   data: {
     user: null,
     nickname: '',
-    phone: ''
+    phone: '',
+    defaultAvatar: app.globalData.baseUrl + '/files/download/img.jpg'
   },
 
   onLoad() {

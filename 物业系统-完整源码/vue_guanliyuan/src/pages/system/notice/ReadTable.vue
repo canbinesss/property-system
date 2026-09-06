@@ -91,7 +91,7 @@ const getImageUrl = (url) => {
     if (url.startsWith('http')) {
       return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
   } catch {
     return defaultAvatar;
   }

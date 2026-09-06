@@ -142,7 +142,7 @@ const formRef = ref(null);
 const fileList = ref([]);
 const attachments = ref([]);
 
-const uploadUrl = "http://localhost:8080/files/upload";
+const uploadUrl = "/files/upload";
 
 const getUploadHeaders = () => {
   const user = JSON.parse(localStorage.getItem("code_user") || "{}");

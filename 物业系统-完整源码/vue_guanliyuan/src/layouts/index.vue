@@ -190,7 +190,7 @@ const getImageUrl = (url) => {
        return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
     }
     // If relative, assume it's from backend
-    return `http://localhost:8080${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+    return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
   } catch {
     return defaultAvatar;
   }

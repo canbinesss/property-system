@@ -7,6 +7,7 @@ import com.example.modules.auth.service.LoginRegisterService;
 import com.github.pagehelper.PageInfo;
 import cn.hutool.core.io.FileUtil;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -101,7 +102,8 @@ public class EmployeeController {
     
     // 更新头像
     @PostMapping("/updateAvatar")
-    public Result updateAvatar(@RequestParam("file") MultipartFile file, @RequestParam("employeeId") Long employeeId) {
+    public Result updateAvatar(@RequestParam("file") MultipartFile file, @RequestParam("employeeId") Long employeeId,
+                               HttpServletRequest request) {
         if (file == null || file.isEmpty()) {
             return Result.error("400", "未接收到文件");
         }
@@ -121,8 +123,18 @@ public class EmployeeController {
             // 保存文件
             FileUtil.writeBytes(file.getBytes(), realPath);
             
-            // 生成访问URL
-            String avatarUrl = "http://localhost:8080/files/avatar/" + fileName;
+            // 生成访问URL（从请求头动态获取主机地址，避免硬编码）
+            String forwardedProto = request.getHeader("X-Forwarded-Proto");
+            String forwardedHost = request.getHeader("X-Forwarded-Host");
+            String host = forwardedHost != null && !forwardedHost.isBlank() ? forwardedHost : request.getHeader("Host");
+            String scheme = forwardedProto != null && !forwardedProto.isBlank() ? forwardedProto : request.getScheme();
+            String baseUrl;
+            if (host != null && !host.isBlank()) {
+                baseUrl = scheme + "://" + host;
+            } else {
+                baseUrl = scheme + "://" + request.getServerName() + ":" + request.getServerPort();
+            }
+            String avatarUrl = baseUrl + "/files/avatar/" + fileName;
             
             // 更新数据库
             employeeService.updateAvatar(employeeId, avatarUrl);

@@ -167,7 +167,7 @@ import request from '@/api/request'
 import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 
-const defaultAvatar = "http://localhost:8080/files/download/img.jpg"
+const defaultAvatar = "/files/download/img.jpg"
 
 const loading = ref(false)
 const tableData = ref([])
